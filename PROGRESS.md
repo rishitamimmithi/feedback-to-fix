@@ -114,6 +114,8 @@ Phase 2 — Collect feedback: **BUILT 2026-12-08, waiting for human feedback** (
 
 ## Results so far
 Every number below comes from a real run; files are in `results/`. "Dev" = numbers from data used while building (not final).
+Anything marked **SYNTHETIC — not a headline result** was computed on synthetic feedback (development only). Full log: `results/RESULTS_LOG.md`.
+Phase 4 (gold set, human agreement) is **skipped until ≥100 human feedback items exist** (Rishita, 2026-12-08).
 
 | Metric | Setup | Dev | Held-out | Run date |
 |---|---|---|---|---|
@@ -122,7 +124,7 @@ Every number below comes from a real run; files are in `results/`. "Dev" = numbe
 | Tests failing on baseline | | | | |
 | Tests fixed by RAG fixes | | | | |
 | Retrieval diagnostic: v1 top-1 / v1 share of top-5 slots / questions with orphan lead-in | baseline docs_v0, k=5, 20 dev questions | 8/20 · 47/100 · 16/20 | — | 2026-12-08 |
-| Synthetic feedback generation: valid JSON on first try (SYNTHETIC) | qwen/qwen3.8-27b, prompt v1, seed 13 | 140/140 | — | 2026-12-08 |
+| Synthetic feedback generation: valid JSON on first try — **SYNTHETIC — not a headline result** | qwen/qwen3.8-27b, prompt v1, seed 13 | 140/140 | — | 2026-12-08 |
 
 ## Interview practice questions
 - Phase 0: Why read the API key through one config module instead of `os.getenv` everywhere?
