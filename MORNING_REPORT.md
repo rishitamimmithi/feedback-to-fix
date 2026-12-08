@@ -73,3 +73,24 @@ From `python scripts/llm_usage.py 2026-12-08T17:41:00 2026-12-09T02:30:00` (loca
 2. Then Phase 5 (`python -m pipeline.discover propose --source synthetic`, ~10 calls) and Phase 6 (`python -m pipeline.testgen --source synthetic`, then `python -m pipeline.run_tests --source synthetic`).
 3. After your sign-in: push, then check that CI passes on GitHub.
 4. Collect human feedback (0/100), which unlocks every headline number.
+
+
+---
+
+## UPDATE 2026-12-09 ~02:40 IST (21:10 UTC): everything done after the change of plan
+
+**Groq tonight** (`python scripts/llm_usage.py 2026-12-08T17:41:00 2026-12-09T02:30:00`, local call log): 30 calls logged, 27 successful, 30,648 tokens, 3 stopped by the rate limit.
+
+**Per phase**
+- Phase 3 (synthetic): stopped at **69/140 by design** (your decision). Report `results/run_2026-12-09/phase3_synthetic_report.json` (65 items after excluding 4 tuning items).
+- Phase 5 (synthetic): 3 proposals, **all rejected by you**; taxonomy stays v1; the outdated_version hypothesis is in NOTES.md for the human run.
+- Phase 6 (synthetic): 6 valid tests + 2 rejected (`regression_tests/synthetic/`). Before/after run **stopped by the rate limit after 3 of 6 tests** (rows cached in `data/processed/phase6_rows_synthetic_v1.jsonl`): t_002 fail→fail, t_005 fail→fail, t_007 pass→pass. Resume: `LLM_MAX_RETRY_WAIT=600 .venv/bin/python -m pipeline.run_tests --source synthetic`. No report written yet, so no Phase 6 numbers are claimed.
+- Phase 4: tooling built (labelling helper, frozen question-level split, full evaluator, `--reclassify`, anonymiser, consent text, `HUMAN_RUN.md`); no gold labels exist.
+- Retrieval experiment (no LLM): `results/run_2026-12-09/retrieval_experiment.json`. The reranker cut code retrieval 15→6/44; A+B+C capped at 5 still 33/44.
+- Independent review 2: 10 findings, all fixed (AUDIT.md). Biggest: the split put "...?" and "..." on opposite sides; fixed.
+
+**Unexplained (logged as open):** the last 429 said "try again in 432m" although only ~1 token was over. The 19 earlier 429 messages all fit the token-bucket model in NOTES.md (wait ≈ tokens short / 2.31 per s); this one does not. Treat the bucket model as UNVERIFIED until it is checked again.
+
+**Not done tonight:** completeness audit (§13 rule 3) for Phases 4–6; Phase 6 report and STUDY Phase 6 results; pushing (needs you).
+
+**Decisions waiting for you:** push (local main is a fast-forward of origin, no force needed); leave or rewrite the already-pushed #342 draft; review the new consent text before sending it; the local docs-agent hybrid draft (`drafts/`, reproduce first).
