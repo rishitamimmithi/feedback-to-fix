@@ -228,3 +228,197 @@ In `app/ratelimit.py`, add a `seconds_until_reset_today` field read from the `x-
 - **Our own findings this phase:**
   - The RAG correctly declines all 11 out-of-scope questions, but also says "couldn't find" on up to 10 of the 59 in-scope ones. One hand-checked case is the lead-in bug again: same root cause as the Phase 1 invented command, different symptom.
   - My own analysis bug (curly apostrophe) and a corrupted PROGRESS.md table, both fixed and logged.
+
+## Phase 3 — Decompose + classify (built 2026-12-08; synthetic run paused at 67/140, no human data yet)
+
+### What was built, file by file
+- **`app/structured.py`**: `call_structured()` asks the LLM for JSON, validates it with a pydantic schema plus an optional extra `check`, and on failure **shows the model its own bad reply and the exact error**, up to 3 attempts. It returns the value *and* how many attempts it took, so the invalid-JSON rate can be measured. `JSON_MODE` turns on Groq's JSON mode and low reasoning effort.
+- **`taxonomy.yaml` + `app/taxonomy.py`**: version 1 has the 9 starting labels from CLAUDE.md (two levels: e.g. `retrieval.outdated_version`), each with a one-line definition. The loader checks ids are unique and that `other` exists, and renders the list for prompts.
+- **`pipeline/decompose.py`**: one feedback item → a list of atomic units, each `{text, polarity: problem | praise | neutral}`. A bare rating with no comment returns no units without calling the LLM. **Prompt v2** (`prompts/v2/decompose_system.txt`) replaced v1 after a 3-item pilot showed v1 split "thanks" and background into separate units and copied the corrected answer as units (pilot outputs kept in `results/run_2026-12-08/pilots/`).
+- **`pipeline/classify.py`**: labels all units of one item in one call, in two setups: **zero-shot** (definitions only) and **few-shot** (plus 10 handwritten examples in `prompts/v1/classify_examples.yaml`, written for the prompt, not taken from data). A custom check rejects answers with missing units, wrong order or labels outside the taxonomy. `is_low_confidence()` marks a unit low-confidence when the two setups disagree or either says "low".
+- **`pipeline/run_phase3.py`**: runs decompose + both classifiers over a source (`synthetic` or `human`), writes one line per item to `data/processed/units_<source>_v1.jsonl` (resumable), then a report: invalid-first-try rate per step, label counts, zero- vs few-shot agreement and Cohen's κ, low-confidence count. Synthetic reports carry "SYNTHETIC — not a headline result". It now stops cleanly with a resume hint when Groq's limit is hit.
+
+### How data flows
+```
+FeedbackItem (load_feedback, one source only)
+  └─ has comment/edit? ──no──> units = []   (no LLM call)
+        └─yes─> decompose (JSON, validated, ≤3 tries) ─> units [{text, polarity}]
+                  ├─> classify zero_shot ─> label + confidence per unit
+                  └─> classify few_shot  ─> label + confidence per unit
+                        └─> final label = few_shot (provisional); low_confidence = disagree or "low"
+  ─> data/processed/units_<source>_v1.jsonl ─> report: results/run_<date>/phase3_<source>_report.json
+```
+
+### Most important functions to read
+1. `call_structured()` in `app/structured.py`: the whole "reliable JSON from an LLM" pattern in ~25 lines.
+2. `make_check()` in `pipeline/classify.py`: validation beyond the schema (right number of units, right order, only known labels), the part pydantic alone can't do.
+3. `build_report()` in `pipeline/run_phase3.py`: how invalid-JSON rate, agreement and κ are computed.
+
+### Interview questions, with model answers
+
+**Q1. Why split feedback into atomic units before classifying?**
+- One comment often holds several problems ("wrong command, and the table is cut off"). One label per comment would lose all but one, and counts per problem type would be wrong.
+- Units make every downstream step simpler: one unit = one label, one cluster point, one possible regression test. This follows Abridge's "atomic units" idea for clinician feedback.
+
+**Q2. Your zero-shot and few-shot classifiers agree on most units. Does that mean the classifier is accurate?**
+- No. Agreement between two setups of the *same* model measures **stability**, not correctness: both can be wrong in the same way. Accuracy needs human gold labels (Phase 4), which wait for human data.
+- I report setup agreement with Cohen's κ only as a consistency check, and I use disagreement as a cheap low-confidence signal (consistency-based confidence, Xiong et al.). Those units go to discovery.
+
+**Q3. What do you do when the LLM returns invalid JSON?**
+- Validate with a schema (pydantic) plus business checks, and if it fails, retry *with the model's own reply and the exact error message*. Specific feedback fixes more than "try again".
+- Cap retries (3), record attempts per call, and report the invalid-first-try rate, so prompt or model changes can be compared on reliability, not just on labels.
+- Turn on the provider's JSON mode where it exists, but still validate: JSON mode guarantees syntax, not the right fields or labels.
+
+**Bonus Q. You changed the decomposition prompt after a 3-item pilot. Isn't that tuning on your data?**
+- It was tuned on 3 *synthetic development* items, never on evaluation data, and both pilots are kept. But yes, it's a risk: the prompt may suit synthetic text better than real text. That's why the purge plan re-checks every prompt on the human dev set, and the human held-out set is never used for prompt changes.
+
+### Practice task for later
+Write `tests/test_unit_quality.py` with a function `units_look_atomic(units)` that flags a unit containing " and " joining two verbs, or two sentences. Run it over `data/processed/units_synthetic_v1.jsonl` and count how many units it flags (by hand, check 5 of them: real over-merges or false alarms?).
+
+### What I researched this phase, what we adopted, and why
+- **TnT-LLM (Wan et al.):** LLMs can produce and apply a taxonomy, but labels need human validation. **Adopted:** LLM labels are provisional until Phase 4's human comparison.
+- **Xiong et al., "Can LLMs express their uncertainty?":** verbalised confidence is over-confident; consistency across samples or prompts is a better signal. **Adopted:** low confidence = zero-shot and few-shot disagree, not just the model saying "low".
+- **FActScore (abstract only):** split long text into atomic facts before judging. **Adopted** the atomic-unit idea for feedback (it also matches Abridge's approach).
+- **Our own finding this phase:** Groq's free plan throttled gpt-oss-20b after ~318k tokens in 24 h, though only 306 of 1,000 daily requests were used (`results/llm_calls.jsonl`, 2026-12-08). The run now stops itself instead of silently sleeping.
+
+## Phase 5 — Discovery (built 2026-12-08; not yet run: needs the full Phase 3 output)
+
+### What was built, file by file
+- **`pipeline/discover.py`**:
+  1. `select_candidates()`: units labelled `other` or low-confidence; praise on which both setups agree is never a candidate.
+  2. Embeds them with the same MiniLM model as the RAG and clusters with **HDBSCAN** (`cluster_vectors()`), which chooses the number of clusters itself and marks points that fit nowhere as noise.
+  3. `group_clusters()`: a cluster must span **≥3 different feedback items** (one long comment can't create a category); failing clusters go to the noise bucket. Members are sorted by closeness to the cluster centre.
+  4. `name_cluster()`: the LLM returns a name, level-1 group, **one-sentence inclusion criterion**, 1–3 example unit ids, whether the cluster is coherent, and `covered_by` if an existing label already fits. Checks reject example ids that weren't shown and labels that don't exist.
+  5. `build_proposals()` writes a YAML for review, every proposal with `decision: pending`, plus the **whole noise bucket** for reading.
+  6. `apply_decisions()` (`python -m pipeline.discover apply <file>`): only proposals Rishita marked `accept` (with a new unique label id) are added; the old taxonomy is saved to `taxonomy_versions/`, the version number goes up, `other` stays last, and each new label records `discovered_from` and the approval date.
+- **`prompts/v1/name_cluster.txt`**: the naming prompt.
+- **`scripts/purge_synthetic.py`** now also treats any taxonomy label with `discovered_from: synthetic` as a remnant, so a category found on synthetic data can't survive into final results.
+
+### How data flows
+```
+units_<source>_v1.jsonl ─> candidates (other / low-confidence, not agreed praise)
+   ─> MiniLM embeddings ─> HDBSCAN ─> clusters (≥3 feedback items) + noise
+   ─> LLM names each cluster (name, criterion, examples, covered_by)
+   ─> results/run_<date>/phase5_proposals_<source>.yaml  (decision: pending)
+   ─> Rishita edits decisions ─> discover apply ─> taxonomy.yaml v2 (+ taxonomy_versions/v1.yaml)
+```
+
+### Most important functions to read
+1. `group_clusters()`: the item-spread rule and how noise is kept, not thrown away.
+2. `apply_decisions()`: how "a human approves before anything changes" is enforced in code (it refuses a file with no decisions).
+
+### Interview questions, with model answers
+
+**Q1. Why HDBSCAN rather than k-means for discovering new categories?**
+- k-means needs k up front and forces *every* point into a cluster, so one-off remarks get pushed into fake "categories". HDBSCAN finds dense groups, picks their number itself, and leaves the rest as noise.
+- The noise bucket matters: LLooM reports topic models leaving many examples uncategorised, and in safety work real problems hide in the long tail (Dai et al.), so the noise is listed for a human to read.
+
+**Q2. How do you stop the LLM from inventing categories?**
+- The LLM only *proposes*; it must name concrete member units as examples (checked in code), give an inclusion criterion that can be tested, and say if an existing label already covers the cluster. A cluster must come from ≥3 feedback items.
+- A human accepts or rejects each proposal; only accepted ones enter a new taxonomy version, and the run is reproducible from the saved proposals file.
+
+### Practice task for later
+Add `--min-cluster-size` to `python -m pipeline.discover propose` and print how the number of clusters and the noise size change for 3, 4, 6 and 8 (no LLM needed if you comment out naming). Which value gives clusters you would actually accept?
+
+### What I researched this phase, what we adopted, and why
+- **LLooM (Lam et al., CHI 2024):** distil text into short points, cluster them, have an LLM synthesise concepts with explicit inclusion criteria. **Adopted:** atomic units play the role of distilled points; every proposal has a one-sentence criterion. (First half of the paper read.)
+- **Clio (Anthropic, 2024):** embed a facet, k-means, LLM names clusters from samples, minimum cluster sizes. **Adopted:** minimum size and naming from sampled members. (First 100k characters read; k selection not covered there.)
+
+## Phase 6 — Test generation + fix loop (built 2026-12-08; retrieval measurements done, generated tests not yet run)
+
+### What was built, file by file
+- **The three fixes** (parameters fixed in advance from docs-agent issues, not tuned on our tests):
+  - **Fix A, version-aware ranking** (`app/rag/fixes.py: version_aware_rerank`): retrieve 20, subtract 0.10 from v1-legacy scores unless the question asks about v1, keep the top 5. 0.10 is the value tested in docs-agent #331.
+  - **Fix B, attach lead-in code** (`attach_lead_in_code`): if a retrieved prose chunk ends with ":" and the next chunk on the page is code, add that code chunk right after it (query time, no re-index; docs-agent #342/#343).
+  - **Fix C, contextual headers** (`chunk_page(context_headers=True)`, collection `docs_v1_ctx`): every chunk, code included, starts with "page title › heading" (docs-agent #295; a no-LLM version of Anthropic's Contextual Retrieval).
+- **`app/rag/pipeline.py`**: `RagConfig` switches fixes on and off; `CONFIGS` has baseline, fix_a, fix_b, fix_c, fix_abc. **The default is the buggy baseline**, so human feedback is collected on the system being studied. `retrieve_for()` gives retrieval without the LLM.
+- **`pipeline/testgen.py`**: for each question with problem units, the LLM writes one test from a fixed menu of deterministic checks (`must_retrieve_from`, `must_not_retrieve_from`, `answer_must_contain_code`, `answer_must_contain`, `answer_must_not_contain`, `must_not_refuse`). **`validity_problems()`** rejects tests that could never be fair: changed question, no checks, path prefixes not in the snapshot, the same prefix required and forbidden, or required strings that don't occur in the current docs. Resumable via a per-question cache.
+- **`pipeline/run_tests.py`**: runs every test on every config with plain string checks (`app/textnorm.py` normalises Unicode first). Retrieval verdicts run for all configs; answers are generated only for baseline and fix_abc (budget). **Retrieval and full verdicts are kept separate**, so a config that skipped the answer step is never compared with one that ran it. `--retrieval-only` needs no LLM or key (used in CI).
+- **`scripts/fix_diagnostic.py`**: measures each config on the known bugs with no LLM.
+
+### How data flows
+```
+units (problem labels) ─group by question─> LLM test spec ─validity filter─> regression_tests/<source>/tests_v1.yaml
+                                                                     └────> rejected_v1.yaml (with reasons)
+tests × {baseline, fix_a, fix_b, fix_c, fix_abc}
+   ─> retrieve_for() ─> retrieval checks (all configs)
+   ─> generate_answer() (baseline, fix_abc only) ─> answer checks
+   ─> data/processed/phase6_rows_<source>_v1.jsonl ─> results/run_<date>/phase6_<source>_report.json (flips)
+```
+
+### Results so far (development, not headline)
+From `results/run_2026-12-08/fix_diagnostic.json` (run 2026-12-08; 44 version-neutral in-scope questions from `questions_v1.jsonl`, LLM-written; no feedback involved):
+
+| | baseline | Fix A | Fix B | Fix C | A+B+C |
+|---|---|---|---|---|---|
+| v1 page is top-1 | 15/44 | 4/44 | 15/44 | 10/44 | 4/44 |
+| a code chunk in the top 5 | 15/44 | 16/44 | 27/44 | 23/44 | 34/44 |
+
+- Fix B's drop in orphan lead-ins (21/44 → 0/44) is true by construction; "code retrieved" is its fair measure.
+- Why Fix C lowered v1 top-1 (`results/run_2026-12-08/fixc_investigation.json`): in all 6 v1→v2 changes, the old v1 chunk's score *fell* (0.03–0.12) once its off-topic title › heading was prepended. It's a topic-mismatch penalty, not a version signal, and only 3 of the 6 new top-1s actually answer the question (judged without a human check).
+
+### Most important functions to read
+1. `version_aware_rerank()` and `attach_lead_in_code()` in `app/rag/fixes.py`: two real RAG fixes in ~30 lines.
+2. `validity_problems()` in `pipeline/testgen.py`: why an LLM may propose tests but code decides which are fair.
+3. `run_one()` and `flips()` in `pipeline/run_tests.py`: deterministic checks and like-for-like before/after comparison.
+
+### Interview questions, with model answers
+
+**Q1. Why are your regression checks deterministic code instead of an LLM judge?**
+- They must give the same verdict every run, cost nothing, and run in CI without an API key. An LLM judge varies between runs, has its own biases, and would need its own validation against humans.
+- The trade-off is coverage: string and path checks can't judge "is this explanation good". So the tests target concrete, checkable symptoms that users reported (old pages retrieved, missing code, a wrong command, a false refusal).
+
+**Q2. How do you know a fix really helped, and didn't just pass tests you designed for it?**
+- The fix parameters were chosen from docs-agent issues *before* any test was generated, and not tuned afterwards.
+- I measured on questions not used while designing the fixes (44 neutral questions, not the 20 dev questions).
+- I report metrics that the fix can't satisfy by construction (code retrieved, not "orphan lead-ins" for Fix B), and I read changed cases by hand: Fix C's v1 drop turned out to be a side effect, and half its new top results weren't relevant.
+- The final numbers should come from human feedback and a held-out question set.
+
+**Q3. What does "a test flipped from fail to pass" really tell you?**
+- That the specific symptom the user reported is gone *for that question*. It doesn't prove the answer is good overall, and a fix can also flip tests from pass to fail, so the report lists both directions per config.
+
+### Practice task for later
+Add a `must_retrieve_page` check (an exact page path, not a prefix) to the test menu: update `TestSpec`, `validity_problems()` (the page must exist) and `check_retrieval()`, with one test each.
+
+### What I researched this phase, what we adopted, and why
+- **Contextual Retrieval (Anthropic, 2024):** prepending chunk-specific context cut retrieval failures by 35% (embeddings) to 67% (with BM25 and reranking). **Adopted** a deterministic, no-LLM version as Fix C; the LLM version would cost ~1,400 calls on the free plan.
+- **SPADE (Shankar et al., 2024; abstract only):** generated assertions need filtering to avoid false failures. **Adopted:** the validity filter that rejects tests built on paths or strings that don't exist.
+- **Our own findings:** heading context made code findable (15/44 → 23/44), and its effect on v1 results is a topic-mismatch penalty, not a version effect (files above).
+
+## Phase 7 — Productionise (built 2026-12-08; Docker UNTESTED, CI not yet run on GitHub)
+
+### What was built, file by file
+- **Postgres** (`app/db/session.py`): `postgresql://` URLs are rewritten to the psycopg 3 driver (`psycopg[binary]`, approved by Rishita). Tests check the driver and that the schema compiles for Postgres; a live round-trip test runs only when `TEST_POSTGRES_URL` is set. Local development keeps SQLite.
+- **`Dockerfile`, `.dockerignore`, `docker-compose.yml`**: Postgres 17, the API, the ask/feedback UI and the dashboard. The image installs CPU-only torch and builds both indexes. **Untested**: Docker Desktop wasn't available. `.env` and human feedback are excluded from the image.
+- **Dashboard** (`app/ui/dashboard.py` + `dashboard_data.py`): top problem themes, feedback per day, regression pass rate per config per run. It reads result files only; synthetic data appears only behind a warning banner.
+- **`scripts/run_everything.py --source human|synthetic`**: runs every step in order (indexes, tests, diagnostic, Phase 3, 5, 6) and writes `main_table_<source>.md`.
+- **CI** (`.github/workflows/ci.yml`): installs CPU torch, runs pytest, builds the indexes and runs the retrieval-only regression checks on every push, with no API key.
+- **`scripts/check_before_push.sh`** (installed as a pre-push hook): blocks a push if `.env`, a database, human feedback, a nickname map or a key-like string is tracked.
+
+### How data flows
+```
+push ─> pre-push hook (no secrets / private data) ─> GitHub ─> CI: pytest + retrieval-only regression checks
+docker compose up ─> db (Postgres) <─ api <─ ui ;  dashboard ─> result files
+run_everything.py ─> every phase in order ─> results/run_<date>/main_table_<source>.md
+```
+
+### Most important functions to read
+1. `normalize_postgres_url()` in `app/db/session.py`: a one-line fix for a real SQLAlchemy driver gotcha.
+2. `main_table()` in `scripts/run_everything.py`: how the headline table is built only from report files, never typed by hand.
+
+### Interview questions, with model answers
+
+**Q1. What runs in CI for an LLM application, when calls cost money and vary between runs?**
+- Everything deterministic: unit tests with fakes, plus regression checks that need no LLM (here, retrieval checks). Husain calls these Level-1 evals and runs them on every change.
+- LLM-dependent evaluations run separately, on a schedule or on demand, with saved outputs, because they cost money, need a key and aren't exactly repeatable. The pass rate is tracked over time rather than required to be 100%.
+
+**Q2. How do you make sure secrets and private data never reach a public repo?**
+- Keys live only in `.env`, which is gitignored and excluded from the Docker image; the key is passed at runtime.
+- A pre-push hook scans tracked files and the current tree for `.env`, databases, human feedback, nickname maps and key-like strings, and blocks the push.
+- Before the first push I also scanned the full history, because a file deleted later is still in old commits.
+
+### Practice task for later
+Once Docker Desktop works: run `docker compose up --build`, set `TEST_POSTGRES_URL=postgresql://f2f:f2f_local_only@localhost:5432/feedback` (after exposing port 5432), run `pytest tests/test_postgres.py`, and write down every problem you hit.
+
+### What I researched this phase, what we adopted, and why
+- **"Your AI Product Needs Evals" (Husain, 2024):** Level-1 assertion tests are cheap enough to run on every change, are built from observed failures, and the pass rate is a product decision. **Adopted:** CI runs the retrieval-only regression checks on every push, and the dashboard tracks pass rate per config instead of gating on 100%.
