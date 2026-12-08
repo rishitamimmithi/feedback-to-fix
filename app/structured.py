@@ -9,6 +9,7 @@ import re
 from dataclasses import dataclass
 from typing import Callable, Generic, TypeVar
 
+import httpx
 from pydantic import BaseModel, ValidationError
 
 T = TypeVar("T", bound=BaseModel)
@@ -25,7 +26,30 @@ class InvalidOutput(ValueError):
 class StructuredResult(Generic[T]):
     value: T | None          # None if every attempt failed
     attempts: int
-    errors: list[str]        # one message per failed attempt, for the run report
+    errors: list[str]        # one message per failed attempt, prefixed with its kind (see error_kind)
+
+
+def describe_error(exc: Exception) -> str:
+    """'<kind>: <message>'. Kinds: unparseable (no valid JSON), schema (wrong fields/types),
+    rule (valid JSON that breaks a check). The report counts them separately."""
+    if isinstance(exc, ValidationError):
+        # The first line of str(exc) is only "N validation errors for X"; the model needs the details.
+        details = "; ".join(f"{'.'.join(str(p) for p in e['loc'])}: {e['msg']}" for e in exc.errors()[:5])
+        return f"schema: {details}"[:300]
+    if isinstance(exc, json.JSONDecodeError) or (isinstance(exc, InvalidOutput) and str(exc) == "no JSON object found"):
+        return f"unparseable: {str(exc).splitlines()[0]}"[:300]
+    return f"rule: {str(exc).splitlines()[0]}"[:300]
+
+
+def error_kind(message: str) -> str:
+    kind = message.split(":", 1)[0]
+    return kind if kind in ("unparseable", "schema", "rule") else "unknown"
+
+
+def is_json_mode_rejection(exc: Exception) -> bool:
+    """Groq's JSON mode answers malformed model output with HTTP 400 (json_validate_failed), not with text."""
+    return (isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code == 400
+            and "json_validate_failed" in exc.response.text)
 
 
 def extract_json(text: str) -> dict:
@@ -49,14 +73,20 @@ def call_structured(
     """Ask until the reply parses into `schema` and passes `check` (which raises InvalidOutput)."""
     errors: list[str] = []
     for attempt in range(1, max_attempts + 1):
-        reply = chat_fn(messages, purpose=purpose, extra_body=JSON_MODE, **chat_kwargs)
+        try:
+            reply = chat_fn(messages, purpose=purpose, extra_body=JSON_MODE, **chat_kwargs)
+        except httpx.HTTPStatusError as exc:
+            if not is_json_mode_rejection(exc):
+                raise
+            errors.append("unparseable: JSON mode rejected the model's output (HTTP 400)")
+            continue                      # no reply text to show the model; just ask again
         try:
             value = schema.model_validate(extract_json(reply))
             if check:
                 check(value)
             return StructuredResult(value, attempt, errors)
         except (InvalidOutput, ValidationError, json.JSONDecodeError) as exc:
-            msg = str(exc).splitlines()[0][:300]
+            msg = describe_error(exc)
             errors.append(msg)
             # Show the model its own reply and the exact problem: specific feedback fixes more than "try again".
             messages = messages + [
