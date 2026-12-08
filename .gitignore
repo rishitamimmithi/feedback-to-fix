@@ -6,3 +6,5 @@ chroma/
 .pytest_cache/
 results/**/raw/
 results/llm_calls.jsonl
+# Human feedback holds friends' comments/nicknames: not committed until Rishita decides (see NOTES.md)
+data/feedback/human/*.jsonl
