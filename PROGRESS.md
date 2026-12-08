@@ -140,8 +140,8 @@ Phase 3 — Decompose + classify (started 2026-12-08). Rishita's instruction: bu
   - UI round trip checked against the live API with a throwaway DB (not `feedback.db`)
 
 ## In progress
-- **Phase 3 synthetic run: PAUSED at 67/140 items (stopped 2026-12-08 17:35 UTC).** Groq's free plan allows gpt-oss-20b **200,000 tokens per day** (its own 429 message, 2026-12-08T17:41:36Z in `results/llm_calls.jsonl`); every call got a 429 with a 4–7 min retry-after. Resume: `.venv/bin/python -m pipeline.run_phase3 --source synthetic` (skips the 67 done items; stops by itself with a resume hint if the limit is hit again). Best after ~15:00 UTC on 2026-12-09, when today's heavy usage has left the 24h window.
-- Phases 5, 6, 7: code built and tested; their synthetic runs wait for the Phase 3 output.
+- **Phase 3 synthetic run: STOPPED at 69/140 by design** (Rishita, 2026-12-09). Report: `results/run_2026-12-09/phase3_synthetic_report.json` (65 items after excluding 4 tuning items). Groq's free plan refills ~8,300 tokens/hour (token bucket), so save calls for the human run.
+- Phases 5 and 6: running on the 69 synthetic items with as few Groq calls as possible (2026-12-09). Phase 7: built; Docker untested.
 - **Docker files: UNTESTED** (Docker Desktop not set up yet; Rishita will do it later).
 - **Phase 2 human collection (Rishita + friends): 0 / 100.** Steps:
   1. `.venv/bin/uvicorn app.api.main:app --port 8000` and `.venv/bin/streamlit run app/ui/app.py`
@@ -156,7 +156,7 @@ Every step that was skipped, blocked or simplified, with the reason (CLAUDE.md �
 | 2026-12-08 | **Phase 2 not done:** 0/100 human feedback items | Collection waits for Rishita and friends | Every headline number |
 | 2026-12-08 | **Phase 4 skipped** (gold labels, accuracy, κ, majority baseline) | Needs ≥100 human items (Rishita's instruction) | No classifier-vs-human agreement number exists yet |
 | 2026-12-08 | Phases 3, 5, 6 run on **synthetic data only** | Rishita's instruction; human data not collected yet | All their numbers are "SYNTHETIC — not a headline result" |
-| 2026-12-08 | **Phase 3 synthetic run paused at 67/140** | Groq free-plan limit of 200,000 tokens/day reached | Phases 5 and 6 can't run until it finishes |
+| 2026-12-09 | **Synthetic Phase 3 stopped at 69/140 by design** (Rishita's decision; she said 67, 2 more had completed in the 18:30 UTC attempt). The report covers 65 items (4 tuning items excluded) | Save the Groq budget for the human run; synthetic is development-only | Phases 5 and 6 are developed on these 69 items; synthetic numbers rest on about half the planned set |
 | 2026-12-08 | Decompose prompt v2 tuned on **3 synthetic pilot items**, and its examples **echo syn_0003 and syn_0061** although it says "not real data" (independent review) | Fix over-splitting before the full run; found afterwards | These 4 items are excluded from the synthetic report; v3 (clean examples) must be used and re-checked for the human run |
 | 2026-12-08 | Few-shot examples and personas **LLM-written**, not taken from data | No human data yet | Possible style bias; re-check on human data |
 | 2026-12-08 | Dev questions (20 diagnostic + 70 `questions_v1`) **LLM-written**; scope/version labels unverified | No human questions yet | Retrieval and fix numbers are dev results |
