@@ -62,7 +62,7 @@ From `python scripts/llm_usage.py 2026-12-08T17:41:00 2026-12-09T02:30:00` (loca
 
 ## 7. Decisions waiting for you
 1. **GitHub sign-in** for the first push (two commands in the chat from 2026-12-08).
-2. **Drafts in history:** `drafts/` is untracked now, but the two drafts are still in older commits and would reach GitHub with the first push. Should I strip them from history before pushing? It's safe now, since nothing has been pushed yet.
+2. **Drafts in history (CORRECTED 2026-12-09):** I wrote here that nothing had been pushed. That was wrong. `origin/main` points at `551dd86` (pushed 2026-12-08), and that pushed history contains `drafts/docs-agent-342-comment-short-lead-ins.md`. The next push removes it from the latest version (it's untracked locally), but it stays in older commits on GitHub. Removing it completely means rewriting history and force-pushing. Leave it, or rewrite? I recommend leaving it: it holds no secrets, and the disclosure line it carries is allowed in drafts.
 3. **Phase 4 design (finding 11, NOTES.md):** split dev/held-out grouped by question, and report praise agreement separately. This changes the evaluation, so it needs your OK.
 4. **Use prompt v3 for human runs?** (NOTES.md) Recommended, since v2's examples echo synthetic items.
 5. **Provenance wording:** I kept "LLM-written" for data provenance and the `written_by: "claude"` field as a technical label. Say if you want even those gone.
