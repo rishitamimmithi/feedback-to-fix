@@ -12,13 +12,14 @@ import argparse
 import json
 import sys
 from collections import Counter
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 from sklearn.metrics import cohen_kappa_score
 
 from app.feedback.load import load_human, load_synthetic
 from app.llm import chat
+from app.structured import error_kind
 from app.ratelimit import DailyBudgetExhausted
 from app.taxonomy import load_taxonomy
 from pipeline import classify as cls
@@ -31,11 +32,37 @@ def output_path(source: str) -> Path:
     return ROOT / "data" / "processed" / f"units_{source}_v1.jsonl"
 
 
-def process_item(item, tax: dict, chat_fn) -> dict:
+# Items whose text shaped decompose prompt v2: syn_0001-0003 were the tuning pilot, and the v2 worked
+# examples paraphrase syn_0003 and copy the opening of syn_0061 (independent review, 2026-12-08).
+# They are excluded from the synthetic report so it isn't measured on its own tuning data.
+CONTAMINATED_SYNTHETIC = {"syn_0001", "syn_0002", "syn_0003", "syn_0061"}
+VERSION_FIELDS = ("decompose_prompt", "classify_prompt", "taxonomy_version", "model")
+
+
+def run_meta(tax: dict, model: str | None) -> dict:
+    return {"decompose_prompt": dec.PROMPT_VERSION, "classify_prompt": cls.PROMPT_VERSION,
+            "taxonomy_version": tax["version"], "model": model}
+
+
+def resume_mismatches(existing: list[dict], meta: dict) -> list[str]:
+    """Why existing records can't be resumed with the current settings (empty list = fine).
+
+    Records written before 2026-12-09 have no "model" field; every call in the local call log for them
+    was openai/gpt-oss-20b, so a missing model is not treated as a mismatch.
+    """
+    problems = set()
+    for r in existing:
+        for f in VERSION_FIELDS:
+            if f in r and r[f] != meta[f]:
+                problems.add(f"{f}: file has {r[f]!r}, current is {meta[f]!r}")
+    return sorted(problems)
+
+
+def process_item(item, tax: dict, chat_fn, model: str | None = None) -> dict:
     """Decompose one item, then label its units in both setups."""
-    record = {"feedback_id": item.id, "source": item.source, "rating": item.rating,
-              "decompose_prompt": dec.PROMPT_VERSION, "classify_prompt": cls.PROMPT_VERSION,
-              "taxonomy_version": tax["version"], "attempts": {}, "errors": {}}
+    record = {"feedback_id": item.id, "source": item.source, "rating": item.rating, **run_meta(tax, model),
+              "processed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+              "attempts": {}, "errors": {}}
     d = dec.decompose(item, chat_fn)
     record["attempts"]["decompose"], record["errors"]["decompose"] = d.attempts, d.errors
     if d.value is None:
@@ -66,17 +93,29 @@ def attempt_stats(records: list[dict], step: str) -> dict:
             "failed": failed, "invalid_first_try_rate": round(1 - first / len(called), 3) if called else None}
 
 
+def error_kinds(records: list[dict]) -> dict:
+    """Failed attempts by kind: unparseable (bad JSON) vs schema vs rule (valid JSON, broken check)."""
+    return dict(Counter(error_kind(e) for r in records for errs in r["errors"].values() for e in errs))
+
+
 def build_report(records: list[dict], source: str) -> dict:
+    excluded = sorted(r["feedback_id"] for r in records if source == "synthetic" and r["feedback_id"] in CONTAMINATED_SYNTHETIC)
+    records = [r for r in records if r["feedback_id"] not in excluded]
+    stamps = sorted(r["processed_at"] for r in records if r.get("processed_at"))
     units = [u for r in records for u in (r["units"] or [])]
     both = [u for u in units if u.get("zero_shot") and u.get("few_shot")]
     zs = [u["zero_shot"]["label"] for u in both]
     fs = [u["few_shot"]["label"] for u in both]
     report = {
-        "run_date": date.today().isoformat(), "source": source, "items": len(records),
+        "report_date": date.today().isoformat(), "source": source, "items": len(records),
+        "excluded_items": excluded,
+        "processed_between": [stamps[0], stamps[-1]] if stamps else "before 2026-12-09 (no per-item timestamps)",
+        "items_without_timestamp": sum(1 for r in records if not r.get("processed_at")),
         "items_with_units": sum(1 for r in records if r["units"]),
         "units": len(units), "units_per_item_mean": round(len(units) / max(1, len(records)), 2),
         "polarity": dict(Counter(u["polarity"] for u in units)),
         "json_validity": {step: attempt_stats(records, step) for step in ("decompose", *cls.SETUPS)},
+        "failed_attempts_by_kind": error_kinds(records),
         "labels_few_shot": dict(Counter(fs).most_common()),
         "labels_zero_shot": dict(Counter(zs).most_common()),
         "setup_agreement": {"n": len(both), "percent": round(100 * sum(a == b for a, b in zip(zs, fs)) / len(both), 1) if both else None,
@@ -99,12 +138,20 @@ def main() -> None:
     tax = load_taxonomy()
     out = output_path(args.source)
     out.parent.mkdir(parents=True, exist_ok=True)
-    done = {json.loads(l)["feedback_id"] for l in out.read_text().splitlines()} if out.exists() else set()
+    existing = [json.loads(l) for l in out.read_text().splitlines()] if out.exists() else []
+    from app.config import get_llm_model
+    meta = run_meta(tax, get_llm_model())
+    mismatches = resume_mismatches(existing, meta)
+    if mismatches:
+        # Mixing prompt/model/taxonomy versions in one file would make the report meaningless.
+        print("Refusing to resume: " + "; ".join(mismatches) + f"\nUse a new output file or re-run from scratch.", flush=True)
+        sys.exit(1)
+    done = {r["feedback_id"] for r in existing}
     for item in items:
         if item.id in done:
             continue
         try:
-            record = process_item(item, tax, chat)
+            record = process_item(item, tax, chat, model=meta["model"])
         except DailyBudgetExhausted as exc:
             # The item in progress is not written, so re-running this command resumes cleanly.
             print(f"\nStopped at {item.id} ({len(done)} done before this run): {exc}\n"

@@ -11,7 +11,7 @@ TAX = load_taxonomy()
 
 
 def item(comment="wrong flag and the link is dead, nice explanation though", edited=None, rating=-1):
-    return FeedbackItem(id="syn_0001", source="synthetic", question="How do I compile?", answer="Use kfp compile.",
+    return FeedbackItem(id="syn_0101", source="synthetic", question="How do I compile?", answer="Use kfp compile.",
                         chunk_ids=["a#000"], rag_version="v", answer_model="m", rating=rating,
                         comment=comment, edited_answer=edited, created_at="t")
 
@@ -80,7 +80,7 @@ def test_process_item_end_to_end_with_retry():
     })
     rec = process_item(item(), TAX, chat)
     assert calls == ["decompose", "classify_zero_shot", "classify_zero_shot", "classify_few_shot"]
-    assert [u["unit_id"] for u in rec["units"]] == ["syn_0001_u1", "syn_0001_u2", "syn_0001_u3"]
+    assert [u["unit_id"] for u in rec["units"]] == ["syn_0101_u1", "syn_0101_u2", "syn_0101_u3"]
     assert rec["units"][0]["label"] == "answer.wrong_command"          # provisional final = few-shot
     assert [u["low_confidence"] for u in rec["units"]] == [True, False, False]
     assert rec["attempts"] == {"decompose": 1, "zero_shot": 2, "few_shot": 1}
@@ -114,17 +114,71 @@ def test_runner_stops_cleanly_on_long_rate_limit(tmp_path, monkeypatch, capsys):
     items = [SimpleNamespace(id="syn_0001"), SimpleNamespace(id="syn_0002"), SimpleNamespace(id="syn_0003")]
     calls = []
 
-    def fake_process(item, tax, chat_fn):
+    def fake_process(item, tax, chat_fn, model=None):
         calls.append(item.id)
         raise RateLimitTooLong("Groq asked to wait 431s: tokens per day")
 
     monkeypatch.setattr(rp, "load_synthetic", lambda: items)
     monkeypatch.setattr(rp, "output_path", lambda source: out)
     monkeypatch.setattr(rp, "process_item", fake_process)
-    monkeypatch.setattr(rp, "load_taxonomy", lambda: {})
+    monkeypatch.setattr(rp, "load_taxonomy", lambda: {"version": 1})
     monkeypatch.setattr(_sys, "argv", ["run_phase3", "--source", "synthetic"])
     with _pytest.raises(SystemExit) as e:
         rp.main()
     assert e.value.code == 2 and calls == ["syn_0002"]            # done item skipped, stopped at the next one
     assert out.read_text().count("\n") == 1                       # nothing half-written
     assert "Resume later with: python -m pipeline.run_phase3 --source synthetic" in capsys.readouterr().out
+
+
+def rec(fid, pairs, **meta):
+    """A stored record whose units have the given (zero_shot, few_shot) labels."""
+    units = [{"text": "t", "polarity": "problem", "zero_shot": {"label": z, "confidence": "high"},
+              "few_shot": {"label": f, "confidence": "high"}, "label": f, "low_confidence": z != f} for z, f in pairs]
+    return {"feedback_id": fid, "units": units, "attempts": {"decompose": 1, "zero_shot": 1, "few_shot": 1},
+            "errors": {"decompose": [], "zero_shot": ["rule: unknown label 'x'"], "few_shot": []}, **meta}
+
+
+def test_report_agreement_and_kappa_by_hand():
+    from pipeline.run_phase3 import build_report
+    # zs = a a b b, fs = a b b b: observed agreement 3/4; chance = .5*.25 + .5*.75 = .5; kappa = (.75-.5)/(1-.5) = .5
+    r = build_report([rec("syn_0101", [("a", "a"), ("a", "b")]), rec("syn_0102", [("b", "b"), ("b", "b")])], "synthetic")
+    assert r["setup_agreement"]["percent"] == 75.0 and r["setup_agreement"]["cohen_kappa"] == 0.5
+    assert r["failed_attempts_by_kind"] == {"rule": 2}
+
+
+def test_report_excludes_items_the_prompt_was_tuned_on():
+    from pipeline.run_phase3 import build_report
+    r = build_report([rec("syn_0003", [("a", "a")]), rec("syn_0061", [("a", "a")]), rec("syn_0101", [("a", "b")])], "synthetic")
+    assert r["excluded_items"] == ["syn_0003", "syn_0061"] and r["items"] == 1 and r["units"] == 1
+    assert build_report([rec("syn_0003", [("a", "a")])], "human")["excluded_items"] == []   # only for synthetic
+
+
+def test_resume_refuses_mixed_versions():
+    from pipeline.run_phase3 import resume_mismatches
+    meta = {"decompose_prompt": "v3", "classify_prompt": "v1", "taxonomy_version": 1, "model": "m"}
+    old = [{"decompose_prompt": "v2", "classify_prompt": "v1", "taxonomy_version": 1}]   # no model field: tolerated
+    assert resume_mismatches(old, meta) == ["decompose_prompt: file has 'v2', current is 'v3'"]
+    assert resume_mismatches([{**meta}], meta) == []
+    assert resume_mismatches([{**meta, "model": "other"}], meta) == ["model: file has 'other', current is 'm'"]
+
+
+def test_runner_exits_1_instead_of_mixing_versions(tmp_path, monkeypatch, capsys):
+    import json as _json
+    import sys as _sys
+    from types import SimpleNamespace
+
+    import pytest as _pytest
+
+    from pipeline import run_phase3 as rp
+
+    out = tmp_path / "units_synthetic_v1.jsonl"
+    out.write_text(_json.dumps(rec("syn_0101", [("a", "a")], decompose_prompt="v0", classify_prompt="v1",
+                                    taxonomy_version=1)) + "\n")
+    monkeypatch.setattr(rp, "load_synthetic", lambda: [SimpleNamespace(id="syn_0102")])
+    monkeypatch.setattr(rp, "output_path", lambda source: out)
+    monkeypatch.setattr(rp, "process_item", lambda *a, **k: 1 / 0)    # must never be reached
+    monkeypatch.setattr(rp, "load_taxonomy", lambda: {"version": 1})
+    monkeypatch.setattr(_sys, "argv", ["run_phase3", "--source", "synthetic"])
+    with _pytest.raises(SystemExit) as e:
+        rp.main()
+    assert e.value.code == 1 and "Refusing to resume: decompose_prompt" in capsys.readouterr().out

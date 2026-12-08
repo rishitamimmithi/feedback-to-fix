@@ -27,6 +27,12 @@ def get_database_url() -> str:
     return os.getenv("DATABASE_URL", "sqlite:///feedback.db")
 
 
+def get_llm_model() -> str:
+    """The configured model name alone (no key needed), for recording run settings."""
+    load_dotenv()
+    return os.getenv("LLM_MODEL", "openai/gpt-oss-20b")
+
+
 def get_settings() -> Settings:
     """Read settings from environment variables (filled from .env if present)."""
     load_dotenv()  # does not override variables already set in the shell
