@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install (CPU torch first, avoids the CUDA download)
+        run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+      # Unit tests use fakes: no API key, no network calls to Groq.
+      - name: Unit tests
+        run: python -m pytest -q
+      # Level-1 regression checks: retrieval only, deterministic, no LLM and no key.
+      # Pass rate is printed and tracked, not a 100% gate (it is a product decision).
+      - name: Build indexes
+        run: |
+          python -m app.rag.index
+          python -m app.rag.index --context-headers
+      - name: Retrieval regression checks
+        run: |
+          for src in human synthetic; do
+            if [ -f regression_tests/$src/tests_v1.yaml ]; then
+              python -m pipeline.run_tests --source $src --retrieval-only
+            fi
+          done
