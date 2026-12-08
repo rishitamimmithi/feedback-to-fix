@@ -218,3 +218,23 @@ def test_report_only_makes_no_llm_calls(tmp_path, monkeypatch):
     rp.main()
     reports = list(tmp_path.glob("results/run_*/phase3_synthetic_report.json"))
     assert len(reports) == 1 and _json.loads(reports[0].read_text())["items"] == 1
+
+
+
+def test_reclassify_keeps_units_and_only_changes_labels():
+    from pipeline.run_phase3 import reclassify_record
+    chat, _ = fake_chat({"decompose": DECOMP,
+                         "classify_zero_shot": labels(("answer.wrong_command", "high"), ("other", "high"), ("praise", "high")),
+                         "classify_few_shot": labels(("answer.wrong_command", "high"), ("other", "high"), ("praise", "high"))})
+    original = process_item(item(), TAX, chat)
+    relabel = labels(("answer.hallucinated_api", "high"), ("retrieval.wrong_page", "high"), ("praise", "low"))
+    chat2, calls = fake_chat({"classify_zero_shot": relabel, "classify_few_shot": relabel})
+    new = reclassify_record(original, item(), TAX, chat2, model="m")
+    assert sorted(calls) == ["classify_few_shot", "classify_zero_shot"]          # no decompose call
+    assert [(u["unit_id"], u["text"], u["polarity"]) for u in new["units"]] == \
+           [(u["unit_id"], u["text"], u["polarity"]) for u in original["units"]]
+    assert [u["label"] for u in original["units"]] == ["answer.wrong_command", "other", "praise"]
+    assert [u["label"] for u in new["units"]] == ["answer.hallucinated_api", "retrieval.wrong_page", "praise"]
+    assert new["units"][2]["low_confidence"] is True                             # "low" confidence carried
+    assert new["reclassified_from"] == original["classify_prompt"]
+    assert new["decompose_prompt"] == original["decompose_prompt"] and new["attempts"]["decompose"] == 1

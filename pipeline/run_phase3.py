@@ -69,19 +69,50 @@ def process_item(item, tax: dict, chat_fn, model: str | None = None) -> dict:
         record["units"] = None  # decomposition failed after all retries
         return record
     units = [u.model_dump() for u in d.value.units]
+    for i, u in enumerate(units, 1):
+        u["unit_id"] = f"{item.id}_u{i}"
+    label_units(item, units, tax, chat_fn, record)
+    record["units"] = units
+    return record
+
+
+def label_units(item, units: list[dict], tax: dict, chat_fn, record: dict) -> None:
+    """Classify `units` in both setups (in place) and log attempts/errors into `record`."""
     for setup in cls.SETUPS:
         c = cls.classify(item.question, item.answer, units, tax, setup, chat_fn)
         record["attempts"][setup], record["errors"][setup] = c.attempts, c.errors
         for u, lab in zip(units, c.value.labels if c.value else [None] * len(units)):
             u[setup] = {"label": lab.label, "confidence": lab.confidence} if lab else None
-    for i, u in enumerate(units, 1):
-        u["unit_id"] = f"{item.id}_u{i}"
+    for u in units:
         ok = u.get("zero_shot") and u.get("few_shot")
         # Provisional final label = few-shot. Which setup is better is decided on the human dev set (Phase 4).
         u["label"] = u["few_shot"]["label"] if u.get("few_shot") else None
         u["low_confidence"] = cls.is_low_confidence(u["zero_shot"], u["few_shot"]) if ok else True
-    record["units"] = units
-    return record
+
+
+def reclassify_record(record: dict, item, tax: dict, chat_fn, model: str | None = None) -> dict:
+    """Re-label the SAME units with the current classify prompt; decomposition is not re-run.
+
+    Gold labels are attached to units (id + text), so changing the classifier must not change the units.
+    """
+    new = {"feedback_id": record["feedback_id"], "source": record["source"], "rating": record["rating"],
+           **run_meta(tax, model), "decompose_prompt": record["decompose_prompt"],
+           "processed_at": record.get("processed_at"),
+           "reclassified_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+           "reclassified_from": record["classify_prompt"],
+           "attempts": {"decompose": record["attempts"].get("decompose", 0)},
+           "errors": {"decompose": record["errors"].get("decompose", [])}}
+    if record["units"] is None:
+        new["units"] = None
+        return new
+    units = [{"text": u["text"], "polarity": u["polarity"], "unit_id": u["unit_id"]} for u in record["units"]]
+    label_units(item, units, tax, chat_fn, new)
+    new["units"] = units
+    return new
+
+
+def reclassified_path(source: str) -> Path:
+    return output_path(source).with_name(f"units_{source}_v1_classify{cls.PROMPT_VERSION}.jsonl")
 
 
 def attempt_stats(records: list[dict], step: str) -> dict:
@@ -133,7 +164,11 @@ def main() -> None:
     ap.add_argument("--source", choices=["synthetic", "human"], required=True)
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--report-only", action="store_true", help="write the report from saved records; no LLM calls")
+    ap.add_argument("--reclassify", action="store_true",
+                    help="re-label the existing units with the current classify prompt (no new decomposition)")
     args = ap.parse_args()
+    if args.reclassify:
+        return reclassify_main(args.source)
 
     items = (load_synthetic() if args.source == "synthetic" else load_human())[: args.limit]
     tax = load_taxonomy()
@@ -169,6 +204,40 @@ def main() -> None:
     rdir.mkdir(parents=True, exist_ok=True)
     (rdir / f"phase3_{args.source}_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report, indent=2))
+
+
+
+def reclassify_main(source: str) -> None:
+    from app.config import get_llm_model
+    src = output_path(source)
+    if not src.exists():
+        sys.exit(f"{src} not found: run phase 3 first")
+    dst = reclassified_path(source)
+    if dst == src:
+        sys.exit("reclassified path equals the source file")
+    items = {i.id: i for i in (load_synthetic() if source == "synthetic" else load_human())}
+    tax = load_taxonomy()
+    meta = run_meta(tax, get_llm_model())
+    records = [json.loads(l) for l in src.read_text().splitlines() if l.strip()]
+    existing = [json.loads(l) for l in dst.read_text().splitlines()] if dst.exists() else []
+    mismatches = [m for m in resume_mismatches(existing, meta) if not m.startswith("decompose_prompt")]
+    if mismatches:
+        print("Refusing to resume: " + "; ".join(mismatches), flush=True)
+        sys.exit(1)
+    done = {r["feedback_id"] for r in existing}
+    for rec in records:
+        if rec["feedback_id"] in done:
+            continue
+        try:
+            new = reclassify_record(rec, items[rec["feedback_id"]], tax, chat, model=meta["model"])
+        except DailyBudgetExhausted as exc:
+            print(f"\nStopped at {rec['feedback_id']}: {exc}\n"
+                  f"Resume later with: python -m pipeline.run_phase3 --source {source} --reclassify", flush=True)
+            sys.exit(2)
+        with open(dst, "a", encoding="utf-8") as f:
+            f.write(json.dumps(new) + "\n")
+        print(f"  {rec['feedback_id']}: relabelled", flush=True)
+    print(f"Wrote {dst}. Evaluate with: python -m pipeline.evaluate --source {source} --units-file {dst.name}")
 
 
 if __name__ == "__main__":
