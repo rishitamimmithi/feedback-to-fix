@@ -20,6 +20,13 @@ class Settings:
     database_url: str
 
 
+def get_database_url() -> str:
+    """The database URL alone. Unlike get_settings(), this works without a Groq key,
+    so the API's database code and tests don't depend on having a key."""
+    load_dotenv()
+    return os.getenv("DATABASE_URL", "sqlite:///feedback.db")
+
+
 def get_settings() -> Settings:
     """Read settings from environment variables (filled from .env if present)."""
     load_dotenv()  # does not override variables already set in the shell
