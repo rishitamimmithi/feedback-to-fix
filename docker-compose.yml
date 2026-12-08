@@ -1,0 +1,25 @@
+# docker compose up --build   ->  API :8000, ask/feedback UI :8501, dashboard :8502
+# The Groq key comes from your local .env at runtime; it is never copied into the image.
+# Storage is SQLite in the ./docker-data volume for now. Postgres is planned for Phase 7 but its
+# Python driver (psycopg) is not on the CLAUDE.md §7 list yet, so it waits for approval.
+services:
+  api:
+    build: .
+    command: uvicorn app.api.main:app --host 0.0.0.0 --port 8000
+    env_file: .env
+    environment:
+      DATABASE_URL: sqlite:////data/feedback.db
+    volumes:
+      - ./docker-data:/data
+    ports: ["8000:8000"]
+  ui:
+    build: .
+    command: streamlit run app/ui/app.py --server.port 8501 --server.address 0.0.0.0
+    environment:
+      API_URL: http://api:8000
+    depends_on: [api]
+    ports: ["8501:8501"]
+  dashboard:
+    build: .
+    command: streamlit run app/ui/dashboard.py --server.port 8502 --server.address 0.0.0.0
+    ports: ["8502:8502"]
