@@ -50,5 +50,6 @@ class Feedback(Base):
     comment: Mapped[str | None] = mapped_column(Text)
     edited_answer: Mapped[str | None] = mapped_column(Text)
     source: Mapped[str] = mapped_column(String(20), default="human")  # human | synthetic (CLAUDE.md rule)
+    rater: Mapped[str | None] = mapped_column(String(40))  # optional nickname, never a real name; counts distinct raters
 
     answer: Mapped[Answer] = relationship(back_populates="feedback")

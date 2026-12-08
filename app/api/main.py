@@ -9,6 +9,7 @@ from typing import Callable, Literal
 
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, Field
+from sqlalchemy import func, select
 
 from app.config import get_database_url
 from app.db.models import Answer, Feedback
@@ -68,10 +69,18 @@ class FeedbackRequest(BaseModel):
     comment: str | None = Field(default=None, max_length=4000)
     edited_answer: str | None = Field(default=None, max_length=20000)
     source: Literal["human", "synthetic"] = "human"
+    rater: str | None = Field(default=None, max_length=40)
 
 
 class FeedbackResponse(BaseModel):
     feedback_id: int
+
+
+class StatsResponse(BaseModel):
+    answers: int
+    human_feedback: int
+    human_feedback_with_comment: int
+    human_raters: int   # distinct nicknames (feedback without a nickname is not counted here)
 
 
 # ---------- routes ----------
@@ -102,8 +111,21 @@ def feedback(req: FeedbackRequest, db=Depends(get_db)):
         raise HTTPException(status_code=404, detail=f"answer {req.answer_id} not found")
     # Empty strings from the UI mean "no comment"; store NULL so later phases can count real comments.
     row = Feedback(answer_id=req.answer_id, rating=req.rating, source=req.source,
+                   rater=(req.rater or "").strip() or None,
                    comment=(req.comment or "").strip() or None,
                    edited_answer=(req.edited_answer or "").strip() or None)
     db.add(row)
     db.commit()
     return FeedbackResponse(feedback_id=row.id)
+
+
+@app.get("/stats", response_model=StatsResponse)
+def stats(db=Depends(get_db)):
+    """Progress counter for Phase 2 (target: 100 human feedback items)."""
+    human = select(Feedback).where(Feedback.source == "human").subquery()
+    return StatsResponse(
+        answers=db.scalar(select(func.count()).select_from(Answer)),
+        human_feedback=db.scalar(select(func.count()).select_from(human)),
+        human_feedback_with_comment=db.scalar(select(func.count()).select_from(human).where(human.c.comment.is_not(None))),
+        human_raters=db.scalar(select(func.count(func.distinct(human.c.rater)))),
+    )
