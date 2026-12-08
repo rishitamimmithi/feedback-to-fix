@@ -111,6 +111,63 @@ Reviewer: a separate sub-agent that did not write the code; read-only, no Groq c
 
 **Claims the reviewer confirmed as matching:** retrieval diagnostic 8/20, 47/100, 16/20; style stats (median 172, 1.4%, 5.0%, 24.3%, 44/40/56); persona medians; question counts 55/8/7/11 and 44; corpus 103 pages = 62/38/3; 1,439 chunks = 1,052/387 and 777/650/12; Phase 3 at 67/140 with all records v2/v1. No secrets in tracked files or history.
 
+## Audit 2: Phases 4–7 (2026-12-09)
+
+### Phase 4: Gold labels + evaluation
+
+| Requirement (CLAUDE.md) | Status | Evidence / note |
+|---|---|---|
+| Labelling helper script | done | `scripts/label_units.py`; `tests/test_label_units.py` |
+| Hand-label 120–150 atomic units, human feedback first | **not done** | Needs ≥100 human items (Rishita's instruction); PROGRESS "Gaps and shortcuts" |
+| Dev / held-out split | done (tooling) | `pipeline/split.py`, frozen per source; `tests/test_split_evaluate.py` |
+| Decomposition precision/recall of units | done (tooling) | `pipeline/evaluate.py::decomposition_metrics`; tests on fixtures |
+| Accuracy + Cohen's κ, per category, confusion matrix | done (tooling) | `pipeline/evaluate.py::full_report`; `tests/test_evaluate_full.py` (hand-computed) |
+| Majority-class baseline (approved 2026-12-08) | done (tooling) | chosen on dev; tested |
+| Bootstrap 95% CIs; say when the sample is small | done (tooling) | question-level bootstrap; `small_sample` flag below 100 problem units |
+| Compare two prompting setups | done (tooling) | zero-shot and few-shot reported side by side |
+| Compare two models if free tiers allow | **not done** | One classifier model (gpt-oss-20b); Groq daily budget is the constraint |
+| Done when: first real agreement number in RESULTS_LOG | **not done** | No human data yet |
+
+### Phase 5: Discovery
+
+| Requirement | Status | Evidence / note |
+|---|---|---|
+| Embed "Other"/low-confidence units, cluster, LLM names clusters, propose labels | done (synthetic) | `pipeline/discover.py`; `results/run_2026-12-09/phase5_proposals_synthetic.yaml` |
+| Human approval before a label is added | done | All 3 rejected by Rishita 2026-12-09; `discover apply` leaves taxonomy v1 untouched |
+| Done when: proposals listed with examples; accepted ones added (new version) | done (synthetic) | Proposals with examples exist; none accepted, so no v2 (correct) |
+| Discovery metric "proposed C, accepted D" | partial | Synthetic: proposed 3, accepted 0. SYNTHETIC — not a headline result |
+
+### Phase 6: Test generation + fix loop
+
+| Requirement | Status | Evidence / note |
+|---|---|---|
+| Generate YAML tests as data (must_retrieve_from etc., source_feedback) | done (synthetic) | `regression_tests/synthetic/tests_v1.yaml` (6 valid, 2 rejected) |
+| Deterministic checks, no LLM judge | done | `pipeline/run_tests.py::check_retrieval`, `check_answer` |
+| 2–3 real RAG fixes | done | Fixes A, B, C in `app/rag/fixes.py`, `chunker.py` |
+| Done when: report shows which tests flipped and why | done (synthetic) | `results/run_2026-12-09/phase6_synthetic_report.json`: 1 flip (t_025) with before/after reasons |
+| Tests generated for every problem cluster | **partial** | 8 of 29 questions, to save the Groq budget (PROGRESS "Gaps and shortcuts") |
+
+### Phase 7: Productionise
+
+| Requirement | Status | Evidence / note |
+|---|---|---|
+| Postgres via docker-compose | partial | `docker-compose.yml`, psycopg (approved); **Docker UNTESTED** (Docker Desktop not set up) |
+| Dashboard (themes, counts over time, pass rate before/after) | done (synthetic) | `app/ui/dashboard.py`, `dashboard_data.py`; `tests/test_dashboard.py` |
+| `GET /themes`, `GET /tests/report` | **not done** | Found in Audit 1; still open |
+| `scripts/run_everything.py` reproduces all numbers | partial | Exists and is tested; not yet run end to end on human data |
+| CI with GitHub Actions running pytest | partial | `.github/workflows/ci.yml`; not yet seen running on GitHub (push pending) |
+| Done when: fresh clone + `docker compose up` + `run_everything.py` reproduces the main table | **not done** | Docker untested; no human main table yet |
+
+### Cross-cutting (§1, §13)
+
+| Requirement | Status | Evidence / note |
+|---|---|---|
+| Synthetic data labelled, path-named, never in gold/headline | done | Every synthetic output has "synthetic" in its path; RESULTS_LOG rows marked; independent review 2 confirmed |
+| Every number points to a file + run date | done | RESULTS_LOG, PROGRESS, STUDY rows cite files; review 2 verified the numbers |
+| Independent review before calling a phase done | done | Review 2 below (Phase 4 tooling, 5, 6 changes); Phase 6 run results came after it and were not reviewed |
+| Push at the end of every phase | **not done** | Needs Rishita's sign-in; local main is a fast-forward of origin/main |
+| STUDY section per phase | done | STUDY.md Phases 0–7 (Phase 4 = tooling) |
+
 ## Independent review 2: Phase 4 tooling, retrieval experiment, Phase 5/6 changes (2026-12-09)
 
 Reviewer: a separate sub-agent that did not write the code. Scope: commits `24e4639..` (2026-12-09 night). It changed no
