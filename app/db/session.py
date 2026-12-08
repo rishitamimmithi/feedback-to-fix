@@ -4,10 +4,12 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.data_guard import check_not_quarantined
 from app.db.models import Base
 
 
 def make_engine(url: str):
+    check_not_quarantined(url)  # never open test-only DBs like e2e_smoke_NOT_HUMAN.db
     if url.startswith("sqlite"):
         # SQLite + FastAPI: requests run in different threads, so allow sharing the connection.
         kwargs = {"connect_args": {"check_same_thread": False}}
