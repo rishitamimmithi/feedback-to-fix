@@ -12,3 +12,5 @@ docker-data/
 # Rater nickname mappings are private (Rishita, 2026-12-08): never pushed
 data/**/*rater_map*
 data/**/*nickname*
+# Drafts for other projects (e.g. docs-agent comments): kept local, not part of this repo
+drafts/
