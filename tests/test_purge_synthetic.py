@@ -57,3 +57,8 @@ def test_remnant_inside_a_non_synthetic_file_is_reported_not_hidden(project):
     write(project, "results/run_2026-12-09/agreement.json", '{"items": ["fb_0001", "syn_0042"]}')
     remnants = purge_mod.purge(project, dry_run=False)
     assert [path for path, _ in remnants] == ["results/run_2026-12-09/agreement.json"]
+
+
+def test_taxonomy_label_discovered_on_synthetic_is_a_remnant(project):
+    write(project, "taxonomy.yaml", "version: 2\nlabels:\n- id: answer.false_refusal\n  discovered_from: synthetic\n")
+    assert [p for p, _ in purge_mod.purge(project, dry_run=False)] == ["taxonomy.yaml"]

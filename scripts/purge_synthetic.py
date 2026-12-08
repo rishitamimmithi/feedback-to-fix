@@ -8,7 +8,7 @@ How synthetic artifacts are recognised (convention used by every script since 20
 1. PATH: any file under data/, results/ or regression_tests/ whose path contains "synthetic"
    (a file name like units_synthetic_v1.jsonl or a folder like regression_tests/synthetic/). Deleted.
 2. TABLE ROWS: rows marked "SYNTHETIC — not a headline result" in results/RESULTS_LOG.md and PROGRESS.md. Removed.
-3. CONTENT: any other result file that still mentions synthetic items ("source": "synthetic", syn_0001-style ids,
+3. CONTENT: taxonomy.yaml labels with `discovered_from: synthetic` (re-run discovery on human data instead), and any other result file that still mentions synthetic items ("source": "synthetic", syn_0001-style ids,
    or the SYNTHETIC marker) is reported as a remnant. It is NOT auto-edited: a person must decide,
    so the purge fails loudly instead of silently leaving mixed results.
 
@@ -23,9 +23,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCAN_DIRS = ("data", "results", "regression_tests")
-TEXT_FILES = ("README.md", "PROGRESS.md", "results/RESULTS_LOG.md")
+TEXT_FILES = ("README.md", "PROGRESS.md", "results/RESULTS_LOG.md", "taxonomy.yaml")
 MARKER = "SYNTHETIC — not a headline result"
-CONTENT_PATTERNS = [re.compile(r'"source":\s*"synthetic"'), re.compile(r"\bsyn_\d{4}\b"), re.compile(re.escape(MARKER))]
+CONTENT_PATTERNS = [re.compile(r'"source":\s*"synthetic"'), re.compile(r"\bsyn_\d{4}\b"), re.compile(re.escape(MARKER)),
+                    re.compile(r"discovered_from:\s*synthetic")]  # labels discovered on synthetic data
 TEXT_SUFFIXES = {".json", ".jsonl", ".md", ".yaml", ".yml", ".txt", ".csv"}
 
 
