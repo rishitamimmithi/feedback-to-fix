@@ -15,12 +15,16 @@ Read this file fully at the start of every session, then read PROGRESS.md and NO
 2. Build the whole phase yourself: write code, write tests, run them, fix failures, commit in small steps.
 3. Don't stop to ask about small choices. Pick the simplest sensible option and log it in NOTES.md.
 4. **Stop and ask me only for:** adding a paid service, deleting data, changing the research question, or anything needing my API keys/accounts.
-5. **At the end of every phase, STOP and give me a learning checkpoint** (see section 9). Don't start the next phase until I say "next".
+5. **At the end of every phase, STOP and write the learning checkpoint** (see section 9): a new section in STUDY.md plus a 5-line summary to me. No questions or coding tasks for me at checkpoints. Don't start the next phase until I say "next".
 
 **Rules**
 - Never put API keys in code, logs or commits. Keys live in `.env` only (already in .gitignore).
 - Ask before adding a dependency that isn't in section 7.
-- Commit messages: `feat:`, `fix:`, `test:`, `exp:`, `docs:`, `refactor:`.
+- Commit messages must read like a human developer wrote them:
+  - short, specific, imperative, lowercase prefix (`feat:`, `fix:`, `test:`, `exp:`, `docs:`, `refactor:`), e.g. `feat: add feedback endpoint`, `fix: handle empty retrieval results`
+  - a short body only when the reason isn't obvious (the "why", not the "what")
+  - no emojis, no "Generated with Claude Code", no "Co-Authored-By" or any other AI trailer
+  - small commits, one logical change each
 - **Nothing simulated in results.** Every number in README/PROGRESS must come from a real run. Label anything not re-run as UNVERIFIED.
 - **Synthetic data is always labelled synthetic** (a `source` field) and is never mixed into the human-labelled evaluation set.
 - Keep code simple and readable over clever. Short functions, clear names, comments on the "why".
@@ -191,11 +195,15 @@ Python 3.11+, FastAPI, uvicorn, pydantic, httpx, python-dotenv, SQLite / SQLAlch
 
 1. Update PROGRESS.md (done, in progress, open bugs, results so far, session log).
 2. Log design decisions in NOTES.md (choice, alternatives, why).
-3. Explain what you built this phase in simple words, file by file (which file does what, how data flows).
-4. Point me to the 2–3 most important functions and ask me to read them.
-5. Give me one small task to write myself (10–30 lines) related to this phase, then review my code honestly.
-6. Ask me 3 interview questions about this phase; check my answers.
-7. Suggest one improvement and list the next phase's plan. Then wait for "next".
+3. Write a new section in STUDY.md for this phase (one section per phase) with:
+   - what was built, file by file, in simple words
+   - how data flows through it
+   - the 2–3 most important functions to read
+   - the interview questions WITH model answers
+   - one small practice task for later
+   - what was researched this phase, what we adopted, and why (section 12)
+4. Give me a 5-line summary in chat. No questions or coding tasks for me.
+5. Wait for "next" before starting the next phase.
 
 ---
 
@@ -223,4 +231,4 @@ At the start of every phase, before coding:
 5. Whenever our experiments show something surprising (a failure pattern, a category the LLM keeps getting wrong, a RAG bug), log it in RESEARCH.md under "Our findings" with the evidence (file + run date + numbers).
 6. If a finding applies to Kubeflow docs-agent, draft an issue text for me (problem, evidence, suggested fix) in `drafts/`. Do not post anything yourself. End each draft with: "Drafted with AI assistance, verified by me."
 
-At each learning checkpoint (section 9), add: "What I researched this phase, what we adopted, and why", so I can explain the research in interviews.
+At each learning checkpoint (section 9), the STUDY.md section includes "What I researched this phase, what we adopted, and why", so I can explain the research in interviews.
