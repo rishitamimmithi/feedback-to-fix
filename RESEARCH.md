@@ -19,7 +19,7 @@ Rules: CLAUDE.md section 12. Only sources that were actually opened and read are
 | Phase | Idea | Size | Status |
 |---|---|---|---|
 | 0 | Tag every snapshot page with `version` (v1-legacy / v2 / n.a.) and `section` in a manifest, so later phases can measure version confusion directly (from docs-agent's release_date extraction + Barnett's metadata lesson). | Small, inside phase | Implementing in Phase 0 |
-| 0 | Report a majority-class baseline next to classifier accuracy and κ (from Abridge's "78% vs 17% baseline"). | Changes evaluation | **Needs your approval** (for Phase 4) |
+| 0 | Report a majority-class baseline next to classifier accuracy and κ (from Abridge's "78% vs 17% baseline"). | Changes evaluation | Approved 2026-12-08, to implement in Phase 4 |
 
 ## Our findings
 

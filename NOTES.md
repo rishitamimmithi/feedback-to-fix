@@ -15,3 +15,4 @@
 | 2026-12-08 | Snapshot committed to git (≈1 MB markdown) | Re-download on every clone | Reproducible corpus; CC BY 4.0 allows redistribution with attribution |
 | 2026-12-08 | Each page gets a `version` tag (v2 / v1-legacy / n/a) from its folder, stored in manifest.jsonl | Detect the version from page text | Folder is how the site itself separates versions; lets later phases measure version confusion directly (Research idea, Phase 0) |
 | 2026-12-08 | Phase 0 smoke uses whole-page keyword retrieval, not embeddings | Build embeddings now | Phase 0 only proves the plumbing; real chunking + embeddings + Chroma are Phase 1's job |
+| 2026-12-08 | Phase 4 reports a majority-class baseline next to accuracy and Cohen's κ (approved by Rishita) | Accuracy + κ only | With skewed labels, raw accuracy can look good while beating "always guess the top label" by little (Abridge reports 78% vs a 17% baseline). The baseline makes our number honest |
