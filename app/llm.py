@@ -55,6 +55,7 @@ def chat(
     temperature: float = 0.0,
     purpose: str = "unspecified",
     model: str | None = None,
+    extra_body: dict | None = None,
     settings: Settings | None = None,
     client: httpx.Client | None = None,
     log_path: Path | None = LOG_PATH,
@@ -65,6 +66,7 @@ def chat(
     temperature=0 by default so answers are as repeatable as the API allows.
     `purpose` says which part of the system made the call (e.g. "rag_answer").
     `model` overrides LLM_MODEL from .env (e.g. the synthetic generator uses a different model).
+    `extra_body` adds request fields, e.g. {"response_format": {"type": "json_object"}, "reasoning_effort": "low"}.
     `client`, `log_path` and `limiter` can be injected so tests never hit the real API,
     the real log file, or real waiting.
     Calls wait for room under the free-plan limits; a 429 is retried after `retry-after` seconds.
@@ -72,7 +74,7 @@ def chat(
     settings = settings or get_settings()
     model = model or settings.llm_model
     limiter = limiter or get_limiter(model)
-    body = build_request_body(messages, model, temperature)
+    body = {**build_request_body(messages, model, temperature), **(extra_body or {})}
     headers = {"Authorization": f"Bearer {settings.groq_api_key}"}
     record = {"ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
               "purpose": purpose, "model": model, "temperature": temperature}
