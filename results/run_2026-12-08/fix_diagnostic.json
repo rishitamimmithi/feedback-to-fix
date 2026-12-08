@@ -1,0 +1,47 @@
+{
+  "run_date": "2026-12-08",
+  "questions_file": "data/questions/questions_v1.jsonl",
+  "question_filter": "version_hint=neutral, scope=in (scope labels written by Claude, unverified)",
+  "configs": {
+    "baseline": {
+      "n": 44,
+      "top1_v1": 15,
+      "v1_slots": 70,
+      "slots": 220,
+      "questions_with_orphan_lead_in": 21,
+      "questions_with_code_chunk": 15
+    },
+    "fix_a": {
+      "n": 44,
+      "top1_v1": 4,
+      "v1_slots": 24,
+      "slots": 220,
+      "questions_with_orphan_lead_in": 21,
+      "questions_with_code_chunk": 16
+    },
+    "fix_b": {
+      "n": 44,
+      "top1_v1": 15,
+      "v1_slots": 83,
+      "slots": 261,
+      "questions_with_orphan_lead_in": 0,
+      "questions_with_code_chunk": 27
+    },
+    "fix_c": {
+      "n": 44,
+      "top1_v1": 10,
+      "v1_slots": 63,
+      "slots": 220,
+      "questions_with_orphan_lead_in": 22,
+      "questions_with_code_chunk": 23
+    },
+    "fix_abc": {
+      "n": 44,
+      "top1_v1": 4,
+      "v1_slots": 22,
+      "slots": 253,
+      "questions_with_orphan_lead_in": 0,
+      "questions_with_code_chunk": 34
+    }
+  }
+}
