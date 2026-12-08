@@ -214,7 +214,7 @@ Phase 4 (gold set, human agreement) is **skipped until ≥100 human feedback ite
 | Tests failing on baseline | | | | |
 | Tests fixed by RAG fixes | | | | |
 | Retrieval diagnostic: v1 top-1 / v1 share of top-5 slots / questions with orphan lead-in | baseline docs_v0, k=5, 20 dev questions | 8/20 · 47/100 · 16/20 | — | 2026-12-08 |
-| Retrieval experiment: v1 page first / code chunk in top 5 (development result, small n, no relevance labels) | 44 version-neutral questions; baseline · Fix A+B+C · hybrid · hybrid + reranker | 15/44, 15/44 · 4/44, 34/44 · 10/44, 11/44 · 12/44, 6/44 (`retrieval_experiment.json`) | — | 2026-12-09 |
+| Retrieval experiment: v1 page first / code chunk retrieved (development result, small n, no relevance labels) | 44 version-neutral questions; baseline · Fix A+B+C (253 slots) · A+B+C capped at 5 · hybrid · hybrid + reranker | 15/44, 15/44 · 4/44, 34/44 · 4/44, 33/44 · 10/44, 11/44 · 12/44, 6/44 (`retrieval_experiment.json`) | — | 2026-12-09 |
 | Synthetic feedback generation: valid JSON on first try — **SYNTHETIC — not a headline result** | qwen/qwen3.8-27b, prompt v1, seed 13 | 134/134 main run (`synthetic_generation.json`); 6 pilot items UNVERIFIED | — | 2026-12-08 |
 
 ## Interview practice questions

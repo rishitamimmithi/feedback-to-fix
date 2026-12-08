@@ -421,16 +421,20 @@ From `results/run_2026-12-08/fix_diagnostic.json` (run 2026-12-08; 44 version-ne
 
 **Retrieval experiment** (`results/run_2026-12-09/retrieval_experiment.json`, run 2026-12-09, same 44 questions, no LLM):
 
-| | baseline | A+B+C | hybrid BM25 + dense | hybrid + reranker |
-|---|---|---|---|---|
-| v1 page is top-1 | 15/44 | 4/44 | 10/44 | 12/44 |
-| a code chunk in the top 5 | 15/44 | 34/44 | 11/44 | 6/44 |
+| | baseline | A+B+C (5 + attached code) | A+B+C capped at 5 | hybrid BM25 + dense | hybrid + reranker |
+|---|---|---|---|---|---|
+| v1 page is top-1 | 15/44 | 4/44 | 4/44 | 10/44 | 12/44 |
+| a code chunk retrieved | 15/44 | 34/44 | 33/44 | 11/44 | 6/44 |
+
+- Fair comparison: Fix B *adds* the code chunk after a lead-in, so uncapped A+B+C returns 253 chunks for 44 questions
+  against 220 for the others. Capped at the same 5, it still finds code for 33/44, so the gain isn't just extra slots.
 
 - The cross-encoder reranker (`ms-marco-MiniLM-L-6-v2`) had code among its candidates for 34/44 questions but scored
   code chunks lower (median −3.78 vs −1.57), so code nearly disappeared from the top 5. Likely reason (not tested):
   it was trained on web passages, where a fluent sentence looks more "relevant" than a code block.
 - **Interview line:** "Off-the-shelf rerankers aren't neutral. On a docs corpus mine pushed code out of the context,
-  which is exactly the failure users complained about. I measured chunk *kinds* before and after, and kept the targeted fix."
+  the same missing-code failure I saw in Phase 1 (an invented compile command) and that the synthetic feedback describes.
+  I measured chunk *kinds* before and after, at an equal chunk budget, and kept the targeted fix."
 - Limitation: neither metric is relevance. Hybrid might retrieve more relevant prose; we have no relevance labels to say.
 
 ### Most important functions to read
