@@ -142,6 +142,8 @@ def apply_decisions(proposals_doc: dict, tax: dict, today: str) -> dict:
     decided = [p for p in proposals_doc["proposals"] if p["decision"] in ("accept", "reject")]
     if not decided:
         raise ValueError("No proposal has decision accept/reject yet. Edit the YAML first.")
+    if not accepted:
+        return tax   # all rejected: the taxonomy stays at its current version
     existing = set(label_ids(tax))
     new_labels = []
     for p in accepted:
@@ -178,6 +180,9 @@ def propose(source: str, chat_fn: Callable) -> Path:
 def apply(path: Path) -> None:
     tax = yaml.safe_load(TAXONOMY_PATH.read_text(encoding="utf-8"))
     new = apply_decisions(yaml.safe_load(Path(path).read_text(encoding="utf-8")), tax, date.today().isoformat())
+    if new is tax:
+        print(f"No proposal accepted: taxonomy.yaml stays at v{tax['version']}.")
+        return
     history = ROOT / "taxonomy_versions"
     history.mkdir(exist_ok=True)
     (history / f"v{tax['version']}.yaml").write_text(TAXONOMY_PATH.read_text(encoding="utf-8"), encoding="utf-8")

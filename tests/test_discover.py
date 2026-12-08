@@ -77,3 +77,24 @@ def test_proposals_doc_and_apply():
     added = [l for l in new["labels"] if l["id"] == "answer.false_refusal"][0]
     assert added["discovered_from"] == "synthetic" and added["approved"] == "2026-12-09"
     assert new["labels"][-1]["id"] == "other"            # 'other' stays last
+
+
+def test_all_rejected_keeps_the_taxonomy_version():
+    doc = d.build_proposals([cluster_fixture()], [], [d.ClusterName(**GOOD)], "synthetic", TAX)
+    doc["proposals"][0]["decision"] = "reject"
+    assert d.apply_decisions(doc, TAX, "2026-12-09") is TAX
+
+
+def test_apply_cli_leaves_taxonomy_file_untouched_when_all_rejected(tmp_path, monkeypatch):
+    import yaml
+    tax_file = tmp_path / "taxonomy.yaml"
+    tax_file.write_text(yaml.safe_dump(TAX))
+    before = tax_file.read_text()
+    doc = d.build_proposals([cluster_fixture()], [], [d.ClusterName(**GOOD)], "synthetic", TAX)
+    doc["proposals"][0]["decision"] = "reject"
+    proposals = tmp_path / "p.yaml"
+    proposals.write_text(yaml.safe_dump(doc))
+    monkeypatch.setattr(d, "TAXONOMY_PATH", tax_file)
+    monkeypatch.setattr(d, "ROOT", tmp_path)
+    d.apply(proposals)
+    assert tax_file.read_text() == before and not (tmp_path / "taxonomy_versions").exists()
