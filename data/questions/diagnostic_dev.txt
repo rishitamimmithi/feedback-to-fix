@@ -1,0 +1,23 @@
+# Version-neutral questions for the retrieval diagnostic (DEV set, written 2026-12-08 before any retrieval run).
+# None mentions v1/v2. Used while building fixes, so results on these are NOT final numbers:
+# Phase 6 must report fixes on a separate set of questions written later.
+How do I install the Kubeflow Pipelines SDK?
+How do I compile a pipeline?
+How do I submit a pipeline run from Python?
+How do I create a component from a Python function?
+How do I pass data between components?
+How do I set environment variables on a task?
+How do I mount a volume in a pipeline step?
+How do I set CPU and memory limits for a step?
+How do I use a custom container image for a component?
+How do I run a step only if a condition is true?
+How do I loop over a list of values in a pipeline?
+How do I schedule a pipeline to run every day?
+How do I use the KFP command line tool to list runs?
+How do I connect the client to a Kubeflow Pipelines endpoint?
+How do I save and pass a model file as an artifact?
+How do I disable caching for a step?
+How do I retry a failed task?
+How do I install Kubeflow Pipelines on a Kubernetes cluster?
+How do I write a container component?
+How do I use secrets in a pipeline?
