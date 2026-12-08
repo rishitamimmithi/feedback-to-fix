@@ -234,3 +234,15 @@ At the start of every phase, before coding:
 6. If a finding applies to Kubeflow docs-agent, draft an issue text for me (problem, evidence, suggested fix) in `drafts/`. Do not post anything yourself. End each draft with: "Drafted with AI assistance, verified by me."
 
 At each learning checkpoint (section 9), the STUDY.md section includes "What I researched this phase, what we adopted, and why", so I can explain the research in interviews.
+
+---
+
+## 13. Integrity rules (always)
+
+1. **Nothing faked or rounded up:** every number in README, PROGRESS, RESULTS_LOG, RESEARCH and STUDY points to the exact file + run date it came from. If it wasn't re-run, label it UNVERIFIED.
+2. **Nothing skipped silently:** if a step is skipped, blocked or simplified, write it in PROGRESS.md under "Gaps and shortcuts" with the reason.
+3. **Completeness audit at the end of every phase:** go through CLAUDE.md line by line and produce a checklist (requirement → done / partial / not done → evidence file) in AUDIT.md.
+4. **Independent review:** before calling a phase done, a separate sub-agent that did not write the code reviews it (correctness, test coverage, dev/held-out leakage, synthetic data leaking into results, claims in docs vs actual numbers). Its findings and what was fixed go in AUDIT.md.
+5. **Tests must test real behaviour, not just pass:** no tests that assert on mocked results only; flag any test that looks weak.
+6. **Limitations are part of the result:** README has an honest "Limitations" section (small n, Claude-written dev questions, synthetic data, naive RAG by design, untested Docker, unconfirmed Groq limit).
+7. **Sources:** never cite a paper or page that wasn't opened; mark "abstract only" when true.

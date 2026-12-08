@@ -148,6 +148,26 @@ Phase 3 — Decompose + classify (started 2026-12-08). Rishita's instruction: bu
   2. Send friends `data/feedback/RATER_INSTRUCTIONS.md`
   3. When done: `.venv/bin/python scripts/export_feedback.py` then `.venv/bin/python scripts/style_stats.py`
 
+## Gaps and shortcuts
+Every step that was skipped, blocked or simplified, with the reason (CLAUDE.md §13 rule 2).
+
+| Since | What | Why | What it affects |
+|---|---|---|---|
+| 2026-12-08 | **Phase 2 not done:** 0/100 human feedback items | Collection waits for Rishita and friends | Every headline number |
+| 2026-12-08 | **Phase 4 skipped** (gold labels, accuracy, κ, majority baseline) | Needs ≥100 human items (Rishita's instruction) | No classifier-vs-human agreement number exists yet |
+| 2026-12-08 | Phases 3, 5, 6 run on **synthetic data only** | Rishita's instruction; human data not collected yet | All their numbers are "SYNTHETIC — not a headline result" |
+| 2026-12-08 | **Phase 3 synthetic run paused at 67/140** | Groq free plan throttled after ~318k tokens/24h | Phases 5 and 6 can't run until it finishes |
+| 2026-12-08 | Decompose prompt v2 tuned on **3 synthetic pilot items** | Fix over-splitting before the full run | Must be re-checked on the human dev set (purge plan) |
+| 2026-12-08 | Few-shot examples and personas **written by Claude**, not taken from data | No human data yet | Possible style bias; re-check on human data |
+| 2026-12-08 | Dev questions (20 diagnostic + 70 `questions_v1`) **written by Claude**; scope/version labels unverified | No human questions yet | Retrieval and fix numbers are dev results |
+| 2026-12-08 | Answer checks in Phase 6 run **only for baseline and fix_abc** | Free-plan budget | Per-fix effects on answers are not measured separately |
+| 2026-12-08 | Fix B's "0 orphan lead-ins" is **true by construction** | The fix attaches exactly that code | Use "code retrieved" as its measure instead |
+| 2026-12-08 | **Docker untested**; Postgres live test skipped | Docker Desktop not set up (Rishita: later) | Phase 7 done criterion not met |
+| 2026-12-08 | **No GitHub push yet;** CI never ran on GitHub | Needs Rishita's GitHub sign-in | CI status unknown |
+| 2026-12-08 | Groq's daily limit **unconfirmed** | The 429 reason wasn't logged before the fix | Planning of LLM runs |
+| 2026-12-08 | Kubeflow Trainer: only 3 overview pages in the corpus | Full docs are on a separate site | Trainer questions are under-covered |
+| 2026-12-08 | Fix C relevance was **judged by Claude** (6 cases) | No human check yet | "3 of 6 relevant" is unverified by Rishita |
+
 ## Open bugs / questions
 - **Model:** decided 2026-12-08: `openai/gpt-oss-20b` (Llama not available on this Groq key). Smoke re-run without override: answer printed; pytest 7 passed.
 - **Observation (smoke retriever, to be replaced in Phase 1):** for "How do I compile a pipeline with the KFP v2 SDK?", whole-page keyword counting picked `pipelines/user-guides/migration.md` and not `.../core-functions/compile-a-pipeline.md`. Raw term counts favour long pages. The answer was still correct because the migration page contains the compile snippet.
