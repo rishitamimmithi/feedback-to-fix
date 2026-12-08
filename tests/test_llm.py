@@ -1,6 +1,7 @@
 import json
 
 import httpx
+import pytest
 
 from app.config import Settings
 from app.llm import build_request_body, chat
@@ -78,3 +79,30 @@ def test_each_model_gets_its_own_limiter():
     from app.llm import get_limiter
     assert get_limiter("a/model") is get_limiter("a/model")
     assert get_limiter("a/model") is not get_limiter("b/model")
+
+
+def test_short_429_is_retried_and_its_reason_logged(tmp_path):
+    from app.ratelimit import RateLimiter
+    slept = []
+    limiter = RateLimiter(rpm=1000, tpm=10**9, sleep=slept.append)
+    replies = iter([httpx.Response(429, headers={"retry-after": "3"},
+                                   json={"error": {"message": "Rate limit on tokens per minute in organization org_abc123"}}),
+                    httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}], "usage": {"total_tokens": 5}})])
+    log = tmp_path / "calls.jsonl"
+    out = chat([{"role": "user", "content": "hi"}], settings=FAKE_SETTINGS, log_path=log, limiter=limiter,
+               client=httpx.Client(transport=httpx.MockTransport(lambda r: next(replies))))
+    record = json.loads(log.read_text())
+    assert out == "ok" and 3.0 in slept and record["retry_after_s"] == 3.0
+    assert "org_<redacted>" in record["limit_message"] and "abc123" not in record["limit_message"]
+
+
+def test_long_429_stops_instead_of_sleeping(tmp_path):
+    from app.llm import RateLimitTooLong
+    from app.ratelimit import DailyBudgetExhausted, RateLimiter
+    slept = []
+    client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(
+        429, headers={"retry-after": "431"}, json={"error": {"message": "tokens per day"}})))
+    with pytest.raises(RateLimitTooLong) as e:
+        chat([{"role": "user", "content": "hi"}], settings=FAKE_SETTINGS, client=client, log_path=tmp_path / "c.jsonl",
+             limiter=RateLimiter(rpm=1000, tpm=10**9, sleep=slept.append))
+    assert isinstance(e.value, DailyBudgetExhausted) and 431.0 not in slept

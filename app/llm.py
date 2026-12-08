@@ -9,6 +9,7 @@ results/llm_calls.jsonl, so any number we report can be traced to real calls.
 """
 
 import json
+import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,13 +17,30 @@ from pathlib import Path
 import httpx
 
 from app.config import GROQ_BASE_URL, Settings, get_settings
-from app.ratelimit import RateLimiter, default_limiter, estimate_tokens
+from app.ratelimit import DailyBudgetExhausted, RateLimiter, default_limiter, estimate_tokens
 
 LOG_PATH = Path(__file__).resolve().parents[1] / "results" / "llm_calls.jsonl"
 MAX_429_RETRIES = 3
+# A 429 asking us to wait longer than this is a daily limit, not a per-minute one: stop the run
+# (resumable) instead of sleeping for hours. Seen 2026-12-08: retry-after of 4-7 min per call after ~318k tokens/24h.
+MAX_RETRY_WAIT_S = 120.0
 
 _limiters: dict[str, RateLimiter] = {}
 
+
+
+class RateLimitTooLong(DailyBudgetExhausted):
+    """Groq's retry-after is too long to wait out: the run should stop and be resumed later."""
+
+
+def limit_message(response) -> str:
+    """Groq's reason for a 429 (which limit was hit), without account ids."""
+    try:
+        err = response.json().get("error", "")
+        msg = err.get("message", "") if isinstance(err, dict) else str(err)  # Groq sends an object; be lenient
+    except (ValueError, AttributeError):
+        msg = response.text
+    return re.sub(r"org_[A-Za-z0-9]+", "org_<redacted>", msg)[:200]
 
 def get_limiter(model: str) -> RateLimiter:
     """One limiter per model per process: Groq counts free-plan limits separately for each model."""
@@ -89,6 +107,10 @@ def chat(
                 break
             pause = float(response.headers.get("retry-after", "10"))
             record["retries_429"] = attempt + 1
+            record["retry_after_s"] = pause
+            record["limit_message"] = limit_message(response)
+            if pause > MAX_RETRY_WAIT_S:
+                raise RateLimitTooLong(f"Groq asked to wait {pause:.0f}s: {record['limit_message']}")
             limiter.sleep(pause)
         record["http_status"] = response.status_code
         response.raise_for_status()
