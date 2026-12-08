@@ -141,7 +141,8 @@ Phase 3 — Decompose + classify (started 2026-12-08). Rishita's instruction: bu
 
 ## In progress
 - **Phase 3 synthetic run: STOPPED at 69/140 by design** (Rishita, 2026-12-09). Report: `results/run_2026-12-09/phase3_synthetic_report.json` (65 items after excluding 4 tuning items). Groq's free plan refills ~8,300 tokens/hour (token bucket), so save calls for the human run.
-- Phases 5 and 6: running on the 69 synthetic items with as few Groq calls as possible (2026-12-09). Phase 7: built; Docker untested.
+- **Phase 5 (synthetic): proposals written** (`results/run_2026-12-09/phase5_proposals_synthetic.yaml`, 4 Groq calls). 3 clusters + 35 noise units; p01 and p02 are covered by existing labels (mislabelling signals), p03 is a topic-driven "parameter info" cluster. **Waiting for Rishita's accept/reject**; recommendation: reject all three for the taxonomy, and use p02 as evidence that the classifier under-uses `retrieval.outdated_version`. Labels found on synthetic data would be purged anyway.
+- Phase 6 (synthetic): test generation running on 8 of 29 questions (label-covering subset) to save Groq budget. Phase 7: built; Docker untested.
 - **Docker files: UNTESTED** (Docker Desktop not set up yet; Rishita will do it later).
 - **Phase 2 human collection (Rishita + friends): 0 / 100.** Steps:
   1. `.venv/bin/uvicorn app.api.main:app --port 8000` and `.venv/bin/streamlit run app/ui/app.py`
@@ -173,6 +174,8 @@ Every step that was skipped, blocked or simplified, with the reason (CLAUDE.md �
 | 2026-12-08 | Phase 3 runner does **not retry failed items** (`units: null`) on resume | Not needed so far (0 failures in 67 items) | A failed item stays failed until the file is rebuilt |
 | 2026-12-08 | Output file keeps the name `units_<source>_v1.jsonl` although decompose prompt is v2 | Renaming would break resume of the run in progress | Versions are stored per record and checked on resume |
 | 2026-12-08 | Two weak tests flagged by the review **left as they are**: `test_answer_calls_llm_with_purpose`, `test_no_overlap_with_diagnostic_dev_set` (exact match only) | Low risk; time spent on higher-severity fixes | See AUDIT.md |
+| 2026-12-09 | Phase 6 tests generated for **8 of 29** questions with problem units (`--max-questions 8`, chosen to cover every problem label) | Save the Groq budget for the human run | Fewer tests; flips are anecdotal, not rates |
+| 2026-12-09 | Phase 5 run on all 69 items, **including** the 4 items excluded from the Phase 3 report | Their units are valid development data for discovery; the exclusion is about evaluating decomposition | Discovery numbers use 69 items, the Phase 3 report 65 |
 | 2026-12-08 | Taxonomy v1 has **9 labels**, below the suggested 10–15 | Kept small so discovery has room; changing it needs Rishita | Discovery may propose more labels |
 
 ## Open bugs / questions
