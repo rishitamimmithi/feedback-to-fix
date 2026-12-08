@@ -35,9 +35,9 @@ proposals:
   - 'syn_0026_u2: The tutorial says to use kfp.metrics.log_metric instead of Output[Metrics].'
   - 'syn_0039_u1: The code example is conceptually wrong because `cleanup_task.after(main_task)` does not automatically make
     it an exit handler in KFP v2; `cleanup_task.is_exit_handler = True` is required.'
-  decision: pending
+  decision: reject
   label_id_if_accepted: null
-  note: ''
+  note: 'Rejected by Rishita 2026-12-09: keep taxonomy v1. p01/p02 are covered by existing labels; p03 is topic-driven. p02 becomes a hypothesis for the human run (NOTES.md).'
 - proposal_id: p02
   name: Legacy vs Current Version
   level1: Retrieval
@@ -93,9 +93,9 @@ proposals:
   - 'syn_0034_u2: The answer is too brief and does not mention that v2 supports lists and dicts via typing.List and typing.Dict.'
   - 'syn_0020_u3: The corrected answer lists standard Python types such as str, int, float, bool, and list, and mentions Any
     for dynamic typing.'
-  decision: pending
+  decision: reject
   label_id_if_accepted: null
-  note: ''
+  note: 'Rejected by Rishita 2026-12-09: keep taxonomy v1. p01/p02 are covered by existing labels; p03 is topic-driven. p02 becomes a hypothesis for the human run (NOTES.md).'
 - proposal_id: p03
   name: answer.missing_parameter_info
   level1: Answer
@@ -135,9 +135,9 @@ proposals:
   - 'syn_0069_u2: The user had forgotten to add the @pipeline decorator, causing task object complaints.'
   - 'syn_0034_u3: The answer does not clarify that raw built-in list and dict types cannot be used directly as function arguments
     in v2.'
-  decision: pending
+  decision: reject
   label_id_if_accepted: null
-  note: ''
+  note: 'Rejected by Rishita 2026-12-09: keep taxonomy v1. p01/p02 are covered by existing labels; p03 is topic-driven. p02 becomes a hypothesis for the human run (NOTES.md).'
 noise_bucket:
   note: 'Units that fit no cluster. Read them: real problems can hide here (Dai et al. 2025).'
   size: 35

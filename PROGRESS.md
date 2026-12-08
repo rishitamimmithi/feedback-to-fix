@@ -141,13 +141,18 @@ Phase 3 — Decompose + classify (started 2026-12-08). Rishita's instruction: bu
 
 ## In progress
 - **Phase 3 synthetic run: STOPPED at 69/140 by design** (Rishita, 2026-12-09). Report: `results/run_2026-12-09/phase3_synthetic_report.json` (65 items after excluding 4 tuning items). Groq's free plan refills ~8,300 tokens/hour (token bucket), so save calls for the human run.
-- **Phase 5 (synthetic): proposals written** (`results/run_2026-12-09/phase5_proposals_synthetic.yaml`, 4 Groq calls). 3 clusters + 35 noise units; p01 and p02 are covered by existing labels (mislabelling signals), p03 is a topic-driven "parameter info" cluster. **Waiting for Rishita's accept/reject**; recommendation: reject all three for the taxonomy, and use p02 as evidence that the classifier under-uses `retrieval.outdated_version`. Labels found on synthetic data would be purged anyway.
+- **Phase 5 (synthetic): proposals written** (`results/run_2026-12-09/phase5_proposals_synthetic.yaml`, 4 Groq calls). 3 clusters + 35 noise units; p01 and p02 are covered by existing labels (mislabelling signals), p03 is a topic-driven "parameter info" cluster. **All three rejected by Rishita (2026-12-09); taxonomy stays v1.** p02 is now a hypothesis to test on the human dev set: "the classifier under-uses `retrieval.outdated_version`" (NOTES.md).
 - Phase 6 (synthetic): test generation running on 8 of 29 questions (label-covering subset) to save Groq budget. Phase 7: built; Docker untested.
 - **Docker files: UNTESTED** (Docker Desktop not set up yet; Rishita will do it later).
 - **Phase 2 human collection (Rishita + friends): 0 / 100.** Steps:
   1. `.venv/bin/uvicorn app.api.main:app --port 8000` and `.venv/bin/streamlit run app/ui/app.py`
   2. Send friends `data/feedback/RATER_INSTRUCTIONS.md`
   3. When done: `.venv/bin/python scripts/export_feedback.py` then `.venv/bin/python scripts/style_stats.py`
+
+## Checks pending for the human run
+- **Hypothesis (from synthetic discovery, 2026-12-09):** the classifier under-uses `retrieval.outdated_version`. Measure its recall on the human dev set and count gold `outdated_version` units predicted as `other` (NOTES.md).
+- Switch decompose `PROMPT_VERSION` to v3 and re-check it on the human dev set (NOTES.md).
+- Run `scripts/purge_synthetic.py` before final numbers.
 
 ## Gaps and shortcuts
 Every step that was skipped, blocked or simplified, with the reason (CLAUDE.md §13 rule 2).
