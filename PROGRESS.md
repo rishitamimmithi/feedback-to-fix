@@ -6,6 +6,15 @@ Claude updates this file at the start (plan) and end (checkpoint) of every phase
 Phase 2 — Collect feedback: **BUILT 2026-12-08, waiting for human feedback** (done criterion: ≥100 human items, currently 0)
 Phase 3 — Decompose + classify (started 2026-12-08). Rishita's instruction: build Phases 3, 5, 6, 7 on **synthetic data for development only**; Phase 4 skipped until ≥100 human items.
 
+## Phase 7 plan (written 2026-12-08)
+- **Postgres:** `psycopg[binary]` approved by Rishita (2026-12-08). `postgresql://` URLs use the psycopg 3 driver; the schema is checked to compile for Postgres; a live round-trip test runs only when `TEST_POSTGRES_URL` is set. Local development without Docker keeps SQLite.
+- **Docker — UNTESTED:** `Dockerfile`, `.dockerignore` and `docker-compose.yml` (db = Postgres 17, api, ui, dashboard) are written and `docker compose config` validates them, but **no image has been built or run**: Docker Desktop was not available. Rishita will set up Docker Desktop later.
+- **Dashboard:** `streamlit run app/ui/dashboard.py`: top problem themes, feedback per day, pass rate per config per run. Synthetic data only behind a banner.
+- **`scripts/run_everything.py --source human|synthetic`** reruns every step and writes `results/run_<date>/main_table_<source>.md`.
+- **CI:** `.github/workflows/ci.yml` runs pytest and the retrieval-only regression checks (no API key) on every push. Not yet run on GitHub: first push pending.
+
+**Done when** (CLAUDE.md): a fresh clone + `docker compose up` + `run_everything.py` reproduces the main table. Blocked on Docker Desktop and on human data.
+
 ## Phase 6 plan (written 2026-12-08)
 **Fixes** (designed from docs-agent issues *before* seeing any generated test; parameters fixed in advance, not tuned on the tests):
 - **A. Version-aware ranking:** retrieve 20, subtract 0.10 from v1-legacy scores unless the question mentions v1/legacy, keep the top 5. The 0.10 penalty is the value tested in docs-agent #331.
@@ -131,7 +140,8 @@ Phase 3 — Decompose + classify (started 2026-12-08). Rishita's instruction: bu
   - UI round trip checked against the live API with a throwaway DB (not `feedback.db`)
 
 ## In progress
-- Phase 3: see plan above.
+- Phase 3: synthetic run in progress (resumable). Phases 5, 6, 7: code built and tested; synthetic runs follow Phase 3.
+- **Docker files: UNTESTED** (Docker Desktop not set up yet; Rishita will do it later).
 - **Phase 2 human collection (Rishita + friends): 0 / 100.** Steps:
   1. `.venv/bin/uvicorn app.api.main:app --port 8000` and `.venv/bin/streamlit run app/ui/app.py`
   2. Send friends `data/feedback/RATER_INSTRUCTIONS.md`
@@ -148,6 +158,8 @@ Phase 3 — Decompose + classify (started 2026-12-08). Rishita's instruction: bu
 - **Open (Rishita):** commit human feedback (friends' comments + nicknames) to git or keep it local? Currently ignored by git.
 - **Open (Rishita):** friends on other machines can't reach `localhost`. Options: they use your laptop, or run Streamlit on your LAN. Exposing it to the internet (e.g. a tunnel) is your call.
 - Automated end-to-end checks must use a separate `DATABASE_URL` so they never write `source=human` rows into the real DB.
+- **Docker: UNTESTED.** The compose file validates, but no image has been built. The Postgres live test is skipped until a server exists (`TEST_POSTGRES_URL`).
+- **GitHub push pending:** this shell has no GitHub login; Rishita signs in via Git Credential Manager.
 - Kubeflow Trainer: only 3 overview pages; its full docs are on trainer.kubeflow.org (limitation).
 
 ## Results so far
