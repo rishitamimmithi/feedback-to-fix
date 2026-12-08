@@ -142,3 +142,89 @@ Write `merge_short_lead_ins(chunks, max_chars=80)` in a new file `app/rag/fixes.
 - **docs-agent issues list, page 1 of 5:** most open issues are about chunking, version ranking and evaluation; none are about user feedback. **Adopted as motivation:** our starting taxonomy labels match real bug reports, and feedback is the gap.
 - **Shaukat et al. 2026 (arXiv 2603.06976), 36 chunking strategies:** grouping paragraphs beat fixed character chunks (nDCG@5 ≈ 0.459 vs 0.244). MiniLM is a bit weaker than bge-m3 but ranks strategies the same way. **Adopted:** paragraph grouping and MiniLM. The paper didn't test docs with code, so we can't claim it covers our case.
 - **Ideas implemented (logged in NOTES.md):** version metadata on every chunk plus the retrieval diagnostic, and the per-call LLM log. The log already turned up something useful: Groq's server fingerprint changes from call to call.
+
+---
+
+## Phase 2 — Collect feedback (built 2026-12-08; human collection still open: 0/100)
+
+### What was built, file by file
+**Your three requests**
+- **`app/data_guard.py`** refuses any path or database URL containing `NOT_HUMAN` or `quarantine`. `make_engine` and every feedback loader call it, so `e2e_smoke_NOT_HUMAN.db` can't reach evaluation (tested).
+- **`app/ratelimit.py`** keeps calls inside the Groq free plan. It keeps a 60-second sliding window of calls and their token counts, and waits when the next call wouldn't fit under 80% of the per-minute limits (24 requests, 6,400 tokens). It refuses to spend the last 100 requests of the day. **`app/llm.py`** retries a 429 after `retry-after` seconds, takes a `model=` override, and keeps one limiter per model, because Groq counts limits per model.
+- **The #342 draft** now has a 9-step reproduction checklist to complete on docs-agent before posting.
+
+**Collecting human feedback**
+- **`data/questions/questions_v1.jsonl`**: 70 questions (55 neutral, 8 about v2, 7 about v1; 11 deliberately outside the corpus), written by Claude. The in/out-of-scope labels are unverified hints.
+- **UI (`app/ui/app.py`)**:
+  - a 🎲 "suggest a question" button and a nickname box
+  - a sidebar counter, "Human feedback collected: N / 100"
+  - the form disappears after sending, so one answer isn't rated twice by accident
+  - a **neutral** tip, which names no problem types
+- **API:** feedback now stores an optional `rater` nickname, and `GET /stats` returns the progress counts. `data/feedback/RATER_INSTRUCTIONS.md` is a neutral instruction sheet for friends.
+
+**Shared feedback format and loading**
+- **`app/feedback/schema.py`**: `FeedbackItem`, one validated shape for every feedback item. It has the same fields for human and synthetic items, plus provenance fields for synthetic ones.
+- **`app/feedback/load.py`**: the *only* way analysis code reads feedback. It applies the quarantine guard, validates every line, and fails if a file has the wrong `source` or duplicate ids.
+- **`scripts/export_feedback.py`**: database (human rows only) → `data/feedback/human/feedback.jsonl`. It isn't committed to git until you decide about your friends' privacy.
+
+**Synthetic feedback**
+- **`app/feedback/synthetic.py` + `scripts/generate_synthetic_feedback.py`**:
+  - For each question, it gets the real RAG answer (cached) and picks 2 of 5 personas.
+  - `qwen/qwen3.8-27b` writes feedback as that persona and returns JSON. The JSON is validated with pydantic, with one retry if invalid.
+  - Items are labelled `source=synthetic` with the generator model, prompt version, persona and temperature.
+  - The run can resume, and writes a report.
+- **`prompts/v1/synthetic_feedback_system.txt`, `synthetic_personas.yaml`**: the generator prompt (it never contains our label names) and the 5 style cards.
+- **`scripts/style_stats.py`**: comment length, "please" rate, multi-line rate, lowercase rate and rating mix, per source.
+
+### How data flows
+```
+HUMAN:      rater ─UI─> POST /ask ─> RAG ─> answers table
+                    └─> POST /feedback {rating, comment, edited, rater} ─> feedback table (source=human)
+            export_feedback.py ─(guard: no NOT_HUMAN)─> data/feedback/human/feedback.jsonl
+
+SYNTHETIC:  questions_v1 ─> RAG (gpt-oss-20b) ─> data/rag_answers/answers_v1.jsonl (cache)
+                         └─> persona plan (seed 13) ─> qwen3.8-27b ─JSON─> pydantic ─> data/feedback/synthetic/synthetic_v1.jsonl
+
+PHASE 3+:   load_feedback(files, expected_source) ─> FeedbackItem list    (human and synthetic loaded separately)
+All LLM calls ─> RateLimiter(model) ─> Groq ─> results/llm_calls.jsonl
+```
+
+### Most important functions to read
+1. `RateLimiter.wait_for_slot()` in `app/ratelimit.py`: a sliding-window rate limiter in about 20 lines. It's a classic interview topic.
+2. `load_feedback()` in `app/feedback/load.py`: how one small function enforces the "synthetic never mixed with human" rule in code.
+3. `generate_one()` and `parse_output()` in `app/feedback/synthetic.py`: getting reliable structured output from an LLM (extract the JSON, validate it with pydantic, retry with a reminder). Phase 3 builds on exactly this.
+
+### Interview questions, with model answers
+
+**Q1. Why generate synthetic feedback with a different model than the one that will classify it?**
+- Models tend to do better on text they or their model family wrote. Maheshwari et al. (2024) measured a positive "bias factor" for smaller models on their own data.
+- If gpt-oss-20b wrote the feedback and then classified it, agreement could look better than it would on real users' text.
+- So qwen writes the feedback and gpt-oss classifies it. Even then, synthetic results only compare setups (prompt A vs B, *relative*). They never give an absolute accuracy, because research shows synthetic data tracks rankings better than absolute scores.
+
+**Q2. Why is synthetic feedback never used for the headline accuracy number?**
+- The headline claim is about how well the pipeline handles *real users'* feedback, and synthetic feedback differs from it in measurable ways. Our 140 items have a median comment of 172 characters, and personas drift long: the "annoyed" persona's median is 271 characters.
+- The generator prompt also mentions issues like versions and made-up content, which nudges comments towards our problem areas. And the generator sometimes "knows" facts that are wrong.
+- Mixing synthetic into the gold set would inflate the score and hide those differences. So the two sources live in separate files, are loaded separately, and the loader fails on mixed files.
+
+**Q3. How do you stay inside an API's rate limits when calls have very different sizes?**
+- A fixed sleep between calls is either too slow for small calls or too fast for big ones. Instead, keep a sliding window of the last 60 seconds of (time, tokens) and, before each call, estimate its tokens (characters ÷ 4 plus expected output). Wait until the oldest calls leave the window and the new call fits under the limit.
+- Aim below the real limit (80%), because estimates are rough. Still handle 429 responses by waiting `retry-after` seconds and retrying: our run had 3 such retries out of 140 calls.
+- Track the daily budget from response headers and stop early to keep a reserve for real users.
+- Our run: 212 calls with no failures, at the cost of about 40 minutes of waiting in total.
+
+**Bonus Q. You found your refusal detector said "0/11" when the truth was "11/11". What happened, and what's the general lesson?**
+- The model wrote "couldn’t" with a typographic apostrophe (U+2019), and my check matched only the plain `'`.
+- The lesson for deterministic checks on LLM output is to normalise text (Unicode quotes, case, whitespace) before matching.
+- More generally, when a result looks surprising, read a few raw examples before believing the number. I caught this by reading three answers, which overturned the "conclusion" in one step.
+
+### Practice task for later
+In `app/ratelimit.py`, add a `seconds_until_reset_today` field read from the `x-ratelimit-reset-requests` header (format like `1m26.4s` or `2h3m`). Write a function `parse_duration("1m26.4s") -> 86.4` with tests for `"705ms"`, `"59.9s"` and `"2h3m"`. Then make `DailyBudgetExhausted`'s message say how long to wait.
+
+### What I researched this phase, what we adopted, and why
+- **RealUserSim (Salesforce, 2026):** LLM user simulators write polished, wordy text ("Formalism Ceiling"); gpt-oss-20b averages 223 characters with "please" in 32% of messages. Persona profiles with example messages and a "don't clean up the writing" instruction helped (style match rose from 6.2% to 26.2%).
+  - **Adopted:** style cards, the anti-cleanup instruction, and a style-stats script to measure the gap.
+  - **Result:** politeness was fixed (only 1.4% "please") but length wasn't (median 172 characters, and the "annoyed" persona's median was 271).
+- **Maheshwari et al. 2024, "Efficacy of Synthetic Data as a Benchmark":** synthetic data preserves rankings better than absolute scores, and small models are biased towards their own data. **Adopted:** a different generator family (qwen) from the classifier (gpt-oss), and synthetic results used for relative comparisons only.
+- **Our own findings this phase:**
+  - The RAG correctly declines all 11 out-of-scope questions, but also says "couldn't find" on up to 10 of the 59 in-scope ones. One hand-checked case is the lead-in bug again: same root cause as the Phase 1 invented command, different symptom.
+  - My own analysis bug (curly apostrophe) and a corrupted PROGRESS.md table, both fixed and logged.
