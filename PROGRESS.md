@@ -170,6 +170,9 @@ Every step that was skipped, blocked or simplified, with the reason (CLAUDE.md �
 | 2026-12-08 | `GET /themes` and `GET /tests/report` (CLAUDE.md §4B) **not built** | The dashboard reads result files directly instead | API is missing two listed endpoints (AUDIT.md) |
 | 2026-12-08 | Phase 1 done criterion checked **by automation** (Streamlit AppTest + live API), not by Rishita in a browser | Done autonomously | Rishita should try it once herself |
 | 2026-12-08 | **Only one classifier model** (gpt-oss-20b); §5 asks for two if free tiers allow | Free-plan token limit | Model comparison missing |
+| 2026-12-08 | Phase 3 runner does **not retry failed items** (`units: null`) on resume | Not needed so far (0 failures in 67 items) | A failed item stays failed until the file is rebuilt |
+| 2026-12-08 | Output file keeps the name `units_<source>_v1.jsonl` although decompose prompt is v2 | Renaming would break resume of the run in progress | Versions are stored per record and checked on resume |
+| 2026-12-08 | Two weak tests flagged by the review **left as they are**: `test_answer_calls_llm_with_purpose`, `test_no_overlap_with_diagnostic_dev_set` (exact match only) | Low risk; time spent on higher-severity fixes | See AUDIT.md |
 | 2026-12-08 | Taxonomy v1 has **9 labels**, below the suggested 10–15 | Kept small so discovery has room; changing it needs Rishita | Discovery may propose more labels |
 
 ## Open bugs / questions
