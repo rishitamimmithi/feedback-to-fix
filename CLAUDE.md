@@ -207,3 +207,20 @@ RAG architecture and failure modes, chunking, embeddings and vector search, stru
 
 ## 11. Current status
 Brief written. Next: Phase 0.
+
+---
+
+## 12. Research mode
+
+At the start of every phase, before coding:
+1. Search the web for recent, relevant work for this phase (papers on arXiv/ACL/NeurIPS workshops, engineering blogs like Abridge/Anthropic/OpenAI/Google, GitHub repos, Kubeflow docs-agent issues). Examples: feedback decomposition, LLM-as-classifier agreement, taxonomy discovery with clustering, RAG failure taxonomies, regression testing for LLM apps.
+2. Read the actual source, not just the title. Never invent a paper, number or quote. If you can't open a source, say so.
+3. Log each useful finding in RESEARCH.md as:
+   | Date | Source (title + link) | Key idea (2 lines) | How it applies here | Adopt / Try / Skip + why |
+4. Propose at most 2 ideas per phase that would make the project stronger or more novel. Small ideas inside the phase: implement them and log in NOTES.md. Anything that changes the research question, taxonomy design or evaluation: ask me first.
+
+**Our own findings**
+5. Whenever our experiments show something surprising (a failure pattern, a category the LLM keeps getting wrong, a RAG bug), log it in RESEARCH.md under "Our findings" with the evidence (file + run date + numbers).
+6. If a finding applies to Kubeflow docs-agent, draft an issue text for me (problem, evidence, suggested fix) in `drafts/`. Do not post anything yourself. End each draft with: "Drafted with AI assistance, verified by me."
+
+At each learning checkpoint (section 9), add: "What I researched this phase, what we adopted, and why", so I can explain the research in interviews.
