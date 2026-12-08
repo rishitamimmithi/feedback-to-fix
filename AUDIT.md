@@ -110,3 +110,29 @@ Reviewer: a separate sub-agent that did not write the code; read-only, no Groq c
 | Untested: classification failure path, JSON-mode 400, resume with mixed versions | all three now tested (`test_failed_classification_leaves_units_unlabelled_and_low_confidence` for the classification failure) |
 
 **Claims the reviewer confirmed as matching:** retrieval diagnostic 8/20, 47/100, 16/20; style stats (median 172, 1.4%, 5.0%, 24.3%, 44/40/56); persona medians; question counts 55/8/7/11 and 44; corpus 103 pages = 62/38/3; 1,439 chunks = 1,052/387 and 777/650/12; Phase 3 at 67/140 with all records v2/v1. No secrets in tracked files or history.
+
+## Independent review 2: Phase 4 tooling, retrieval experiment, Phase 5/6 changes (2026-12-09)
+
+Reviewer: a separate sub-agent that did not write the code. Scope: commits `24e4639..` (2026-12-09 night). It changed no
+files and made no LLM calls; pytest at review time: 189 passed, 2 skipped.
+
+| # | Severity | Finding | Status | Fix / evidence |
+|---|---|---|---|---|
+| 1 | high | Split hashed raw text: 30 of 70 suggested questions changed side when only the trailing "?" was dropped; rewordings landed on random sides; the leak check used the same normaliser, so it could never fire | fixed | `pipeline/split.py`: hash of sorted content words; near-duplicates (Jaccard ≥ 0.7) share a side; split frozen in `data/gold/split_<source>.json` before labelling and only extended later; labelling and evaluation read the frozen file; evaluation also refuses near-duplicates across sides. Tests: `test_retyped_suggested_questions_stay_on_their_side` (7 retypings of all 70 questions), rewordings, frozen sides. Reverting to raw-text hashing fails 5 tests. Politeness words ("please", "so") added as filler after that test caught "…Trainer please?" moving |
+| 2 | medium | Human-derived outputs quoting raters' text (`phase5_proposals_human*.yaml`, `regression_tests/human/`) were neither gitignored nor blocked by the hook, and HUMAN_RUN said to push | fixed | `.gitignore` + `scripts/check_before_push.sh`; test runs the hook in a throwaway repo and checks it blocks a force-added file; HUMAN_RUN Day 4 lists what stays local |
+| 3 | medium | RESEARCH.md said Fix B was "the only change that raised code (34/44 with A+C)": Fix C alone also raised it (23/44) and 34/44 is A+B+C | fixed | Reworded in RESEARCH.md |
+| 4 | medium | "Code in the top 5: A+B+C 34/44" compared 253 slots with 220 (Fix B appends code) | fixed | New equal-budget row `fix_abc_top5`: 4/44 v1-first, 33/44 code (`retrieval_experiment.json`, re-run 2026-12-09). Wording corrected in RESULTS_LOG, STUDY, PROGRESS, RESEARCH |
+| 5 | medium | Decomposition recall ignored comments the LLM got no units from; merged units marked `x` were undocumented | fixed | Such comments are queued for the missed-points step and counted (`items_without_llm_units`); merged-unit rule in the helper and HUMAN_RUN |
+| 6 | medium | Discovery and test generation hard-coded `units_<source>_v1.jsonl`, ignoring a re-classified file | fixed | `pipeline/units.py`; `--units-file` on discover and testgen; testgen cache named per units file; HUMAN_RUN updated |
+| 7 | low-med | Decomposition metrics kept stale gold rows (changed or vanished units; item rows written for another set of units) | fixed | `decomposition_metrics(..., records)` drops and counts stale rows; item rows store `unit_ids`, and an item reopens when its units change. Tests for both |
+| 8 | low | `test_split_report_raises_on_a_leak` (monkeypatched) and the real-items split test were true by construction | fixed | Replaced by tests on real near-duplicate questions (finding 1) |
+| 9 | low | Synthetic held-out looks would land in the human access log and block the purge | fixed | Synthetic runs log to `results/heldout_access_log_synthetic.jsonl` |
+| 10 | low | "BM25+ style" idf comment; STUDY attributed the code failure to "users"; kinds of two collections merged by id | fixed | Comment says Lucene-style; STUDY names the Phase 1 failure and the synthetic feedback; kinds read per system's own collection |
+
+**Weak test I added during the fixes (flagged):** `tests/test_units_file.py::test_discover_and_testgen_accept_a_units_file` only checks
+that the parameter exists. The behaviour it stands for is tested through `load_units` (which file is read), not end to end.
+
+**Claims the reviewer confirmed as matching:** every retrieval-experiment number (15/15, 4/34, 10/11, 12/6; 34/44 candidate pools;
+medians −3.78 / −1.57; 0.56); Phase 3 report (65 items, 168 units, 2.58/item, 0/65 invalid on all steps, 76.2%, κ 0.706, 50 `other`,
+40 low-confidence); Phase 5 (85 → 3 + 35 noise; p02 31 units / 17 questions / 22 `other`; p03 9 of 15 from 3 questions); HUMAN_RUN
+token means and arithmetic; every HUMAN_RUN command and flag exists; held-out guard, dev-chosen baseline, blinding.
