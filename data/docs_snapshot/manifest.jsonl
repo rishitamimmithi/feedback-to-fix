@@ -1,0 +1,103 @@
+{"path": "pipelines/_index.md", "section": "pipelines", "version": "v2", "title": "Kubeflow Pipelines", "bytes": 103}
+{"path": "pipelines/concepts/_index.md", "section": "pipelines", "version": "v2", "title": "Concepts", "bytes": 89}
+{"path": "pipelines/concepts/component.md", "section": "pipelines", "version": "v2", "title": "Component", "bytes": 10483}
+{"path": "pipelines/concepts/experiment.md", "section": "pipelines", "version": "v2", "title": "Experiment", "bytes": 684}
+{"path": "pipelines/concepts/graph.md", "section": "pipelines", "version": "v2", "title": "Graph", "bytes": 1216}
+{"path": "pipelines/concepts/ir-yaml.md", "section": "pipelines", "version": "v2", "title": "IR YAML", "bytes": 6438}
+{"path": "pipelines/concepts/metadata.md", "section": "pipelines", "version": "v2", "title": "ML Metadata", "bytes": 1554}
+{"path": "pipelines/concepts/output-artifact.md", "section": "pipelines", "version": "v2", "title": "Output Artifact", "bytes": 1157}
+{"path": "pipelines/concepts/pipeline-root.md", "section": "pipelines", "version": "v2", "title": "Pipeline Root", "bytes": 8085}
+{"path": "pipelines/concepts/pipeline.md", "section": "pipelines", "version": "v2", "title": "Pipeline", "bytes": 8663}
+{"path": "pipelines/concepts/run-trigger.md", "section": "pipelines", "version": "v2", "title": "Run Trigger", "bytes": 772}
+{"path": "pipelines/concepts/run.md", "section": "pipelines", "version": "v2", "title": "Run and Recurring Run", "bytes": 1634}
+{"path": "pipelines/concepts/step.md", "section": "pipelines", "version": "v2", "title": "Step", "bytes": 750}
+{"path": "pipelines/getting-started.md", "section": "pipelines", "version": "v2", "title": "Getting started", "bytes": 2730}
+{"path": "pipelines/interfaces.md", "section": "pipelines", "version": "v2", "title": "Interfaces", "bytes": 2662}
+{"path": "pipelines/legacy-v1/_index.md", "section": "pipelines", "version": "v1-legacy", "title": "Legacy (v1)", "bytes": 686}
+{"path": "pipelines/legacy-v1/installation/_index.md", "section": "pipelines", "version": "v1-legacy", "title": "Installation", "bytes": 691}
+{"path": "pipelines/legacy-v1/installation/choose-executor.md", "section": "pipelines", "version": "v1-legacy", "title": "Choosing an Argo Workflows Executor", "bytes": 8535}
+{"path": "pipelines/legacy-v1/installation/compatibility-matrix.md", "section": "pipelines", "version": "v1-legacy", "title": "Compatibility Matrix", "bytes": 2850}
+{"path": "pipelines/legacy-v1/installation/localcluster-deployment.md", "section": "pipelines", "version": "v1-legacy", "title": "Local Deployment", "bytes": 14639}
+{"path": "pipelines/legacy-v1/installation/overview.md", "section": "pipelines", "version": "v1-legacy", "title": "Installation Options", "bytes": 11679}
+{"path": "pipelines/legacy-v1/installation/standalone-deployment.md", "section": "pipelines", "version": "v1-legacy", "title": "Standalone Deployment", "bytes": 14457}
+{"path": "pipelines/legacy-v1/installation/upgrade.md", "section": "pipelines", "version": "v1-legacy", "title": "Upgrade Notes", "bytes": 3178}
+{"path": "pipelines/legacy-v1/introduction.md", "section": "pipelines", "version": "v1-legacy", "title": "Introduction", "bytes": 11992}
+{"path": "pipelines/legacy-v1/overview/_index.md", "section": "pipelines", "version": "v1-legacy", "title": "Overview", "bytes": 677}
+{"path": "pipelines/legacy-v1/overview/caching.md", "section": "pipelines", "version": "v1-legacy", "title": "Caching", "bytes": 5531}
+{"path": "pipelines/legacy-v1/overview/quickstart.md", "section": "pipelines", "version": "v1-legacy", "title": "Quickstart", "bytes": 5563}
+{"path": "pipelines/legacy-v1/reference/_index.md", "section": "pipelines", "version": "v1-legacy", "title": "Reference", "bytes": 696}
+{"path": "pipelines/legacy-v1/reference/api/kubeflow-pipeline-api-spec.md", "section": "pipelines", "version": "v1-legacy", "title": "Pipelines API Reference (v1beta1)", "bytes": 3123}
+{"path": "pipelines/legacy-v1/reference/sdk.md", "section": "pipelines", "version": "v1-legacy", "title": " Pipelines SDK Reference", "bytes": 888}
+{"path": "pipelines/legacy-v1/sdk/_index.md", "section": "pipelines", "version": "v1-legacy", "title": "Pipelines SDK", "bytes": 695}
+{"path": "pipelines/legacy-v1/sdk/best-practices.md", "section": "pipelines", "version": "v1-legacy", "title": "Best Practices for Designing Components", "bytes": 6012}
+{"path": "pipelines/legacy-v1/sdk/build-pipeline.md", "section": "pipelines", "version": "v1-legacy", "title": "Build a Pipeline", "bytes": 20512}
+{"path": "pipelines/legacy-v1/sdk/component-development.md", "section": "pipelines", "version": "v1-legacy", "title": "Building Components", "bytes": 25369}
+{"path": "pipelines/legacy-v1/sdk/dsl-recursion.md", "section": "pipelines", "version": "v1-legacy", "title": "DSL Recursion", "bytes": 4876}
+{"path": "pipelines/legacy-v1/sdk/enviroment_variables.md", "section": "pipelines", "version": "v1-legacy", "title": "Using environment variables in pipelines", "bytes": 3644}
+{"path": "pipelines/legacy-v1/sdk/gcp.md", "section": "pipelines", "version": "v1-legacy", "title": "GCP-specific Uses of the SDK", "bytes": 938}
+{"path": "pipelines/legacy-v1/sdk/install-sdk.md", "section": "pipelines", "version": "v1-legacy", "title": "Install the Kubeflow Pipelines SDK", "bytes": 4865}
+{"path": "pipelines/legacy-v1/sdk/manipulate-resources.md", "section": "pipelines", "version": "v1-legacy", "title": "Manipulate Kubernetes Resources as Part of a Pipeline", "bytes": 10842}
+{"path": "pipelines/legacy-v1/sdk/output-viewer.md", "section": "pipelines", "version": "v1-legacy", "title": "Visualize Results in the Pipelines UI", "bytes": 27883}
+{"path": "pipelines/legacy-v1/sdk/parameters.md", "section": "pipelines", "version": "v1-legacy", "title": "Pipeline Parameters", "bytes": 2193}
+{"path": "pipelines/legacy-v1/sdk/pipelines-with-tekton.md", "section": "pipelines", "version": "v1-legacy", "title": "Kubeflow Pipelines SDK for Tekton", "bytes": 4537}
+{"path": "pipelines/legacy-v1/sdk/python-based-visualizations.md", "section": "pipelines", "version": "v1-legacy", "title": "Python Based Visualizations (Deprecated)", "bytes": 12150}
+{"path": "pipelines/legacy-v1/sdk/python-function-components.md", "section": "pipelines", "version": "v1-legacy", "title": "Building Python function-based components", "bytes": 25402}
+{"path": "pipelines/legacy-v1/sdk/sdk-overview.md", "section": "pipelines", "version": "v1-legacy", "title": "Introduction to the Pipelines SDK", "bytes": 12494}
+{"path": "pipelines/legacy-v1/sdk/static-type-checking.md", "section": "pipelines", "version": "v1-legacy", "title": "DSL Static Type Checking", "bytes": 7592}
+{"path": "pipelines/legacy-v1/troubleshooting.md", "section": "pipelines", "version": "v1-legacy", "title": "Troubleshooting", "bytes": 4071}
+{"path": "pipelines/legacy-v1/tutorials/_index.md", "section": "pipelines", "version": "v1-legacy", "title": "Samples and Tutorials", "bytes": 703}
+{"path": "pipelines/legacy-v1/tutorials/api-pipelines.md", "section": "pipelines", "version": "v1-legacy", "title": "Experiment with the Kubeflow Pipelines API", "bytes": 5279}
+{"path": "pipelines/legacy-v1/tutorials/benchmark-examples.md", "section": "pipelines", "version": "v1-legacy", "title": "Using the Kubeflow Pipelines Benchmark Scripts", "bytes": 10885}
+{"path": "pipelines/legacy-v1/tutorials/build-pipeline.md", "section": "pipelines", "version": "v1-legacy", "title": "Experiment with the Pipelines Samples", "bytes": 6135}
+{"path": "pipelines/legacy-v1/tutorials/cloud-tutorials.md", "section": "pipelines", "version": "v1-legacy", "title": "Run a Cloud-specific Pipelines Tutorial", "bytes": 1424}
+{"path": "pipelines/legacy-v1/tutorials/sdk-examples.md", "section": "pipelines", "version": "v1-legacy", "title": "Using the Kubeflow Pipelines SDK", "bytes": 5868}
+{"path": "pipelines/operator-guides/_index.md", "section": "pipelines", "version": "v2", "title": "Operator Guides", "bytes": 112}
+{"path": "pipelines/operator-guides/configure-database.md", "section": "pipelines", "version": "v2", "title": "Database Configuration", "bytes": 7931}
+{"path": "pipelines/operator-guides/configure-object-store.md", "section": "pipelines", "version": "v2", "title": "Object Store Configuration", "bytes": 15473}
+{"path": "pipelines/operator-guides/installation/_index.md", "section": "pipelines", "version": "v2", "title": "Installation", "bytes": 5544}
+{"path": "pipelines/operator-guides/mlflow-plugin.md", "section": "pipelines", "version": "v2", "title": "MLflow Plugin Configuration", "bytes": 11258}
+{"path": "pipelines/operator-guides/multi-user.md", "section": "pipelines", "version": "v2", "title": "Multi-user Isolation", "bytes": 8453}
+{"path": "pipelines/operator-guides/server-config.md", "section": "pipelines", "version": "v2", "title": "Server Configuration", "bytes": 5549}
+{"path": "pipelines/overview.md", "section": "pipelines", "version": "v2", "title": "Overview", "bytes": 2915}
+{"path": "pipelines/reference/_index.md", "section": "pipelines", "version": "v2", "title": "Reference", "bytes": 103}
+{"path": "pipelines/reference/api/kubeflow-pipeline-api-spec.md", "section": "pipelines", "version": "v2", "title": "Pipelines API Reference (v2beta1)", "bytes": 2485}
+{"path": "pipelines/reference/community-and-support.md", "section": "pipelines", "version": "v2", "title": "Community and Support", "bytes": 2013}
+{"path": "pipelines/reference/component-spec.md", "section": "pipelines", "version": "v2", "title": "Component Specification", "bytes": 7201}
+{"path": "pipelines/reference/kfp-kubernetes.md", "section": "pipelines", "version": "v2", "title": "Kubernetes Platform-specific Features", "bytes": 352}
+{"path": "pipelines/reference/sdk.md", "section": "pipelines", "version": "v2", "title": "Pipelines SDK Reference", "bytes": 256}
+{"path": "pipelines/reference/version-compatibility.md", "section": "pipelines", "version": "v2", "title": "Version Compatibility", "bytes": 2332}
+{"path": "pipelines/user-guides/_index.md", "section": "pipelines", "version": "v2", "title": "User Guides", "bytes": 104}
+{"path": "pipelines/user-guides/components/_index.md", "section": "pipelines", "version": "v2", "title": "Create components", "bytes": 1161}
+{"path": "pipelines/user-guides/components/additional-functionality.md", "section": "pipelines", "version": "v2", "title": "Additional Functionality", "bytes": 3574}
+{"path": "pipelines/user-guides/components/compose-components-into-pipelines.md", "section": "pipelines", "version": "v2", "title": "Compose components into pipelines", "bytes": 10247}
+{"path": "pipelines/user-guides/components/container-components.md", "section": "pipelines", "version": "v2", "title": "Container Components", "bytes": 9974}
+{"path": "pipelines/user-guides/components/containerized-python-components.md", "section": "pipelines", "version": "v2", "title": "Containerized Python Components", "bytes": 5275}
+{"path": "pipelines/user-guides/components/importer-component.md", "section": "pipelines", "version": "v2", "title": "Special Case: Importer Components", "bytes": 5861}
+{"path": "pipelines/user-guides/components/lightweight-python-components.md", "section": "pipelines", "version": "v2", "title": "Lightweight Python Components", "bytes": 10506}
+{"path": "pipelines/user-guides/components/load-and-share-components.md", "section": "pipelines", "version": "v2", "title": "Load and Share Components", "bytes": 2582}
+{"path": "pipelines/user-guides/components/notebook-component.md", "section": "pipelines", "version": "v2", "title": "Notebook Python Components", "bytes": 6157}
+{"path": "pipelines/user-guides/core-functions/_index.md", "section": "pipelines", "version": "v2", "title": "Core Functions", "bytes": 114}
+{"path": "pipelines/user-guides/core-functions/build-advanced-pipeline.md", "section": "pipelines", "version": "v2", "title": "Build a More Advanced ML Pipeline", "bytes": 6358}
+{"path": "pipelines/user-guides/core-functions/caching.md", "section": "pipelines", "version": "v2", "title": "Use Caching", "bytes": 3494}
+{"path": "pipelines/user-guides/core-functions/cli.md", "section": "pipelines", "version": "v2", "title": "Use the KFP CLI", "bytes": 6010}
+{"path": "pipelines/user-guides/core-functions/compile-a-pipeline.md", "section": "pipelines", "version": "v2", "title": "Compile a Pipeline", "bytes": 8361}
+{"path": "pipelines/user-guides/core-functions/connect-api.md", "section": "pipelines", "version": "v2", "title": "Connect the SDK to the API", "bytes": 16515}
+{"path": "pipelines/user-guides/core-functions/control-flow.md", "section": "pipelines", "version": "v2", "title": "Control Flow", "bytes": 13929}
+{"path": "pipelines/user-guides/core-functions/dynamic-resource-allocation.md", "section": "pipelines", "version": "v2", "title": "Use Kubernetes Dynamic Resource Allocation", "bytes": 5688}
+{"path": "pipelines/user-guides/core-functions/execute-kfp-pipelines-locally.md", "section": "pipelines", "version": "v2", "title": "Execute KFP pipelines locally", "bytes": 6151}
+{"path": "pipelines/user-guides/core-functions/platform-specific-features.md", "section": "pipelines", "version": "v2", "title": "Use Platform-Specific Features", "bytes": 5786}
+{"path": "pipelines/user-guides/core-functions/run-a-pipeline.md", "section": "pipelines", "version": "v2", "title": "Run a Pipeline", "bytes": 4797}
+{"path": "pipelines/user-guides/data-handling/_index.md", "section": "pipelines", "version": "v2", "title": "Data Handling", "bytes": 107}
+{"path": "pipelines/user-guides/data-handling/artifacts.md", "section": "pipelines", "version": "v2", "title": "Create, use, pass, and track ML artifacts", "bytes": 17770}
+{"path": "pipelines/user-guides/data-handling/data-types.md", "section": "pipelines", "version": "v2", "title": "Data Types", "bytes": 1243}
+{"path": "pipelines/user-guides/data-handling/parameters.md", "section": "pipelines", "version": "v2", "title": "Pass small amounts of data between components", "bytes": 5999}
+{"path": "pipelines/user-guides/data-handling/pipeline-root.md", "section": "pipelines", "version": "v2", "title": "Pipeline Root Configuration Guide", "bytes": 3721}
+{"path": "pipelines/user-guides/integrations/_index.md", "section": "pipelines", "version": "v2", "title": "Integrations", "bytes": 112}
+{"path": "pipelines/user-guides/integrations/mlflow/_index.md", "section": "pipelines", "version": "v2", "title": "MLflow", "bytes": 91}
+{"path": "pipelines/user-guides/integrations/mlflow/overview.md", "section": "pipelines", "version": "v2", "title": "Overview", "bytes": 6055}
+{"path": "pipelines/user-guides/integrations/mlflow/pipeline-structure-in-mlflow.md", "section": "pipelines", "version": "v2", "title": "Pipeline Structure in MLflow", "bytes": 1839}
+{"path": "pipelines/user-guides/integrations/mlflow/run-a-pipeline.md", "section": "pipelines", "version": "v2", "title": "Run a Pipeline", "bytes": 2302}
+{"path": "pipelines/user-guides/migration.md", "section": "pipelines", "version": "v2", "title": "Migrate to Kubeflow Pipelines v2", "bytes": 21542}
+{"path": "trainer/_index.md", "section": "trainer", "version": "n/a", "title": "Kubeflow Trainer", "bytes": 98}
+{"path": "trainer/overview.md", "section": "trainer", "version": "n/a", "title": "Overview", "bytes": 6028}
+{"path": "trainer/website.md", "section": "trainer", "version": "n/a", "title": "Kubeflow Trainer Website", "bytes": 361}
