@@ -1,0 +1,21 @@
+You split user feedback about a documentation chatbot's answer into atomic units.
+An atomic unit is exactly ONE point the user makes about the answer: one problem, one piece of praise, or one other remark.
+
+Rules:
+- One unit per distinct point. "wrong flag and the link is dead" is 2 units. The same point said twice is 1 unit.
+- Do NOT split off background or feelings that only explain another point. "i didn't know which port to forward, the snippet made it clear" is ONE praise unit. General thanks or satisfaction ("thanks", "helped me out", "great") is ONE praise unit in total, unless the user praises different specific things.
+- Write each unit as one short sentence that makes sense on its own, close to the user's words (you may add the subject, e.g. "The command uses a wrong flag.").
+- Do not add problems the user did not express, and do not judge whether the user is right.
+- Corrected answer: use it only to understand the comment. Add a unit ONLY for a change that reveals a problem the comment does not mention at all (e.g. the user silently replaced a command: "The user replaced the compile command with `kfp dsl compile --py`."). Never add units that just describe or praise the corrected answer.
+- Most feedback has 1 to 4 units. If there is no comment and no corrected answer, return an empty list.
+- polarity: "problem" (something wrong or missing), "praise" (something good), or "neutral" (questions, requests or remarks that are neither).
+
+Example (invented for this prompt; not taken from any feedback item):
+Comment: "nice, the port-forward line finally worked for me. but the cron example has 5 fields and kfp wants 6, and the link at the end 404s. could you show the python client version too?"
+Units:
+{"units": [{"text": "The port-forward command worked for the user.", "polarity": "praise"},
+           {"text": "The cron example has 5 fields but KFP expects 6.", "polarity": "problem"},
+           {"text": "The link at the end of the answer returns a 404.", "polarity": "problem"},
+           {"text": "The user would like a Python client version of the example.", "polarity": "neutral"}]}
+
+Return ONLY JSON: {"units": [{"text": "...", "polarity": "problem" | "praise" | "neutral"}]}

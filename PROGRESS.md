@@ -157,14 +157,14 @@ Every step that was skipped, blocked or simplified, with the reason (CLAUDE.md �
 | 2026-12-08 | **Phase 4 skipped** (gold labels, accuracy, κ, majority baseline) | Needs ≥100 human items (Rishita's instruction) | No classifier-vs-human agreement number exists yet |
 | 2026-12-08 | Phases 3, 5, 6 run on **synthetic data only** | Rishita's instruction; human data not collected yet | All their numbers are "SYNTHETIC — not a headline result" |
 | 2026-12-08 | **Phase 3 synthetic run paused at 67/140** | Groq free plan throttled after ~318k tokens/24h | Phases 5 and 6 can't run until it finishes |
-| 2026-12-08 | Decompose prompt v2 tuned on **3 synthetic pilot items** | Fix over-splitting before the full run | Must be re-checked on the human dev set (purge plan) |
+| 2026-12-08 | Decompose prompt v2 tuned on **3 synthetic pilot items**, and its examples **echo syn_0003 and syn_0061** although it says "not real data" (independent review) | Fix over-splitting before the full run; found afterwards | These 4 items are excluded from the synthetic report; v3 (clean examples) must be used and re-checked for the human run |
 | 2026-12-08 | Few-shot examples and personas **LLM-written**, not taken from data | No human data yet | Possible style bias; re-check on human data |
 | 2026-12-08 | Dev questions (20 diagnostic + 70 `questions_v1`) **LLM-written**; scope/version labels unverified | No human questions yet | Retrieval and fix numbers are dev results |
 | 2026-12-08 | Answer checks in Phase 6 run **only for baseline and fix_abc** | Free-plan budget | Per-fix effects on answers are not measured separately |
 | 2026-12-08 | Fix B's "0 orphan lead-ins" is **true by construction** | The fix attaches exactly that code | Use "code retrieved" as its measure instead |
 | 2026-12-08 | **Docker untested**; Postgres live test skipped | Docker Desktop not set up (Rishita: later) | Phase 7 done criterion not met |
 | 2026-12-08 | **No GitHub push yet;** CI never ran on GitHub | Needs Rishita's GitHub sign-in | CI status unknown |
-| 2026-12-08 | Groq's daily limit **unconfirmed** | The 429 reason wasn't logged before the fix | Planning of LLM runs |
+| 2026-12-08 | Groq free-plan limit: **200,000 tokens/day** for gpt-oss-20b (Groq's 429 message, `results/llm_calls.jsonl` 2026-12-08T17:41:36Z). Our own token sum (~318k/24 h) doesn't match Groq's count; cause unknown | Discovered when the run stalled | About 200 Phase 3 calls per day at most; Phase 3 + 5 + 6 on synthetic data need ~2 days |
 | 2026-12-08 | Kubeflow Trainer: only 3 overview pages in the corpus | Full docs are on a separate site | Trainer questions are under-covered |
 | 2026-12-08 | Fix C relevance was **judged without a human check** (6 cases) | No human check yet | "3 of 6 relevant" is unverified by Rishita |
 | 2026-12-08 | `GET /themes` and `GET /tests/report` (CLAUDE.md §4B) **not built** | The dashboard reads result files directly instead | API is missing two listed endpoints (AUDIT.md) |
