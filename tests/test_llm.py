@@ -13,7 +13,7 @@ def test_build_request_body():
     assert build_request_body(msgs, "m", 0.0) == {"model": "m", "messages": msgs, "temperature": 0.0}
 
 
-def test_chat_sends_key_and_parses_reply():
+def test_chat_sends_key_and_parses_reply(tmp_path):
     seen = {}
 
     def fake_groq(request: httpx.Request) -> httpx.Response:
@@ -21,12 +21,35 @@ def test_chat_sends_key_and_parses_reply():
         seen["auth"] = request.headers["Authorization"]
         seen["url"] = str(request.url)
         seen["body"] = json.loads(request.content)
-        return httpx.Response(200, json={"choices": [{"message": {"content": "hello"}}]})
+        return httpx.Response(200, json={
+            "model": "m", "system_fingerprint": "fp_test",
+            "usage": {"prompt_tokens": 3, "completion_tokens": 1},
+            "choices": [{"message": {"content": "hello"}}],
+        })
 
     client = httpx.Client(transport=httpx.MockTransport(fake_groq))
-    reply = chat([{"role": "user", "content": "hi"}], settings=FAKE_SETTINGS, client=client)
+    log = tmp_path / "calls.jsonl"
+    reply = chat([{"role": "user", "content": "hi"}], purpose="test", settings=FAKE_SETTINGS, client=client, log_path=log)
 
     assert reply == "hello"
     assert seen["auth"] == "Bearer test-key"
     assert seen["url"].endswith("/openai/v1/chat/completions")
     assert seen["body"]["model"] == "m"
+
+    # One metadata line was logged, without the key or the prompt text.
+    record = json.loads(log.read_text())
+    assert record["purpose"] == "test" and record["system_fingerprint"] == "fp_test"
+    assert record["prompt_tokens"] == 3 and record["http_status"] == 200
+    assert "test-key" not in log.read_text() and "messages" not in record
+
+
+def test_failed_call_is_logged_and_raised(tmp_path):
+    client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(404, json={"error": "x"})))
+    log = tmp_path / "calls.jsonl"
+    try:
+        chat([{"role": "user", "content": "hi"}], settings=FAKE_SETTINGS, client=client, log_path=log)
+        raise AssertionError("expected an HTTP error")
+    except httpx.HTTPStatusError:
+        pass
+    record = json.loads(log.read_text())
+    assert record["http_status"] == 404 and record["error"] == "HTTPStatusError"
