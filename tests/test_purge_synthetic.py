@@ -62,3 +62,11 @@ def test_remnant_inside_a_non_synthetic_file_is_reported_not_hidden(project):
 def test_taxonomy_label_discovered_on_synthetic_is_a_remnant(project):
     write(project, "taxonomy.yaml", "version: 2\nlabels:\n- id: answer.false_refusal\n  discovered_from: synthetic\n")
     assert [p for p, _ in purge_mod.purge(project, dry_run=False)] == ["taxonomy.yaml"]
+
+
+def test_study_and_research_are_scanned(project):
+    write(project, "RESEARCH.md", "| a | real finding |\n| b | persona drift | SYNTHETIC — not a headline result |\n")
+    write(project, "STUDY.md", "The decomposer split syn_0003 into five units.\n")
+    remnants = purge_mod.purge(project, dry_run=False)
+    assert "persona drift" not in (project / "RESEARCH.md").read_text()      # marked row stripped
+    assert ("STUDY.md", "content matches '\\\\bsyn_\\\\d{4}\\\\b'") in remnants  # unmarked synthetic id flagged

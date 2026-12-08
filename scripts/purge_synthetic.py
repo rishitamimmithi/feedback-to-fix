@@ -7,7 +7,7 @@ Then: python -m pytest tests/test_purge_synthetic.py and FINAL_RESULTS=1 python 
 How synthetic artifacts are recognised (convention used by every script since 2026-12-08):
 1. PATH: any file under data/, results/ or regression_tests/ whose path contains "synthetic"
    (a file name like units_synthetic_v1.jsonl or a folder like regression_tests/synthetic/). Deleted.
-2. TABLE ROWS: rows marked "SYNTHETIC — not a headline result" in results/RESULTS_LOG.md and PROGRESS.md. Removed.
+2. TABLE ROWS: rows marked "SYNTHETIC — not a headline result" in the TEXT_FILES below. Removed.
 3. CONTENT: taxonomy.yaml labels with `discovered_from: synthetic` (re-run discovery on human data instead), and any other result file that still mentions synthetic items ("source": "synthetic", syn_0001-style ids,
    or the SYNTHETIC marker) is reported as a remnant. It is NOT auto-edited: a person must decide,
    so the purge fails loudly instead of silently leaving mixed results.
@@ -23,7 +23,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCAN_DIRS = ("data", "results", "regression_tests")
-TEXT_FILES = ("README.md", "PROGRESS.md", "results/RESULTS_LOG.md", "taxonomy.yaml")
+# Files that report numbers. NOTES.md and AUDIT.md are process logs (they name synthetic items as history,
+# report no results), so they are not scanned.
+TEXT_FILES = ("README.md", "PROGRESS.md", "results/RESULTS_LOG.md", "taxonomy.yaml", "STUDY.md", "RESEARCH.md")
+# Things the scan can't detect from text; printed on every run so a person checks them.
+MANUAL_REVIEW = (
+    ("STUDY.md", "Phase 2-3 sections quote synthetic numbers in prose: rewrite them with human results"),
+    ("prompts/v2/decompose_system.txt", "tuned on synthetic pilot items syn_0001-0003 (and its examples echo "
+                                        "syn_0003/syn_0061): re-check on the human dev set or use prompts/v3"),
+)
 MARKER = "SYNTHETIC — not a headline result"
 CONTENT_PATTERNS = [re.compile(r'"source":\s*"synthetic"'), re.compile(r"\bsyn_\d{4}\b"), re.compile(re.escape(MARKER)),
                     re.compile(r"discovered_from:\s*synthetic")]  # labels discovered on synthetic data
@@ -100,6 +108,7 @@ def main() -> None:
     ap.add_argument("--yes", action="store_true", help="really delete (default is a dry run)")
     args = ap.parse_args()
     remnants = purge(ROOT, dry_run=not args.yes)
+    print_manual_review()
     if not args.yes:
         print("\nDry run only. Re-run with --yes to apply.")
         return
@@ -109,6 +118,12 @@ def main() -> None:
             print(f"  {path}: {why}")
         sys.exit(1)
     print("\nClean: no synthetic data or synthetic-derived results remain.")
+
+
+def print_manual_review() -> None:
+    print("\nAlso check by hand (the scan can't see these):")
+    for path, why in MANUAL_REVIEW:
+        print(f"  {path}: {why}")
 
 
 if __name__ == "__main__":
