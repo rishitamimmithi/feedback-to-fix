@@ -1,0 +1,70 @@
+{"id": "q001", "question": "What is the difference between a lightweight Python component and a containerized Python component?", "topic": "components", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q002", "question": "How do I build a containerized Python component with kfp component build?", "topic": "components", "version_hint": "v2", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q003", "question": "Can a component install extra pip packages at runtime?", "topic": "components", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q004", "question": "How do I load a component from a YAML file someone shared with me?", "topic": "components", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q005", "question": "What is an importer component used for?", "topic": "components", "version_hint": "v2", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q006", "question": "Can I run a Jupyter notebook as a pipeline step?", "topic": "components", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q007", "question": "How do I compose a pipeline from other pipelines?", "topic": "components", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q008", "question": "What does the component spec YAML contain?", "topic": "components", "version_hint": "v2", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q009", "question": "What base image does a lightweight Python component use by default?", "topic": "components", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q010", "question": "What data types can I use for pipeline parameters?", "topic": "data", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q011", "question": "How do I return multiple outputs from a component using NamedTuple?", "topic": "data", "version_hint": "v2", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q012", "question": "What is the difference between an artifact and a parameter?", "topic": "data", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q013", "question": "How do I log metrics from a component so they show in the UI?", "topic": "data", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q014", "question": "Where are output artifacts stored?", "topic": "data", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q015", "question": "How do I change the pipeline root to my own S3 bucket?", "topic": "data", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q016", "question": "How do I read an input Dataset artifact inside a component?", "topic": "data", "version_hint": "v2", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q017", "question": "Can I pass a list or dict as a pipeline parameter?", "topic": "data", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q018", "question": "How do I run tasks in parallel with ParallelFor and limit parallelism?", "topic": "control", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q019", "question": "How do I collect outputs from a ParallelFor loop?", "topic": "control", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q020", "question": "How do I run a cleanup step even if the pipeline fails?", "topic": "control", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q021", "question": "How do I use dsl.If and dsl.Else in a pipeline?", "topic": "control", "version_hint": "v2", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q022", "question": "How do I set the order of two tasks that don't share data?", "topic": "control", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q023", "question": "How do I run a pipeline locally without a Kubernetes cluster?", "topic": "running", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q024", "question": "How do I create an experiment and put runs in it?", "topic": "running", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q025", "question": "What is the difference between a run and a recurring run?", "topic": "running", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q026", "question": "How do I upload a pipeline and create a new pipeline version?", "topic": "running", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q027", "question": "How do I authenticate the KFP client in a multi-user Kubeflow deployment?", "topic": "running", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q028", "question": "How do I pass arguments when creating a run from the Python client?", "topic": "running", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q029", "question": "Can I trigger a pipeline run from the REST API?", "topic": "running", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q030", "question": "How does caching decide if a step can be reused?", "topic": "caching", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q031", "question": "How do I turn off caching for the whole pipeline at compile time?", "topic": "caching", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q032", "question": "How long are cached results kept?", "topic": "caching", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q033", "question": "How do I request a GPU for a pipeline step?", "topic": "k8s", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q034", "question": "How do I add a node selector or toleration to a task?", "topic": "k8s", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q035", "question": "How do I mount a Kubernetes secret as an environment variable in a component?", "topic": "k8s", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q036", "question": "How do I create and mount a PVC in a pipeline?", "topic": "k8s", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q037", "question": "What does the kfp-kubernetes package do?", "topic": "k8s", "version_hint": "v2", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q038", "question": "How do I set a timeout for a pipeline step?", "topic": "k8s", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q039", "question": "What is IR YAML and why does KFP use it?", "topic": "concepts", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q040", "question": "What is ML Metadata used for in Kubeflow Pipelines?", "topic": "concepts", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q041", "question": "What is a pipeline step versus a component?", "topic": "concepts", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q042", "question": "What interfaces can I use to interact with Kubeflow Pipelines?", "topic": "concepts", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q043", "question": "How do I configure Kubeflow Pipelines to use an external MySQL database?", "topic": "operator", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q044", "question": "How do I configure the object store used by Kubeflow Pipelines?", "topic": "operator", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q045", "question": "How does multi-user isolation work in Kubeflow Pipelines?", "topic": "operator", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q046", "question": "How do I enable the MLflow integration?", "topic": "operator", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q047", "question": "Which KFP SDK version works with which backend version?", "topic": "operator", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q048", "question": "What changed between KFP v1 and v2 for component outputs?", "topic": "migration", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q049", "question": "Do my v1 pipelines still run on a v2 backend?", "topic": "migration", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q050", "question": "How do I replace ContainerOp when migrating to KFP v2?", "topic": "migration", "version_hint": "v2", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q051", "question": "How do I use func_to_container_op in KFP v1?", "topic": "v1", "version_hint": "v1", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q052", "question": "How do I visualize results in the Pipelines UI with the v1 SDK?", "topic": "v1", "version_hint": "v1", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q053", "question": "How do I use recursion in a KFP v1 pipeline?", "topic": "v1", "version_hint": "v1", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q054", "question": "Which Argo executor should I choose for Kubeflow Pipelines v1?", "topic": "v1", "version_hint": "v1", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q055", "question": "How do I deploy Kubeflow Pipelines v1 standalone on a local cluster?", "topic": "v1", "version_hint": "v1", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q056", "question": "How do I use the KFP v1 SDK with Tekton?", "topic": "v1", "version_hint": "v1", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q057", "question": "How do I set environment variables in a v1 pipeline?", "topic": "v1", "version_hint": "v1", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q058", "question": "What is Kubeflow Trainer?", "topic": "trainer", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q059", "question": "Which ML frameworks does Kubeflow Trainer support?", "topic": "trainer", "version_hint": "neutral", "scope": "in", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q060", "question": "How do I fine-tune an LLM with a TrainJob in Kubeflow Trainer?", "topic": "trainer", "version_hint": "neutral", "scope": "out", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q061", "question": "What is a ClusterTrainingRuntime?", "topic": "trainer", "version_hint": "neutral", "scope": "out", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q062", "question": "How do I run hyperparameter tuning with Katib?", "topic": "other", "version_hint": "neutral", "scope": "out", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q063", "question": "How do I deploy a model with KServe after training it in a pipeline?", "topic": "other", "version_hint": "neutral", "scope": "out", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q064", "question": "How do I create a Kubeflow Notebook server with a GPU?", "topic": "other", "version_hint": "neutral", "scope": "out", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q065", "question": "How do I install the full Kubeflow platform with kustomize manifests?", "topic": "other", "version_hint": "neutral", "scope": "out", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q066", "question": "What is the Kubeflow Model Registry?", "topic": "other", "version_hint": "neutral", "scope": "out", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q067", "question": "How do I use Spark with the Kubeflow Spark Operator?", "topic": "other", "version_hint": "neutral", "scope": "out", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q068", "question": "How do I set up Kubeflow on AWS EKS with Cognito login?", "topic": "other", "version_hint": "neutral", "scope": "out", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q069", "question": "Does Kubeflow Pipelines support Airflow DAGs?", "topic": "other", "version_hint": "neutral", "scope": "out", "written_by": "claude", "written_on": "2026-12-08"}
+{"id": "q070", "question": "How do I configure Istio authorization policies for Kubeflow profiles?", "topic": "other", "version_hint": "neutral", "scope": "out", "written_by": "claude", "written_on": "2026-12-08"}
