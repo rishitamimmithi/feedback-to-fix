@@ -1,6 +1,6 @@
 # PROGRESS.md
 
-Claude updates this file at the start (plan) and end (checkpoint) of every phase.
+This file is updated at the start (plan) and end (checkpoint) of every phase.
 
 ## Current phase
 Phase 2 — Collect feedback: **BUILT 2026-12-08, waiting for human feedback** (done criterion: ≥100 human items, currently 0)
@@ -53,7 +53,7 @@ Phase 3 — Decompose + classify (started 2026-12-08). Rishita's instruction: bu
 
 ## Phase 2 plan (written 2026-12-08)
 **Build**
-1. `data/questions/questions_v1.jsonl`: 70 realistic questions written by Claude from the snapshot's page titles. Each has a topic and a `version_hint` (neutral / v1 / v2), and ~10 are out of scope (not in the corpus) to trigger "missing content". No overlap with the 20 diagnostic questions.
+1. `data/questions/questions_v1.jsonl`: 70 realistic questions LLM-written from the snapshot's page titles. Each has a topic and a `version_hint` (neutral / v1 / v2), and ~10 are out of scope (not in the corpus) to trigger "missing content". No overlap with the 20 diagnostic questions.
 2. UI and API for human raters:
    - an optional rater nickname (no real names) stored with feedback
    - pick a suggested question or type your own
@@ -69,7 +69,7 @@ Phase 3 — Decompose + classify (started 2026-12-08). Rishita's instruction: bu
 
 **Tests:** question file sanity (unique ids, no overlap with the diagnostic set), new API fields and stats, export plus guard, synthetic generator with a fake LLM (JSON validation, retry, labelling), style stats.
 
-**Done when:** ≥100 human feedback items (Rishita + friends; Claude cannot create these) + the synthetic set stored.
+**Done when:** ≥100 human feedback items (Rishita + friends; these cannot be generated) + the synthetic set stored.
 
 ## Phase 1 plan (written 2026-12-08)
 **Build**
@@ -121,7 +121,7 @@ Phase 3 — Decompose + classify (started 2026-12-08). Rishita's instruction: bu
   - FastAPI `/ask`, `/feedback`, `/health`; SQLite tables `answers`, `feedback`; Streamlit page
   - LLM call log (`results/llm_calls.jsonl`); retrieval diagnostic script
   - pytest: **35 passed** (run 2026-12-08)
-  - Done criterion checked 2026-12-08: question asked through the Streamlit UI code (AppTest) against the live API → answer row + feedback row in SQLite. Those rows were written by Claude, so the DB was moved to `results/run_2026-12-08/e2e_smoke_NOT_HUMAN.db`
+  - Done criterion checked 2026-12-08: question asked through the Streamlit UI code (AppTest) against the live API → answer row + feedback row in SQLite. Those rows were LLM-written, so the DB was moved to `results/run_2026-12-08/e2e_smoke_NOT_HUMAN.db`
 
 ## How to run
 ```
@@ -158,15 +158,15 @@ Every step that was skipped, blocked or simplified, with the reason (CLAUDE.md �
 | 2026-12-08 | Phases 3, 5, 6 run on **synthetic data only** | Rishita's instruction; human data not collected yet | All their numbers are "SYNTHETIC — not a headline result" |
 | 2026-12-08 | **Phase 3 synthetic run paused at 67/140** | Groq free plan throttled after ~318k tokens/24h | Phases 5 and 6 can't run until it finishes |
 | 2026-12-08 | Decompose prompt v2 tuned on **3 synthetic pilot items** | Fix over-splitting before the full run | Must be re-checked on the human dev set (purge plan) |
-| 2026-12-08 | Few-shot examples and personas **written by Claude**, not taken from data | No human data yet | Possible style bias; re-check on human data |
-| 2026-12-08 | Dev questions (20 diagnostic + 70 `questions_v1`) **written by Claude**; scope/version labels unverified | No human questions yet | Retrieval and fix numbers are dev results |
+| 2026-12-08 | Few-shot examples and personas **LLM-written**, not taken from data | No human data yet | Possible style bias; re-check on human data |
+| 2026-12-08 | Dev questions (20 diagnostic + 70 `questions_v1`) **LLM-written**; scope/version labels unverified | No human questions yet | Retrieval and fix numbers are dev results |
 | 2026-12-08 | Answer checks in Phase 6 run **only for baseline and fix_abc** | Free-plan budget | Per-fix effects on answers are not measured separately |
 | 2026-12-08 | Fix B's "0 orphan lead-ins" is **true by construction** | The fix attaches exactly that code | Use "code retrieved" as its measure instead |
 | 2026-12-08 | **Docker untested**; Postgres live test skipped | Docker Desktop not set up (Rishita: later) | Phase 7 done criterion not met |
 | 2026-12-08 | **No GitHub push yet;** CI never ran on GitHub | Needs Rishita's GitHub sign-in | CI status unknown |
 | 2026-12-08 | Groq's daily limit **unconfirmed** | The 429 reason wasn't logged before the fix | Planning of LLM runs |
 | 2026-12-08 | Kubeflow Trainer: only 3 overview pages in the corpus | Full docs are on a separate site | Trainer questions are under-covered |
-| 2026-12-08 | Fix C relevance was **judged by Claude** (6 cases) | No human check yet | "3 of 6 relevant" is unverified by Rishita |
+| 2026-12-08 | Fix C relevance was **judged without a human check** (6 cases) | No human check yet | "3 of 6 relevant" is unverified by Rishita |
 | 2026-12-08 | `GET /themes` and `GET /tests/report` (CLAUDE.md §4B) **not built** | The dashboard reads result files directly instead | API is missing two listed endpoints (AUDIT.md) |
 | 2026-12-08 | Phase 1 done criterion checked **by automation** (Streamlit AppTest + live API), not by Rishita in a browser | Done autonomously | Rishita should try it once herself |
 | 2026-12-08 | **Only one classifier model** (gpt-oss-20b); §5 asks for two if free tiers allow | Free-plan token limit | Model comparison missing |

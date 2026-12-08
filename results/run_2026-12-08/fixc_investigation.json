@@ -37,7 +37,7 @@
     "How do I set a timeout for a pipeline step?": "not relevant (Next steps link list)",
     "What is ML Metadata used for in Kubeflow Pipelines?": "relevant (concepts/metadata)"
   },
-  "manual_check_by": "Claude, 2026-12-08 (not checked by Rishita)",
+  "manual_check_by": "development check, 2026-12-08 (not checked by Rishita)",
   "flips": [
     {
       "q": "How do I run a cleanup step even if the pipeline fails?",

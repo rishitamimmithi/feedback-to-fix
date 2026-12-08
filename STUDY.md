@@ -154,7 +154,7 @@ Write `merge_short_lead_ins(chunks, max_chars=80)` in a new file `app/rag/fixes.
 - **The #342 draft** now has a 9-step reproduction checklist to complete on docs-agent before posting.
 
 **Collecting human feedback**
-- **`data/questions/questions_v1.jsonl`**: 70 questions (55 neutral, 8 about v2, 7 about v1; 11 deliberately outside the corpus), written by Claude. The in/out-of-scope labels are unverified hints.
+- **`data/questions/questions_v1.jsonl`**: 70 questions (55 neutral, 8 about v2, 7 about v1; 11 deliberately outside the corpus), LLM-written. The in/out-of-scope labels are unverified hints.
 - **UI (`app/ui/app.py`)**:
   - a 🎲 "suggest a question" button and a nickname box
   - a sidebar counter, "Human feedback collected: N / 100"

@@ -5,7 +5,7 @@ Evidence is a file (or commit) that shows it; "—" means there is nothing to po
 
 ---
 
-## Audit 1: Phases 0–3 (2026-12-08, written by Claude)
+## Audit 1: Phases 0–3 (2026-12-08)
 
 ### Phase 0: Setup
 
@@ -31,14 +31,14 @@ Evidence is a file (or commit) that shows it; "—" means there is nothing to po
 | `GET /themes`, `GET /tests/report` | **not done** | Not built. The dashboard reads result files instead (`app/ui/dashboard_data.py`). Logged as a gap below |
 | SQLite storage | done | `app/db/`; `tests/test_db.py` |
 | Unit tests | done | `tests/` (129 passed, 2 skipped on 2026-12-08) |
-| Done when: Rishita asks in the UI, rates it, sees the DB row | **partial** | Checked by Claude via Streamlit AppTest against the live API (PROGRESS session log); Rishita has not done it herself in a browser |
+| Done when: Rishita asks in the UI, rates it, sees the DB row | **partial** | Checked by an automated test (Streamlit AppTest) against the live API (PROGRESS session log); Rishita has not done it herself in a browser |
 
 ### Phase 2: Collect feedback
 
 | Requirement | Status | Evidence / note |
 |---|---|---|
 | Streamlit feedback UI | done | `app/ui/app.py`; `tests/test_ui.py` |
-| 60+ realistic questions | done | `data/questions/questions_v1.jsonl` (70; written by Claude, labels unverified) |
+| 60+ realistic questions | done | `data/questions/questions_v1.jsonl` (70; LLM-written, labels unverified) |
 | Synthetic feedback generator, labelled `source = synthetic` | done | `app/feedback/synthetic.py`; `data/feedback/synthetic/synthetic_v1.jsonl` (140 items) |
 | Synthetic never mixed with human | done | `app/feedback/load.py` refuses mixed sources; `tests/test_feedback_io.py`; `scripts/purge_synthetic.py` |
 | Done when: ≥100 human items + synthetic set stored | **not done** | 0/100 human items (waiting for Rishita and friends) |

@@ -1,5 +1,5 @@
 # Feedback taxonomy. Versioned: never edit a released version, add a new one (CLAUDE.md §4E).
-# v1 = exactly the starting labels from CLAUDE.md §4E (2026-12-08). Definitions written by Claude.
+# v1 = exactly the starting labels from CLAUDE.md §4E (2026-12-08).
 # Anything that fits none of these goes to `other`; Phase 5 discovery proposes new labels from it,
 # and Rishita approves them before they enter v2.
 version: 1

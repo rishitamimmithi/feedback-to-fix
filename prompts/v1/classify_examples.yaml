@@ -1,4 +1,4 @@
-# Few-shot examples for the classifier (prompt v1). WRITTEN BY CLAUDE (2026-12-08) from the label definitions.
+# Few-shot examples for the classifier (prompt v1). Written for this prompt (2026-12-08) from the label definitions.
 # Deliberately NOT taken from any feedback data (synthetic or human), so they can't leak into evaluation.
 - unit: "This uses dsl.ContainerOp, which is the old v1 API; I'm on KFP 2."
   label: retrieval.outdated_version

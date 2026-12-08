@@ -57,7 +57,7 @@ def summarise(per_q: list[dict]) -> dict:
 def main() -> None:
     questions = neutral_questions()
     report = {"run_date": date.today().isoformat(), "questions_file": str(QUESTIONS.relative_to(ROOT)),
-              "question_filter": "version_hint=neutral, scope=in (scope labels written by Claude, unverified)",
+              "question_filter": "version_hint=neutral, scope=in (scope labels LLM-written, unverified)",
               "configs": {}}
     for name, cfg in CONFIGS.items():
         per_q = []

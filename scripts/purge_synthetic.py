@@ -13,7 +13,7 @@ How synthetic artifacts are recognised (convention used by every script since 20
    so the purge fails loudly instead of silently leaving mixed results.
 
 Kept on purpose: the generator code and prompts (app/feedback/synthetic.py, prompts/*/synthetic_*), which are
-code, not data; and data/rag_answers/ (real RAG answers to Claude-written questions, not feedback).
+code, not data; and data/rag_answers/ (real RAG answers to LLM-written questions, not feedback).
 """
 
 import argparse

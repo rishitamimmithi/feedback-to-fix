@@ -1,5 +1,5 @@
 # Persona style cards for synthetic feedback (prompt v1).
-# The example comments below were WRITTEN BY CLAUDE (2026-12-08), not quoted from real users:
+# The example comments below were written for this prompt (2026-12-08), not quoted from real users:
 # there was no human feedback yet. Replace them with real (anonymised) examples once human data exists.
 # Examples deliberately cover many kinds of issues (not only our known bugs) to limit priming.
 terse_engineer:

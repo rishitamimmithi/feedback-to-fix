@@ -1,7 +1,7 @@
 {
   "run_date": "2026-12-08",
   "questions_file": "data/questions/questions_v1.jsonl",
-  "question_filter": "version_hint=neutral, scope=in (scope labels written by Claude, unverified)",
+  "question_filter": "version_hint=neutral, scope=in (scope labels LLM-written, unverified)",
   "configs": {
     "baseline": {
       "n": 44,
