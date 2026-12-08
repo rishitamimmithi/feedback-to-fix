@@ -6,6 +6,18 @@ Claude updates this file at the start (plan) and end (checkpoint) of every phase
 Phase 2 — Collect feedback: **BUILT 2026-12-08, waiting for human feedback** (done criterion: ≥100 human items, currently 0)
 Phase 3 — Decompose + classify (started 2026-12-08). Rishita's instruction: build Phases 3, 5, 6, 7 on **synthetic data for development only**; Phase 4 skipped until ≥100 human items.
 
+## Phase 6 plan (written 2026-12-08)
+**Fixes** (designed from docs-agent issues *before* seeing any generated test; parameters fixed in advance, not tuned on the tests):
+- **A. Version-aware ranking:** retrieve 20, subtract 0.10 from v1-legacy scores unless the question mentions v1/legacy, keep the top 5. The 0.10 penalty is the value tested in docs-agent #331.
+- **B. Attach lead-in code:** if a retrieved prose chunk ends with ":" and the next chunk on the page is code, add that code chunk (query time, as in docs-agent #342/#343).
+- **C. Contextual headers:** re-index with "page title › heading" prefixed to every chunk, code included (#295, Contextual Retrieval). New collection `docs_v1_ctx`.
+
+**Test generation** `pipeline/testgen.py`: per question that has problem units, the LLM writes one YAML test from a fixed menu of deterministic checks (`must_retrieve_from`, `must_not_retrieve_from`, `answer_must_contain_code`, `answer_must_contain`, `answer_must_not_contain`, `must_not_refuse`). **Validity filter** (Research idea): paths must exist in the snapshot, `answer_must_contain` strings must occur in the docs, at least one check. Output `regression_tests/synthetic/tests_v1.yaml` (purgeable).
+
+**Runner** `pipeline/run_tests.py`: runs every test against baseline / A / B / C / A+B+C. Retrieval checks need no LLM; answers are generated only for tests with answer checks, for baseline and A+B+C (free-plan budget). Deterministic checks with Unicode-normalised text. Report: which tests flip fail→pass (or pass→fail) per fix, and why.
+
+**Done when:** the report shows which tests flipped and why. Synthetic-derived → **SYNTHETIC — not a headline result**.
+
 ## Phase 5 plan (written 2026-12-08; Phase 4 skipped until human data)
 **Build** `pipeline/discover.py`:
 1. Candidates = units labelled `other` or low-confidence (excluding praise) from Phase 3 output.
