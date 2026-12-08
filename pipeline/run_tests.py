@@ -1,6 +1,7 @@
 """Run regression tests (YAML) against RAG configs with deterministic checks. No LLM judge.
 
 Run:  python -m pipeline.run_tests --source synthetic
+      python -m pipeline.run_tests --source synthetic --retrieval-only   # no LLM, no API key (used in CI)
 
 Retrieval checks run for every config (no LLM needed). Answer checks need a generated answer, so they
 run only for ANSWER_CONFIGS (baseline and all fixes together), which keeps us inside the free daily budget.
@@ -115,10 +116,34 @@ def summarise(rows: list[dict], tests: list[dict], source: str) -> dict:
     return report
 
 
+def retrieval_only(source: str) -> list[dict]:
+    """Retrieval verdicts for every config, no LLM. Exit code stays 0: pass rate is tracked, not gated."""
+    from app.rag.pipeline import CONFIGS, retrieve_for
+
+    def no_answer(q, chunks):
+        raise RuntimeError("answer step must not run in retrieval-only mode")
+
+    tests = [t for t in yaml.safe_load((ROOT / "regression_tests" / source / "tests_v1.yaml").read_text(encoding="utf-8"))["tests"]
+             if has_retrieval_checks(t)]
+    rows = []
+    for t in tests:
+        lite = {k: v for k, v in t.items() if k not in ANSWER_KEYS}   # strip answer checks
+        rows += [run_one(lite, cfg, lambda q, c: retrieve_for(q, CONFIGS[c]), no_answer) for cfg in RETRIEVAL_CONFIGS]
+    for cfg in RETRIEVAL_CONFIGS:
+        rs = [r for r in rows if r["config"] == cfg]
+        print(f"{cfg:9s} retrieval checks passed: {sum(r['retrieval_status'] == 'pass' for r in rs)}/{len(rs)}")
+    return rows
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", choices=["synthetic", "human"], required=True)
+    ap.add_argument("--retrieval-only", action="store_true",
+                    help="skip answer generation (no LLM); prints results, writes no report")
     args = ap.parse_args()
+    if args.retrieval_only:
+        retrieval_only(args.source)
+        return
     from app.rag.answer import generate_answer
     from app.rag.pipeline import CONFIGS, retrieve_for
 
