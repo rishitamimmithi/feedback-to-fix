@@ -79,7 +79,9 @@ python scripts/anonymise_feedback.py --check      # must print 0 nicknames; read
 
 ## Day 3: Phase 4, gold labels and evaluation
 
-1. Write the split (by question; ~40% of questions held out; fixed before labelling):
+1. Write the split (by question; ~40% of questions held out) **before labelling**. It freezes the sides
+   in `data/gold/split_human.json`. Retyped questions ("...pipeline?" vs "...pipeline") and close
+   rewordings count as one question and share a side. Running it again later only adds new questions.
    ```
    python -m pipeline.split --source human
    ```
@@ -87,8 +89,10 @@ python scripts/anonymise_feedback.py --check      # must print 0 nicknames; read
    ```
    python scripts/label_units.py --source human
    ```
-   Keys: `1-9` label · `x` not a real unit · `s` skip · `u` undo · `a` show answer · `?` definitions · `q` quit.
+   Keys: `1-9` label · `x` not one real point · `s` skip · `u` undo · `a` show answer · `?` definitions · `q` quit.
    After each comment it asks for points the LLM missed. You never see the LLM's labels (blind labelling).
+   - **Merged unit** (one unit holding two points): press `x`, then type each point under "missed".
+   - Comments the LLM got no units from are shown with only the missed-points step: type their points.
    Quit any time; running it again resumes. **Label held-out units too**, but don't look at any
    held-out results until step 6.
 3. Evaluate on **dev** (as often as you like):
@@ -106,9 +110,11 @@ python scripts/anonymise_feedback.py --check      # must print 0 nicknames; read
    python -m pipeline.run_phase3 --source human --reclassify
    python -m pipeline.evaluate --source human --side dev --units-file units_human_v1_classifyv2.jsonl
    ```
-   This keeps the units (and your gold labels), so nothing needs re-labelling. If you instead change
-   the **decomposer**, units change: the helper re-asks the changed units and the evaluator refuses
-   stale labels until you've done that.
+   This keeps the units (and your gold labels), so nothing needs re-labelling. From then on pass
+   `--units-file units_human_v1_classifyv2.jsonl` to **every** later step (evaluate, discover, testgen),
+   so all phases use the same frozen classifier. If you instead change the **decomposer**, units
+   change: the helper re-asks the changed units and the evaluator refuses stale labels until you've
+   done that.
 6. **Freeze** the prompts and the setup (commit), then look at held-out **once**:
    ```
    python -m pipeline.evaluate --source human --side heldout --final [--units-file ...]
@@ -122,6 +128,7 @@ python scripts/anonymise_feedback.py --check      # must print 0 nicknames; read
 ## Day 3–4: Phases 5 and 6 on human data
 
 ```
+# add --units-file units_human_v1_classifyv2.jsonl to propose and testgen if you re-classified on Day 3
 python -m pipeline.discover propose --source human                    # (Groq) few calls
 # edit results/run_<date>/phase5_proposals_human.yaml: decision accept/reject per proposal
 python -m pipeline.discover apply results/run_<date>/phase5_proposals_human.yaml
@@ -139,5 +146,9 @@ python -m pipeline.run_tests --source human                            # (Groq) 
 3. Update README: the results table from the human files only (each number with its file + date),
    Limitations (n, one labeller, Claude-written suggested questions, raters are friends, free-tier
    model), and the held-out access log count.
-4. `scripts/run_everything.py` should reproduce the table; then push (the pre-push hook checks for
-   `.env`, databases, human feedback and the rater map).
+4. `scripts/run_everything.py` should reproduce the table; then push. These stay **local** (gitignored,
+   and the pre-push hook blocks them): `.env`, databases, `data/feedback/human/`, `data/processed/*human*`,
+   `data/gold/`, the rater map, `results/**/phase5_proposals_human*` (they quote unit texts) and
+   `regression_tests/human/` (raters' questions). Before pushing, also skim the human result JSONs
+   you're committing (phase 3, 4, 6 reports): they should hold numbers and test ids, not comments.
+   This matches the consent text: no comment is published word for word without asking.
