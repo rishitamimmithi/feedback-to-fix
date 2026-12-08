@@ -19,3 +19,24 @@
 | 2026-12-08 | Pin exact package versions in requirements.txt (python-dotenv 1.2.4, httpx 0.29.0, PyYAML 6.0.4, pytest 9.2.0) | Unpinned names | A fresh clone must install what we tested (Phase 7/8 reproducibility goal) |
 | 2026-12-08 | Smoke run used `openai/gpt-oss-20b` via a one-off `LLM_MODEL=` override; `.env` was not edited | Edit `.env`; `openai/gpt-oss-120b`; `qwen/qwen3.8-27b` | Rishita's Groq key gets `404 model_not_found` for `llama-3.1-8b-instant`, and `/models` lists no Llama chat model for this key. gpt-oss-20b is the smallest general model available. **Open:** choose the project model (see PROGRESS open questions) |
 | 2026-12-08 | Project LLM = Groq `openai/gpt-oss-20b` (set in `.env`, `.env.example` and the `config.py` default), chosen by Rishita | Enable Llama-3.1-8B in the Groq console (same family as docs-agent); `gpt-oss-120b` | Available on this key today and free tier. Limitation for the write-up: a different model family from docs-agent's Llama-3.1-8B, so findings may not transfer one-to-one |
+
+## Model record
+
+Exact model in use, as reported by Groq's API (checked 2026-12-08 13:34 UTC, `GET /openai/v1/models/openai/gpt-oss-20b` and one chat call):
+
+| Field | Value |
+|---|---|
+| Provider / endpoint | Groq, `https://api.groq.com/openai/v1/chat/completions` |
+| Model ID (in `.env` as `LLM_MODEL`) | `openai/gpt-oss-20b` |
+| Model ID echoed in the chat reply | `openai/gpt-oss-20b` |
+| `system_fingerprint` of that reply | `fp_f102a3179c` (changes if Groq updates the serving stack; re-check before final runs) |
+| Display name / owner | GPT OSS 20B / OpenAI (model card: https://openai.com/index/gpt-oss-model-card) |
+| Hugging Face ID | `openai/gpt-oss-20b` |
+| Added to Groq (`created`) | 2025-08-05 (Unix 1754407957) |
+| Context window / max output | 131,072 / 65,536 tokens |
+| Features listed | tools, json_mode, structured_outputs, reasoning; sampling params incl. `seed` |
+| Listed price (if on a paid plan) | $0.00000017 per prompt token, $0.00000036 per completion token |
+| Chosen on | 2026-12-08 (by Rishita, replacing `llama-3.1-8b-instant`, which returns `404 model_not_found` for this key) |
+| Our settings | `temperature=0` |
+
+Every run in `results/` should record the model ID and `system_fingerprint` it actually got.
