@@ -3,7 +3,7 @@
 Claude updates this file at the start (plan) and end (checkpoint) of every phase.
 
 ## Current phase
-Phase 1 — Target RAG + API (started 2026-12-08)
+Phase 1 — Target RAG + API: **DONE 2026-12-08** (waiting for "next" before Phase 2)
 
 ## Phase 1 plan (written 2026-12-08)
 **Build**
@@ -50,28 +50,60 @@ Phase 1 — Target RAG + API (started 2026-12-08)
   - `python -m app.rag.smoke` printed a real answer from Groq `openai/gpt-oss-20b` (run 2026-12-08)
   - Research mode (CLAUDE.md §12) added; 7 sources logged in RESEARCH.md
 
+- Phase 1 (2026-12-08):
+  - Chunker (1,439 chunks: 1,052 prose / 387 code; 777 v2 / 650 v1-legacy / 12 n/a), MiniLM embeddings, Chroma `docs_v0`, top-5 retrieval, cited answers (`prompts/v1`)
+  - FastAPI `/ask`, `/feedback`, `/health`; SQLite tables `answers`, `feedback`; Streamlit page
+  - LLM call log (`results/llm_calls.jsonl`); retrieval diagnostic script
+  - pytest: **35 passed** (run 2026-12-08)
+  - Done criterion checked 2026-12-08: question asked through the Streamlit UI code (AppTest) against the live API → answer row + feedback row in SQLite. Those rows were written by Claude, so the DB was moved to `results/run_2026-12-08/e2e_smoke_NOT_HUMAN.db`
+
+## How to run
+```
+.venv/bin/python -m app.rag.index                 # build the index once (~2 min)
+.venv/bin/uvicorn app.api.main:app --port 8000    # terminal 1
+.venv/bin/streamlit run app/ui/app.py             # terminal 2, open http://localhost:8501
+.venv/bin/python scripts/retrieval_diagnostic.py  # retrieval checks, no LLM
+```
+
 ## In progress
-- Phase 1: see plan above.
+- Nothing. Waiting for "next".
 
 ## Open bugs / questions
 - **Model:** decided 2026-12-08: `openai/gpt-oss-20b` (Llama not available on this Groq key). Smoke re-run without override: answer printed; pytest 7 passed.
 - **Observation (smoke retriever, to be replaced in Phase 1):** for "How do I compile a pipeline with the KFP v2 SDK?", whole-page keyword counting picked `pipelines/user-guides/migration.md` and not `.../core-functions/compile-a-pipeline.md`. Raw term counts favour long pages. The answer was still correct because the migration page contains the compile snippet.
+- **Known baseline bugs, observed for real (dev set, n=20, run 2026-12-08):** v1-legacy is top-1 for 8/20 and fills 47/100 top-5 slots; 16/20 questions retrieve a lead-in without its code. "How do I compile a pipeline?" → invented `kfp compile ...` command (real: `kfp dsl compile --py`). Details in RESEARCH.md "Our findings".
+- Groq `system_fingerprint` varies per call → logged per call.
+- Long code chunks (up to 6,163 chars) exceed MiniLM's ~256-token window; only their start is embedded.
+- Automated end-to-end checks must use a separate `DATABASE_URL` so they never write `source=human` rows into the real DB.
 - Kubeflow Trainer: only 3 overview pages; its full docs are on trainer.kubeflow.org (limitation).
 
 ## Results so far
 | Metric | Setup | Dev | Held-out | Run date |
 |---|---|---|---|---|
-| Classifier accuracy / kappa | 2026-12-08 | 0 | Research (7 sources), docs snapshot, config + Groq client + smoke script, 7 unit tests passing, first real Groq answer. Python 3.11 installed via deadsnakes; Llama not available on the Groq key, so the smoke run used gpt-oss-20b. | |
-| Decomposition P / R | 2026-12-08 | 0 | Research (7 sources), docs snapshot, config + Groq client + smoke script, 7 unit tests passing, first real Groq answer. Python 3.11 installed via deadsnakes; Llama not available on the Groq key, so the smoke run used gpt-oss-20b. | |
-| Tests failing on baseline | 2026-12-08 | 0 | Research (7 sources), docs snapshot, config + Groq client + smoke script, 7 unit tests passing, first real Groq answer. Python 3.11 installed via deadsnakes; Llama not available on the Groq key, so the smoke run used gpt-oss-20b. | |
-| Tests fixed by RAG fixes | 2026-12-08 | 0 | Research (7 sources), docs snapshot, config + Groq client + smoke script, 7 unit tests passing, first real Groq answer. Python 3.11 installed via deadsnakes; Llama not available on the Groq key, so the smoke run used gpt-oss-20b. | |
+| Classifier accuracy / kappa | 2026-12-08 | 0 | Research (7 sources), docs snapshot, config + Groq client + smoke script, 7 unit tests passing, first real Groq answer. Python 3.11 installed via deadsnakes; Llama not available on the Groq key, so the smoke run used gpt-oss-20b. |
+| 2026-12-08 | 0→1 | New rules: checkpoints go to STUDY.md; human-style commits with no AI trailers (history rewritten locally, attribution turned off in user settings). Model fixed to openai/gpt-oss-20b. |
+| 2026-12-08 | 1 | Research (5 sources incl. Rishita's own docs-agent issues), naive chunker, Chroma index, retrieval, cited answers, API, DB, UI, LLM log, retrieval diagnostic. 35 tests pass. Found an invented-command failure caused by tiny lead-in chunks; drafted a docs-agent comment. | |
+| Decomposition P / R | 2026-12-08 | 0 | Research (7 sources), docs snapshot, config + Groq client + smoke script, 7 unit tests passing, first real Groq answer. Python 3.11 installed via deadsnakes; Llama not available on the Groq key, so the smoke run used gpt-oss-20b. |
+| 2026-12-08 | 0→1 | New rules: checkpoints go to STUDY.md; human-style commits with no AI trailers (history rewritten locally, attribution turned off in user settings). Model fixed to openai/gpt-oss-20b. |
+| 2026-12-08 | 1 | Research (5 sources incl. Rishita's own docs-agent issues), naive chunker, Chroma index, retrieval, cited answers, API, DB, UI, LLM log, retrieval diagnostic. 35 tests pass. Found an invented-command failure caused by tiny lead-in chunks; drafted a docs-agent comment. | |
+| Tests failing on baseline | 2026-12-08 | 0 | Research (7 sources), docs snapshot, config + Groq client + smoke script, 7 unit tests passing, first real Groq answer. Python 3.11 installed via deadsnakes; Llama not available on the Groq key, so the smoke run used gpt-oss-20b. |
+| 2026-12-08 | 0→1 | New rules: checkpoints go to STUDY.md; human-style commits with no AI trailers (history rewritten locally, attribution turned off in user settings). Model fixed to openai/gpt-oss-20b. |
+| 2026-12-08 | 1 | Research (5 sources incl. Rishita's own docs-agent issues), naive chunker, Chroma index, retrieval, cited answers, API, DB, UI, LLM log, retrieval diagnostic. 35 tests pass. Found an invented-command failure caused by tiny lead-in chunks; drafted a docs-agent comment. | |
+| Tests fixed by RAG fixes | 2026-12-08 | 0 | Research (7 sources), docs snapshot, config + Groq client + smoke script, 7 unit tests passing, first real Groq answer. Python 3.11 installed via deadsnakes; Llama not available on the Groq key, so the smoke run used gpt-oss-20b. |
+| 2026-12-08 | 0→1 | New rules: checkpoints go to STUDY.md; human-style commits with no AI trailers (history rewritten locally, attribution turned off in user settings). Model fixed to openai/gpt-oss-20b. |
+| 2026-12-08 | 1 | Research (5 sources incl. Rishita's own docs-agent issues), naive chunker, Chroma index, retrieval, cited answers, API, DB, UI, LLM log, retrieval diagnostic. 35 tests pass. Found an invented-command failure caused by tiny lead-in chunks; drafted a docs-agent comment. | |
 
 ## Interview practice questions
 - Phase 0: Why read the API key through one config module instead of `os.getenv` everywhere?
 - Phase 0: How do you unit-test code that calls a paid/remote LLM API without hitting the network?
+- Phase 1: Why would a 2-line "Compile pipelines / For example:" chunk outrank the real compile page?
+- Phase 1: Why store `rag_version` and `chunk_ids` with every answer?
+- Phase 1: How do you test a FastAPI route without the real RAG or a real database?
 - Phase 0: Why does whole-page keyword counting prefer long pages, and how do BM25 or embeddings deal with that?
 
 ## Session log
 | Date | Phase | What we did |
 |---|---|---|
 | 2026-12-08 | 0 | Research (7 sources), docs snapshot, config + Groq client + smoke script, 7 unit tests passing, first real Groq answer. Python 3.11 installed via deadsnakes; Llama not available on the Groq key, so the smoke run used gpt-oss-20b. |
+| 2026-12-08 | 0→1 | New rules: checkpoints go to STUDY.md; human-style commits with no AI trailers (history rewritten locally, attribution turned off in user settings). Model fixed to openai/gpt-oss-20b. |
+| 2026-12-08 | 1 | Research (5 sources incl. Rishita's own docs-agent issues), naive chunker, Chroma index, retrieval, cited answers, API, DB, UI, LLM log, retrieval diagnostic. 35 tests pass. Found an invented-command failure caused by tiny lead-in chunks; drafted a docs-agent comment. |
