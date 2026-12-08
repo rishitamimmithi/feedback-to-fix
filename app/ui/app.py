@@ -3,23 +3,46 @@
 Run (with the API running on :8000):  streamlit run app/ui/app.py
 """
 
+import json
+import random
 import sys
 from pathlib import Path
 
 # `streamlit run` puts app/ui on the import path, not the project root; add it so `import app...` works.
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 
 import streamlit as st  # noqa: E402
 
 from app.ui import client  # noqa: E402
 
 RATINGS = {"👍 Helpful": 1, "😐 Neutral": 0, "👎 Not helpful": -1}
+TARGET = 100  # Phase 2 goal: human feedback items
+QUESTIONS_FILE = ROOT / "data" / "questions" / "questions_v1.jsonl"
+
+
+@st.cache_data
+def suggested_questions() -> list[str]:
+    return [json.loads(line)["question"] for line in QUESTIONS_FILE.read_text(encoding="utf-8").splitlines()]
+
 
 st.set_page_config(page_title="Kubeflow Docs Assistant")
 st.title("Kubeflow Docs Assistant")
-st.caption("Research prototype. Your rating and comments are stored to improve the assistant.")
+st.caption("Research prototype. Answers can be wrong. Your rating and comments are stored to study how to fix it.")
 
-question = st.text_input("Ask a question about Kubeflow Pipelines or Trainer")
+with st.sidebar:
+    st.text_input("Your nickname (optional, no real names)", key="rater", max_chars=40)
+    stats = client.get_stats()
+    if stats:
+        st.metric("Human feedback collected", f"{stats['human_feedback']} / {TARGET}")
+        st.caption(f"{stats['human_feedback_with_comment']} with a comment · {stats['human_raters']} nicknamed raters")
+    st.markdown("**Tips for useful feedback:** say *what* was wrong (wrong version? missing code? "
+                "wrong command?), even if it's several things. Praise helps too.")
+
+if st.button("🎲 Suggest a question"):
+    st.session_state["question"] = random.choice(suggested_questions())
+question = st.text_input("Ask a question about Kubeflow Pipelines or Trainer", key="question")
+
 if st.button("Ask", type="primary") and question.strip():
     with st.spinner("Searching the docs..."):
         st.session_state["result"] = client.post_ask(question.strip())
@@ -32,14 +55,16 @@ if result:
         for c in result["chunks"]:
             st.write(f"`{c['id']}` · {c['version']} · {c['kind']} · score {c['score']:.3f}")
 
-    with st.form("feedback"):
-        st.subheader("Was this answer helpful?")
-        label = st.radio("Rating", list(RATINGS), horizontal=True)
-        comment = st.text_area("What was wrong or right? (optional)")
-        edited = st.text_area("Corrected answer (optional)")
-        if st.form_submit_button("Send feedback"):
-            saved = client.post_feedback(result["answer_id"], RATINGS[label], comment, edited)
-            st.session_state["saved_feedback_id"] = saved["feedback_id"]
-
     if "saved_feedback_id" in st.session_state:
-        st.success(f"Thanks! Feedback #{st.session_state['saved_feedback_id']} saved.")
+        st.success(f"Thanks! Feedback #{st.session_state['saved_feedback_id']} saved. Ask another question above.")
+    else:
+        with st.form("feedback"):
+            st.subheader("Was this answer helpful?")
+            label = st.radio("Rating", list(RATINGS), horizontal=True)
+            comment = st.text_area("What was wrong or right? (optional)")
+            edited = st.text_area("Corrected answer (optional)")
+            if st.form_submit_button("Send feedback"):
+                saved = client.post_feedback(result["answer_id"], RATINGS[label], comment, edited,
+                                             st.session_state.get("rater", ""))
+                st.session_state["saved_feedback_id"] = saved["feedback_id"]
+                st.rerun()

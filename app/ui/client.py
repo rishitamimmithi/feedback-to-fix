@@ -14,9 +14,20 @@ def post_ask(question: str) -> dict:
     return r.json()
 
 
-def post_feedback(answer_id: int, rating: int, comment: str, edited_answer: str) -> dict:
+def post_feedback(answer_id: int, rating: int, comment: str, edited_answer: str, rater: str = "") -> dict:
     r = httpx.post(f"{API_URL}/feedback", timeout=30, json={
         "answer_id": answer_id, "rating": rating, "comment": comment, "edited_answer": edited_answer,
+        "rater": rater,
     })
     r.raise_for_status()
     return r.json()
+
+
+def get_stats() -> dict | None:
+    """Progress numbers for the sidebar; None if the API can't be reached (the page still works)."""
+    try:
+        r = httpx.get(f"{API_URL}/stats", timeout=5)
+        r.raise_for_status()
+        return r.json()
+    except httpx.HTTPError:
+        return None

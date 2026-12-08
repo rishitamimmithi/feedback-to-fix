@@ -5,25 +5,49 @@ import app.ui.client as client
 FAKE_ASK = {"answer_id": 7, "answer": "Use `compiler.Compiler().compile(...)`.", "model": "m", "rag_version": "v",
             "chunks": [{"id": "pipelines/compile.md#002", "path": "pipelines/compile.md",
                         "version": "v2", "kind": "code", "score": 0.7}]}
+FAKE_STATS = {"answers": 3, "human_feedback": 12, "human_feedback_with_comment": 5, "human_raters": 2}
+
+
+def setup(monkeypatch, stats=FAKE_STATS):
+    sent = {}
+    monkeypatch.setattr(client, "post_ask", lambda q: {**FAKE_ASK, "asked": q})
+
+    def fake_feedback(answer_id, rating, comment, edited, rater=""):
+        sent.update(answer_id=answer_id, rating=rating, comment=comment, rater=rater)
+        return {"feedback_id": 42}
+    monkeypatch.setattr(client, "post_feedback", fake_feedback)
+    monkeypatch.setattr(client, "get_stats", lambda: stats)
+    return sent
 
 
 def test_ask_then_rate_flow(monkeypatch):
-    sent = {}
-    monkeypatch.setattr(client, "post_ask", lambda q: FAKE_ASK)
-
-    def fake_feedback(answer_id, rating, comment, edited):
-        sent.update(answer_id=answer_id, rating=rating, comment=comment)
-        return {"feedback_id": 42}
-    monkeypatch.setattr(client, "post_feedback", fake_feedback)
-
+    sent = setup(monkeypatch)
     at = AppTest.from_file("../app/ui/app.py").run()
-    at.text_input[0].input("How do I compile a pipeline?")
-    at.button[0].click().run()
+    at.sidebar.text_input[0].input("rish")
+    at.text_input(key="question").input("How do I compile a pipeline?")
+    at.button[1].click().run()      # button[0] = suggest, button[1] = Ask
     assert "compiler.Compiler" in at.markdown[0].value
 
     at.radio[0].set_value("👎 Not helpful")
     at.text_area[0].input("shows v1 code")
-    at.button[1].click().run()  # form submit button
+    at.button[2].click().run()      # form submit
 
-    assert sent == {"answer_id": 7, "rating": -1, "comment": "shows v1 code"}
+    assert sent == {"answer_id": 7, "rating": -1, "comment": "shows v1 code", "rater": "rish"}
     assert "Feedback #42 saved" in at.success[0].value
+    assert len(at.radio) == 0       # form is hidden after sending, so the same answer isn't rated twice by accident
+
+
+def test_suggest_button_fills_a_question(monkeypatch):
+    setup(monkeypatch)
+    at = AppTest.from_file("../app/ui/app.py").run()
+    at.button[0].click().run()
+    assert at.text_input(key="question").value.endswith("?")
+
+
+def test_sidebar_shows_progress_and_survives_missing_api(monkeypatch):
+    setup(monkeypatch)
+    at = AppTest.from_file("../app/ui/app.py").run()
+    assert at.sidebar.metric[0].value == "12 / 100"
+    setup(monkeypatch, stats=None)
+    at = AppTest.from_file("../app/ui/app.py").run()
+    assert not at.exception and len(at.sidebar.metric) == 0
