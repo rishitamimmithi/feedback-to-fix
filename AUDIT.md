@@ -104,9 +104,9 @@ Reviewer: a separate sub-agent that did not write the code; read-only, no Groq c
 | `test_structured.py::test_retry_shows_model_the_error` only checked the word "invalid" | fixed: new test checks the exact field path reaches the retry |
 | `test_phase3.py::test_runner_stops_cleanly_on_long_rate_limit` fakes `process_item` | partly: the new version-mismatch test uses real stored records; the rate-limit test still fakes the item step (deliberately: it tests the runner, not the LLM) |
 | `test_synthetic.py::test_parse_rejects_invalid` used `pytest.raises(Exception)` | fixed: expects `ValueError` with a matching reason |
-| `test_retrieve_answer.py::test_answer_calls_llm_with_purpose` asserts on the fake's own return | **flagged, not changed**: only its `purpose` assertion is meaningful |
+| `test_retrieve_answer.py::test_answer_calls_llm_with_purpose` asserts on the fake's own return | fixed 2026-12-09: replaced by `test_answer_sends_the_retrieved_chunks_and_question_to_the_llm`, which checks what reaches the model (every retrieved chunk's id and full text, the question, and no chunk that wasn't retrieved) |
 | `test_purge_synthetic.py` fixture never covered STUDY/RESEARCH | fixed with finding 5 |
-| `test_questions.py::test_no_overlap_with_diagnostic_dev_set` exact match only | **flagged, not changed**: near-duplicates would pass |
+| `test_questions.py::test_no_overlap_with_diagnostic_dev_set` exact match only | fixed 2026-12-09: word-overlap Jaccard < 0.7 on normalised text (threshold fixed before looking; closest real pair 0.64), plus a test that rewordings are caught |
 | Untested: classification failure path, JSON-mode 400, resume with mixed versions | all three now tested (`test_failed_classification_leaves_units_unlabelled_and_low_confidence` for the classification failure) |
 
 **Claims the reviewer confirmed as matching:** retrieval diagnostic 8/20, 47/100, 16/20; style stats (median 172, 1.4%, 5.0%, 24.3%, 44/40/56); persona medians; question counts 55/8/7/11 and 44; corpus 103 pages = 62/38/3; 1,439 chunks = 1,052/387 and 777/650/12; Phase 3 at 67/140 with all records v2/v1. No secrets in tracked files or history.

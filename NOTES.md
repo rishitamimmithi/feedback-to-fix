@@ -42,6 +42,8 @@
 | 2026-12-09 | Majority-class baseline label is **chosen on the dev gold set** and applied to whichever side is scored | Choose it on the scored side | Choosing it on held-out would use held-out labels (peeking). Implementation detail of the approved baseline; the decision itself is unchanged |
 | 2026-12-09 | `--side heldout` needs `--final`, and every held-out run appends to `results/heldout_access_log.jsonl` | No guard | Makes accidental tuning on held-out visible in git history |
 | 2026-12-09 | Evaluation refuses to run if a gold row's recorded side differs from today's split | Silently re-split | If `HELD_OUT_FRACTION` or normalisation changed after labelling, units could cross sides (leakage) |
+| 2026-12-09 | Retrieval experiment: BM25 and rank fusion in **plain Python**; reranker = local cross-encoder `cross-encoder/ms-marco-MiniLM-L-6-v2` (Apache-2.0, revision `233902d` pinned), downloaded through the already-installed sentence-transformers | `rank_bm25` package; a larger reranker | No new package (Rishita's rule for tonight). The model is a download, like MiniLM, not a dependency. Parameters fixed at common defaults (k1 1.5, b 0.75, RRF k 60, 20 candidates each) and not tuned on the 44 questions |
+| 2026-12-09 | Hybrid and reranker stay **experimental** (`app/rag/hybrid.py`), not in the API or the Phase 6 configs | Add them to `CONFIGS` | The API must keep the naive baseline whose bugs we study, and the Phase 6 run in progress must not change under it. The reranker also lowered code retrieval (RESEARCH.md) |
 ## Model record
 
 Exact model in use, as reported by Groq's API (checked 2026-12-08 13:34 UTC, `GET /openai/v1/models/openai/gpt-oss-20b` and one chat call):
