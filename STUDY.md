@@ -229,7 +229,7 @@ In `app/ratelimit.py`, add a `seconds_until_reset_today` field read from the `x-
   - The RAG correctly declines all 11 out-of-scope questions, but also says "couldn't find" on up to 10 of the 59 in-scope ones. One hand-checked case is the lead-in bug again: same root cause as the Phase 1 invented command, different symptom.
   - My own analysis bug (curly apostrophe) and a corrupted PROGRESS.md table, both fixed and logged.
 
-## Phase 3 — Decompose + classify (built 2026-12-08; synthetic run paused at 67/140, no human data yet)
+## Phase 3 — Decompose + classify (built 2026-12-08; synthetic run stopped at 69/140 by design on 2026-12-09, no human data yet)
 
 ### What was built, file by file
 - **`app/structured.py`**: `call_structured()` asks the LLM for JSON, validates it with a pydantic schema plus an optional extra `check`, and on failure **shows the model its own bad reply and the exact error**, up to 3 attempts. It returns the value *and* how many attempts it took, so the invalid-JSON rate can be measured. `JSON_MODE` turns on Groq's JSON mode and low reasoning effort.
@@ -281,7 +281,69 @@ Write `tests/test_unit_quality.py` with a function `units_look_atomic(units)` th
 - **FActScore (abstract only):** split long text into atomic facts before judging. **Adopted** the atomic-unit idea for feedback (it also matches Abridge's approach).
 - **Our own finding this phase:** Groq's free plan allows gpt-oss-20b 200,000 tokens per day (Groq's own 429 message, `results/llm_calls.jsonl`, 2026-12-08T17:41:36Z), and we hit it with only 306 of 1,000 daily requests used. Budget tokens, not just requests. The run now stops itself instead of silently sleeping.
 
-## Phase 5 — Discovery (built 2026-12-08; not yet run: needs the full Phase 3 output)
+## Phase 4 — Gold labels + evaluation (tooling built 2026-12-09; waiting for human data, no gold labels yet)
+
+### What was built, file by file
+- `pipeline/split.py`: decides dev or held-out **per question**, using a hash of the normalised question text
+  (~40% held out). Same question → same side, always, in any order. `python -m pipeline.split` writes the list.
+- `pipeline/gold.py`: where your labels live (`data/gold/labels_<source>.jsonl`, append-only) and the labelling queue
+  (dev first, no LLM labels in it).
+- `scripts/label_units.py`: the labelling helper. One key per label, `x` for "not a real unit", missed points typed
+  after each comment, undo, resume. You never see what the LLM said.
+- `pipeline/evaluate.py`: joins your labels with the LLM's, and reports accuracy and Cohen's κ on **problem labels
+  only**, the majority-class baseline, per-label precision/recall/F1, a confusion matrix, praise separately,
+  decomposition precision/recall, and 95% bootstrap intervals that resample whole questions.
+- `pipeline/run_phase3.py --reclassify`: re-labels the same units with a new classifier prompt, so your gold labels
+  stay valid.
+- `scripts/anonymise_feedback.py`: nicknames → rater_01..., and flags emails/links/phones/@handles for you to check.
+- `HUMAN_RUN.md`: the day-by-day runbook.
+
+### How data flows
+```
+feedback.jsonl (human) → Phase 3 → units_human_v1.jsonl (LLM labels)
+                                         │
+             split (by question hash) ───┤
+                                         ▼
+   label_units.py (blind) → data/gold/labels_human.jsonl (your labels + unit text + side)
+                                         │
+     evaluate.py: join on unit id (refuse if the text changed or the side changed)
+        → dev report (any time) / held-out report (--final, logged)
+```
+
+### Most important functions to read
+- `pipeline/split.py::side_of`: the whole leakage guarantee is these three lines.
+- `pipeline/evaluate.py::full_report` and `bootstrap_ci`: what the headline is and how its interval is computed.
+- `pipeline/evaluate.py::join_rows`: the two refusals (side changed, unit text changed) that keep results honest.
+
+### Interview questions, with model answers
+- **Why split by question instead of randomly?** Each answer gets several pieces of feedback, often saying the same
+  thing. A random split puts near-copies on both sides, so held-out partly measures memorised dev cases and looks
+  better than it is. Grouping by question means held-out questions are genuinely unseen.
+- **Why is the headline problem-labels only?** The decomposer already tags each unit as praise or problem, and
+  the classifier sees that tag. Agreeing on "praise" is nearly free, so including it would inflate accuracy and κ.
+  Praise gets its own precision/recall.
+- **What does κ add over accuracy?** Accuracy counts agreement; κ subtracts the agreement you'd expect by chance
+  given how often each label is used. With one dominant label, 70% accuracy can be κ ≈ 0.
+- **Why a majority baseline, and why pick its label on dev?** It answers "is the classifier better than always
+  guessing the most common problem?" Picking that label on held-out would use held-out labels, which is a small leak.
+- **Why bootstrap by question?** Units about one question share context, so their errors are correlated.
+  Resampling single units pretends they are independent and gives an interval that is too narrow. A test shows the
+  question-level interval is wider when errors cluster.
+- **How do you stop yourself tuning on held-out?** Held-out needs `--final`, and every look is appended to a
+  committed log, so a second look is visible in git history.
+- **Why is labelling blind?** If you see the model's label you tend to accept it (anchoring), which inflates agreement.
+
+### Practice task for later
+Run `pytest tests/test_evaluate_full.py -k by_hand` and recompute κ for the 5-pair fixture on paper
+(po = 0.8, pe = 0.48 → κ = 0.615). Then change one prediction and predict the new κ before running the test.
+
+### What I researched this phase, what we adopted, and why
+No new web research this session (no outside sources were opened). The design follows two decisions you
+approved on 2026-12-09 (grouped split; problem-only headline with a majority baseline) and the independent
+review's finding 11 (AUDIT.md). The question-level bootstrap and dev-chosen baseline are standard
+evaluation practice, applied here and logged in NOTES.md.
+
+## Phase 5 — Discovery (built 2026-12-08; run 2026-12-09 on 69 synthetic items: 3 proposals, all rejected by Rishita)
 
 ### What was built, file by file
 - **`pipeline/discover.py`**:
@@ -356,6 +418,20 @@ From `results/run_2026-12-08/fix_diagnostic.json` (run 2026-12-08; 44 version-ne
 
 - Fix B's drop in orphan lead-ins (21/44 → 0/44) is true by construction; "code retrieved" is its fair measure.
 - Why Fix C lowered v1 top-1 (`results/run_2026-12-08/fixc_investigation.json`): in all 6 v1→v2 changes, the old v1 chunk's score *fell* (0.03–0.12) once its off-topic title › heading was prepended. It's a topic-mismatch penalty, not a version signal, and only 3 of the 6 new top-1s actually answer the question (judged without a human check).
+
+**Retrieval experiment** (`results/run_2026-12-09/retrieval_experiment.json`, run 2026-12-09, same 44 questions, no LLM):
+
+| | baseline | A+B+C | hybrid BM25 + dense | hybrid + reranker |
+|---|---|---|---|---|
+| v1 page is top-1 | 15/44 | 4/44 | 10/44 | 12/44 |
+| a code chunk in the top 5 | 15/44 | 34/44 | 11/44 | 6/44 |
+
+- The cross-encoder reranker (`ms-marco-MiniLM-L-6-v2`) had code among its candidates for 34/44 questions but scored
+  code chunks lower (median −3.78 vs −1.57), so code nearly disappeared from the top 5. Likely reason (not tested):
+  it was trained on web passages, where a fluent sentence looks more "relevant" than a code block.
+- **Interview line:** "Off-the-shelf rerankers aren't neutral. On a docs corpus mine pushed code out of the context,
+  which is exactly the failure users complained about. I measured chunk *kinds* before and after, and kept the targeted fix."
+- Limitation: neither metric is relevance. Hybrid might retrieve more relevant prose; we have no relevance labels to say.
 
 ### Most important functions to read
 1. `version_aware_rerank()` and `attach_lead_in_code()` in `app/rag/fixes.py`: two real RAG fixes in ~30 lines.
