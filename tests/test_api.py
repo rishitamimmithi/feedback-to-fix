@@ -82,6 +82,6 @@ def test_stats_counts_human_feedback_and_raters(client):
     a = client.post("/ask", json={"question": "How do I compile?"}).json()["answer_id"]
     client.post("/feedback", json={"answer_id": a, "rating": 1, "rater": " rish "})
     client.post("/feedback", json={"answer_id": a, "rating": -1, "comment": "old v1 code", "rater": "friend1"})
-    client.post("/feedback", json={"answer_id": a, "rating": 0, "comment": "meh", "source": "synthetic"})
+    assert client.post("/feedback", json={"answer_id": a, "rating": 0, "comment": "meh", "source": "synthetic"}).status_code == 422
     assert client.get("/stats").json() == {"answers": 1, "human_feedback": 2,
                                            "human_feedback_with_comment": 1, "human_raters": 2}

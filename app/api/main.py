@@ -68,7 +68,8 @@ class FeedbackRequest(BaseModel):
     rating: Literal[-1, 0, 1]
     comment: str | None = Field(default=None, max_length=4000)
     edited_answer: str | None = Field(default=None, max_length=20000)
-    source: Literal["human", "synthetic"] = "human"
+    # The API only ever stores human feedback; synthetic items live in data/feedback/synthetic/ files.
+    source: Literal["human"] = "human"
     rater: str | None = Field(default=None, max_length=40)
 
 
