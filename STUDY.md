@@ -386,7 +386,7 @@ Add `--min-cluster-size` to `python -m pipeline.discover propose` and print how 
 - **LLooM (Lam et al., CHI 2024):** distil text into short points, cluster them, have an LLM synthesise concepts with explicit inclusion criteria. **Adopted:** atomic units play the role of distilled points; every proposal has a one-sentence criterion. (First half of the paper read.)
 - **Clio (Anthropic, 2024):** embed a facet, k-means, LLM names clusters from samples, minimum cluster sizes. **Adopted:** minimum size and naming from sampled members. (First 100k characters read; k selection not covered there.)
 
-## Phase 6 — Test generation + fix loop (built 2026-12-08; retrieval measurements done, generated tests not yet run)
+## Phase 6 — Test generation + fix loop (built 2026-12-08; run 2026-12-09 on synthetic data: 6 tests, 1 flip)
 
 ### What was built, file by file
 - **The three fixes** (parameters fixed in advance from docs-agent issues, not tuned on our tests):
@@ -418,6 +418,13 @@ From `results/run_2026-12-08/fix_diagnostic.json` (run 2026-12-08; 44 version-ne
 
 - Fix B's drop in orphan lead-ins (21/44 → 0/44) is true by construction; "code retrieved" is its fair measure.
 - Why Fix C lowered v1 top-1 (`results/run_2026-12-08/fixc_investigation.json`): in all 6 v1→v2 changes, the old v1 chunk's score *fell* (0.03–0.12) once its off-topic title › heading was prepended. It's a topic-mismatch penalty, not a version signal, and only 3 of the 6 new top-1s actually answer the question (judged without a human check).
+
+**Generated tests, before/after** (`results/run_2026-12-09/phase6_synthetic_report.json`, run 2026-12-09, SYNTHETIC, n = 6):
+8 questions → 6 valid tests (2 rejected: they required strings that aren't in the docs). Baseline passes 1/6, A+B+C 2/6.
+One test flipped (t_025: the baseline refused, A+B+C answered with the spec fields). No retrieval check flipped:
+for two version questions the legacy pages still fill most of the top 5, because Fix A only adds a small penalty.
+**Interview line:** "The loop works end to end, and it showed my version fix is too soft: a test caught it, not me."
+With one answer per config and six tests, a single flip is an anecdote, not a rate.
 
 **Retrieval experiment** (`results/run_2026-12-09/retrieval_experiment.json`, run 2026-12-09, same 44 questions, no LLM):
 

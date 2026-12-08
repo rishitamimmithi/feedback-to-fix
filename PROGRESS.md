@@ -142,7 +142,7 @@ Phase 3 — Decompose + classify (started 2026-12-08). Rishita's instruction: bu
 ## In progress
 - **Phase 3 synthetic run: STOPPED at 69/140 by design** (Rishita, 2026-12-09). Report: `results/run_2026-12-09/phase3_synthetic_report.json` (65 items after excluding 4 tuning items). Groq's free plan refills ~8,300 tokens/hour (token bucket), so save calls for the human run.
 - **Phase 5 (synthetic): proposals written** (`results/run_2026-12-09/phase5_proposals_synthetic.yaml`, 4 Groq calls). 3 clusters + 35 noise units; p01 and p02 are covered by existing labels (mislabelling signals), p03 is a topic-driven "parameter info" cluster. **All three rejected by Rishita (2026-12-09); taxonomy stays v1.** p02 is now a hypothesis to test on the human dev set: "the classifier under-uses `retrieval.outdated_version`" (NOTES.md).
-- Phase 6 (synthetic): test generation running on 8 of 29 questions (label-covering subset) to save Groq budget. Phase 7: built; Docker untested.
+- **Phase 6 (synthetic): run 2026-12-09.** 8 of 29 questions → 6 valid tests, 2 rejected. Full tests baseline 1/6 pass, Fix A+B+C 2/6; 1 flip (t_025); no retrieval flips (`results/run_2026-12-09/phase6_synthetic_report.json`). SYNTHETIC — not a headline result. Phase 7: built; Docker untested.
 - **Phase 4 tooling: BUILT 2026-12-09, waiting for human data** (no gold labels exist yet). Labelling helper `scripts/label_units.py` (blind, keyboard, resumable, records invalid units + missed points); split `python -m pipeline.split`; evaluation `python -m pipeline.evaluate` (problem-only accuracy/κ, per-label P/R/F1, confusion matrix, dev-chosen majority baseline, praise separate, question-level bootstrap CIs, decomposition P/R, `--final` guard + access log for held-out). Tested on hand-made fixtures only. Supporting: `--reclassify` in Phase 3, gold labels tied to unit text, `scripts/anonymise_feedback.py`, consent section in the rater instructions. Runbook: `HUMAN_RUN.md`.
 - **Retrieval experiment (2026-12-09, no LLM):** hybrid BM25 + dense and a cross-encoder reranker compared with baseline and Fix A+B+C on the 44 questions (`results/run_2026-12-09/retrieval_experiment.json`). Not adopted: the reranker lowered code retrieval (RESEARCH.md).
 - **Docker files: UNTESTED** (Docker Desktop not set up yet; Rishita will do it later).
@@ -211,8 +211,8 @@ Phase 4 (gold set, human agreement) is **skipped until ≥100 human feedback ite
 |---|---|---|---|---|
 | Classifier accuracy / kappa (+ majority-class baseline) | | | | |
 | Decomposition P / R | | | | |
-| Tests failing on baseline | | | | |
-| Tests fixed by RAG fixes | | | | |
+| Tests failing on baseline — **SYNTHETIC — not a headline result** | 6 generated tests (8 of 29 questions) | 5/6 | — | 2026-12-09 |
+| Tests fixed by RAG fixes (A+B+C) — **SYNTHETIC — not a headline result** | same | 1 of 5 (t_025); 0 retrieval flips | — | 2026-12-09 |
 | Retrieval diagnostic: v1 top-1 / v1 share of top-5 slots / questions with orphan lead-in | baseline docs_v0, k=5, 20 dev questions | 8/20 · 47/100 · 16/20 | — | 2026-12-08 |
 | Retrieval experiment: v1 page first / code chunk retrieved (development result, small n, no relevance labels) | 44 version-neutral questions; baseline · Fix A+B+C (253 slots) · A+B+C capped at 5 · hybrid · hybrid + reranker | 15/44, 15/44 · 4/44, 34/44 · 4/44, 33/44 · 10/44, 11/44 · 12/44, 6/44 (`retrieval_experiment.json`) | — | 2026-12-09 |
 | Synthetic feedback generation: valid JSON on first try — **SYNTHETIC — not a headline result** | qwen/qwen3.8-27b, prompt v1, seed 13 | 134/134 main run (`synthetic_generation.json`); 6 pilot items UNVERIFIED | — | 2026-12-08 |
