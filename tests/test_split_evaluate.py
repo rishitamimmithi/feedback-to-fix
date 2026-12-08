@@ -57,3 +57,26 @@ def test_praise_errors_are_visible_in_both_blocks():
 
 def test_empty_problem_set():
     assert problem_metrics([]) == {"n": 0, "accuracy": None, "cohen_kappa": None, "majority_baseline": None}
+
+
+def test_split_report_on_real_items_has_no_leak_and_counts_every_item():
+    from app.feedback.load import load_synthetic
+    from pipeline.split import split_report
+    items = load_synthetic()                         # real feedback file: many items share a question
+    r = split_report(items)
+    assert sum(c["items"] for c in r["counts"].values()) == len(items)
+    dev, held = set(r["items"]["dev"]), set(r["items"]["heldout"])
+    assert not dev & held and dev | held == {i.id for i in items}
+    by_side = {}
+    for i in items:                                  # every item of a question is on that question's side
+        by_side.setdefault(i.question, set()).add("dev" if i.id in dev else "heldout")
+    assert all(len(s) == 1 for s in by_side.values())
+
+
+def test_split_report_raises_on_a_leak(monkeypatch):
+    import pytest
+
+    from pipeline import split as sp
+    monkeypatch.setattr(sp, "questions_on_both_sides", lambda split: {"q?"})
+    with pytest.raises(AssertionError):
+        sp.split_report([])
