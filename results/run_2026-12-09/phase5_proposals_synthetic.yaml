@@ -1,0 +1,186 @@
+source: synthetic
+created: '2026-12-09'
+taxonomy_version: 1
+prompt_version: v1
+how_to_decide: For each proposal set decision to accept or reject. For accept, set label_id_if_accepted (e.g. answer.false_refusal).
+  Proposals with covered_by set are mislabelling signals, usually reject.
+proposals:
+- proposal_id: p01
+  name: Missing or Incorrect Code Details
+  level1: Answer
+  criterion: A unit belongs here if the answer omits necessary code, imports, or steps, or contains incorrect usage that would
+    prevent the user from successfully completing the task.
+  coherent: true
+  covered_by: answer.incomplete_steps
+  size: 4
+  feedback_items: 4
+  current_labels:
+    answer.incomplete_steps: 3
+    answer.hallucinated_api: 1
+  examples:
+  - unit_id: syn_0053_u2
+    text: The outside cluster snippet omits the use of `kfp.server.api_client.ApiClient` with `verify_ssl=False` for local
+      testing, which could mislead users.
+  - unit_id: syn_0046_u2
+    text: The answer cites only a single chunk from v2 and does not mention importing from kfp.kubernetes or the new local
+      runner API.
+  - unit_id: syn_0039_u1
+    text: The code example is conceptually wrong because `cleanup_task.after(main_task)` does not automatically make it an
+      exit handler in KFP v2; `cleanup_task.is_exit_handler = True` is required.
+  all_units:
+  - 'syn_0053_u2: The outside cluster snippet omits the use of `kfp.server.api_client.ApiClient` with `verify_ssl=False` for
+    local testing, which could mislead users.'
+  - 'syn_0046_u2: The answer cites only a single chunk from v2 and does not mention importing from kfp.kubernetes or the new
+    local runner API.'
+  - 'syn_0026_u2: The tutorial says to use kfp.metrics.log_metric instead of Output[Metrics].'
+  - 'syn_0039_u1: The code example is conceptually wrong because `cleanup_task.after(main_task)` does not automatically make
+    it an exit handler in KFP v2; `cleanup_task.is_exit_handler = True` is required.'
+  decision: pending
+  label_id_if_accepted: null
+  note: ''
+- proposal_id: p02
+  name: Legacy vs Current Version
+  level1: Retrieval
+  criterion: A unit belongs here if the user complains that the answer references or relies on legacy (v1) documentation or
+    examples instead of the current (v2) version, or mixes versions in a confusing way.
+  coherent: true
+  covered_by: retrieval.outdated_version
+  size: 31
+  feedback_items: 21
+  current_labels:
+    other: 22
+    retrieval.outdated_version: 5
+    answer.incomplete_steps: 2
+    answer.hallucinated_api: 2
+  examples:
+  - unit_id: syn_0066_u2
+    text: The user claims the answer contains legacy garbage and is not v2.
+  - unit_id: syn_0040_u5
+    text: The user finds the answer confusing due to a mix of versions.
+  - unit_id: syn_0063_u1
+    text: The answer cites legacy documentation instead of the current v2 docs.
+  all_units:
+  - 'syn_0066_u2: The user claims the answer contains legacy garbage and is not v2.'
+  - 'syn_0040_u5: The user finds the answer confusing due to a mix of versions.'
+  - 'syn_0014_u1: The answer says it couldn’t find information, which the user finds unhelpful.'
+  - 'syn_0063_u1: The answer cites legacy documentation instead of the current v2 docs.'
+  - 'syn_0063_u3: The user claims the answer is wrong.'
+  - 'syn_0016_u2: The user points out that the source actually contains the example.'
+  - 'syn_0056_u2: The user wonders if the legacy-v1 sources mean the answer doesn''t work on the version they installed.'
+  - 'syn_0019_u4: The user is frustrated and feels the answer wasted their time.'
+  - 'syn_0034_u4: The answer mixes v1-legacy and v2 sources, making the context messy.'
+  - 'syn_0059_u2: The user was confused because they changed code but it still used old output due to not bumping the version.'
+  - 'syn_0021_u1: The user thinks the code is garbage.'
+  - 'syn_0002_u3: The answer cites a v1-legacy tutorial for a v2 concept question, which is considered bad practice.'
+  - 'syn_0056_u3: The user thinks they need to use something else.'
+  - 'syn_0016_u3: The user expresses frustration and feels the answer wasted their time.'
+  - 'syn_0010_u3: The code example in the other tab confused the user.'
+  - 'syn_0068_u3: The user wasted time typing the question again.'
+  - 'syn_0012_u2: The user tried using the v1 SDK and it broke because the syntax changed in v2.'
+  - 'syn_0020_u2: The user had to look elsewhere for the information.'
+  - 'syn_0015_u2: The answer failed to utilize the provided context which clearly contained the structure of the spec.'
+  - 'syn_0067_u3: The answer is useless.'
+  - 'syn_0012_u4: The user finds this omission annoying.'
+  - 'syn_0023_u4: The user reports that their code broke when they used `Artifact` without `Input` or `Output` markers.'
+  - 'syn_0015_u3: The answer is insufficient for a platform engineer needing to validate a spec, as it only points to an example
+    without explaining the schema.'
+  - 'syn_0009_u2: The answer was too long and contained many paragraphs.'
+  - 'syn_0026_u4: The user asks if it just works if they have the function.'
+  - 'syn_0023_u1: The user wants a concise main difference between artifacts and parameters.'
+  - 'syn_0042_u4: The user expresses feeling lost.'
+  - 'syn_0016_u1: The answer says it couldn’t find a description of the fields in the component‑spec YAML.'
+  - 'syn_0015_u1: The answer is a non-answer and does not list the fields of the component spec YAML.'
+  - 'syn_0034_u2: The answer is too brief and does not mention that v2 supports lists and dicts via typing.List and typing.Dict.'
+  - 'syn_0020_u3: The corrected answer lists standard Python types such as str, int, float, bool, and list, and mentions Any
+    for dynamic typing.'
+  decision: pending
+  label_id_if_accepted: null
+  note: ''
+- proposal_id: p03
+  name: answer.missing_parameter_info
+  level1: Answer
+  criterion: A unit belongs here if the answer fails to provide sufficient information about the data types, usage, or constraints
+    of pipeline parameters, such as whether lists, dicts, or other types are supported, or how to nest pipelines.
+  coherent: true
+  covered_by: null
+  size: 15
+  feedback_items: 12
+  current_labels:
+    other: 10
+    answer.hallucinated_api: 3
+    retrieval.missing_code: 1
+    answer.incomplete_steps: 1
+  examples:
+  - unit_id: syn_0033_u2
+    text: The user believes they can pass a list as a pipeline parameter.
+  - unit_id: syn_0020_u1
+    text: The answer did not answer the user's question about data types for pipeline parameters.
+  - unit_id: syn_0019_u3
+    text: The user wants to know whether pipeline parameters can be string, int, float, list, dict, or other types.
+  all_units:
+  - 'syn_0033_u2: The user believes they can pass a list as a pipeline parameter.'
+  - 'syn_0020_u1: The answer did not answer the user''s question about data types for pipeline parameters.'
+  - 'syn_0033_u1: The user says the answer states they cannot pass a list as a pipeline parameter.'
+  - 'syn_0019_u1: The answer did not provide a list of data types for pipeline parameters.'
+  - 'syn_0014_u2: The user wants to know how to nest pipelines from other pipelines.'
+  - 'syn_0055_u2: The code snippet omits necessary imports and the pipeline function definition.'
+  - 'syn_0026_u3: The user asks where to add this to the pipeline.'
+  - 'syn_0019_u3: The user wants to know whether pipeline parameters can be string, int, float, list, dict, or other types.'
+  - 'syn_0014_u3: The user asks if they should just import the pipelines.'
+  - 'syn_0013_u1: Use a pipeline as a component, or nested pipelines.'
+  - 'syn_0021_u3: The user objects to calling NamedTuple in a pipeline function.'
+  - 'syn_0030_u2: The user prefers to use operator config or UI to set the pipeline root.'
+  - 'syn_0039_u2: The example mixes v1 and v2 concepts, using `dsl.ContainerOp` (v1) while mentioning `.ignore_upstream_failure()`
+    (a v2 method on `PipelineTask`).'
+  - 'syn_0069_u2: The user had forgotten to add the @pipeline decorator, causing task object complaints.'
+  - 'syn_0034_u3: The answer does not clarify that raw built-in list and dict types cannot be used directly as function arguments
+    in v2.'
+  decision: pending
+  label_id_if_accepted: null
+  note: ''
+noise_bucket:
+  note: 'Units that fit no cluster. Read them: real problems can hide here (Dai et al. 2025).'
+  size: 35
+  units:
+  - 'syn_0001_u3: The user would like to see a tiny code diff.'
+  - 'syn_0005_u1: The user had permission errors when trying to pip install inside the function.'
+  - 'syn_0006_u2: The user would have liked a mention of the caveat about preferring containerized components for production.'
+  - 'syn_0007_u2: The user was worried about needing to install something specific.'
+  - 'syn_0010_u2: The user does not know what ML Metadata is.'
+  - 'syn_0013_u2: The user suggests reading the documentation themselves.'
+  - 'syn_0016_u4: The user mentions they only have about two hours left on the project.'
+  - 'syn_0021_u2: The user complains about importing NamedTuple from typing.'
+  - 'syn_0021_u4: The user suggests just returning the tuple instead.'
+  - 'syn_0023_u3: The user asks whether they need to use `Input[Artifact]` in their code.'
+  - 'syn_0036_u1: The code references comp_train_model, which the user does not recognize.'
+  - 'syn_0036_u2: The user is getting an error because comp_train_model is undefined.'
+  - 'syn_0036_u3: The user does not know where to import comp_train_model from.'
+  - 'syn_0038_u2: It doesn''t show how to make the component (e.g., using @dsl.component or op_to_base) so people might be
+    confused about where outputs[''model''] comes from.'
+  - 'syn_0038_u3: It only covers collected parameters; it should mention that dsl.Collected also works with output artifacts
+    (List[Artifact]) which is a common use case.'
+  - 'syn_0039_u3: The explanation in the bullet points suggests that `.after()` alone is sufficient for running on failure,
+    which is misleading without the `is_exit_handler` flag or the explicit ignore call.'
+  - 'syn_0040_u2: The dsl.ContainerOp part threw an error for the user.'
+  - 'syn_0040_u4: The user states that ignore_upstream_failure is the one that runs even on failure.'
+  - 'syn_0042_u1: The user got an error that dsl.ContainerOp is not defined.'
+  - 'syn_0042_u2: The user is unsure how the coin flip output is read, since the code only prints.'
+  - 'syn_0043_u2: The user is still confused about the difference between using `.after()` and passing outputs.'
+  - 'syn_0045_u1: The user requests an example of how to use the local runners.'
+  - 'syn_0046_u4: The recommendation quote is fine but unactionable without code.'
+  - 'syn_0051_u2: The SDK API has changed.'
+  - 'syn_0053_u3: The source reference [connect-api] lacks a specific chunk ID, making it vague.'
+  - 'syn_0053_u4: The answer does not mention that the ServiceAccount needs the `pipelines-user` rolebound via kubectl for
+    multi-user deployments to avoid 401 errors.'
+  - 'syn_0055_u3: The answer is not helpful for current production usage.'
+  - 'syn_0056_u1: The user got an error saying the function needs to be wrapped in a component function.'
+  - 'syn_0061_u2: The user remarked that changing flags in the kfp CLI is confusing.'
+  - 'syn_0062_u3: The user requested that the answer not include endless ''you can also do...'' sections.'
+  - 'syn_0066_u1: The code example uses a non-existent method task.set_accelerator_type.'
+  - 'syn_0066_u3: The user requests the correct way to request a GPU, such as using .set_gpu_type or the appropriate component
+    decorator argument.'
+  - 'syn_0066_u4: The user expresses frustration about chasing hallucinations.'
+  - 'syn_0067_u1: The answer is wrong.'
+  - 'syn_0067_u2: The user asked for generic node selectors and tolerations, not just accelerators.'
+status: SYNTHETIC — not a headline result
+candidates: 85
