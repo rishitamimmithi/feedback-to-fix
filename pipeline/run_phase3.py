@@ -10,6 +10,7 @@ Files carry the source in their name, so synthetic results can be purged later (
 
 import argparse
 import json
+import sys
 from collections import Counter
 from datetime import date
 from pathlib import Path
@@ -18,6 +19,7 @@ from sklearn.metrics import cohen_kappa_score
 
 from app.feedback.load import load_human, load_synthetic
 from app.llm import chat
+from app.ratelimit import DailyBudgetExhausted
 from app.taxonomy import load_taxonomy
 from pipeline import classify as cls
 from pipeline import decompose as dec
@@ -101,7 +103,13 @@ def main() -> None:
     for item in items:
         if item.id in done:
             continue
-        record = process_item(item, tax, chat)
+        try:
+            record = process_item(item, tax, chat)
+        except DailyBudgetExhausted as exc:
+            # The item in progress is not written, so re-running this command resumes cleanly.
+            print(f"\nStopped at {item.id} ({len(done)} done before this run): {exc}\n"
+                  f"Resume later with: python -m pipeline.run_phase3 --source {args.source}", flush=True)
+            sys.exit(2)
         with open(out, "a", encoding="utf-8") as f:
             f.write(json.dumps(record) + "\n")
         n = len(record["units"]) if record["units"] is not None else "FAILED"

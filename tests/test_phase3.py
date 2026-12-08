@@ -97,3 +97,34 @@ def test_failed_decomposition_is_recorded_not_crashed():
     rec = process_item(item(), TAX, chat)
     assert rec["units"] is None and rec["attempts"]["decompose"] == 3
     assert build_report([rec], "synthetic")["json_validity"]["decompose"]["failed"] == 1
+
+
+def test_runner_stops_cleanly_on_long_rate_limit(tmp_path, monkeypatch, capsys):
+    import json as _json
+    import sys as _sys
+    from types import SimpleNamespace
+
+    import pytest as _pytest
+
+    from app.llm import RateLimitTooLong
+    from pipeline import run_phase3 as rp
+
+    out = tmp_path / "units_synthetic_v1.jsonl"
+    out.write_text(_json.dumps({"feedback_id": "syn_0001", "units": []}) + "\n")
+    items = [SimpleNamespace(id="syn_0001"), SimpleNamespace(id="syn_0002"), SimpleNamespace(id="syn_0003")]
+    calls = []
+
+    def fake_process(item, tax, chat_fn):
+        calls.append(item.id)
+        raise RateLimitTooLong("Groq asked to wait 431s: tokens per day")
+
+    monkeypatch.setattr(rp, "load_synthetic", lambda: items)
+    monkeypatch.setattr(rp, "output_path", lambda source: out)
+    monkeypatch.setattr(rp, "process_item", fake_process)
+    monkeypatch.setattr(rp, "load_taxonomy", lambda: {})
+    monkeypatch.setattr(_sys, "argv", ["run_phase3", "--source", "synthetic"])
+    with _pytest.raises(SystemExit) as e:
+        rp.main()
+    assert e.value.code == 2 and calls == ["syn_0002"]            # done item skipped, stopped at the next one
+    assert out.read_text().count("\n") == 1                       # nothing half-written
+    assert "Resume later with: python -m pipeline.run_phase3 --source synthetic" in capsys.readouterr().out
