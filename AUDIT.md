@@ -107,6 +107,6 @@ Reviewer: a separate sub-agent that did not write the code; read-only, no Groq c
 | `test_retrieve_answer.py::test_answer_calls_llm_with_purpose` asserts on the fake's own return | **flagged, not changed**: only its `purpose` assertion is meaningful |
 | `test_purge_synthetic.py` fixture never covered STUDY/RESEARCH | fixed with finding 5 |
 | `test_questions.py::test_no_overlap_with_diagnostic_dev_set` exact match only | **flagged, not changed**: near-duplicates would pass |
-| Untested: classification failure path, JSON-mode 400, resume with mixed versions | JSON-mode 400 and mixed versions now tested; classification failure (`value is None`) **still untested** |
+| Untested: classification failure path, JSON-mode 400, resume with mixed versions | all three now tested (`test_failed_classification_leaves_units_unlabelled_and_low_confidence` for the classification failure) |
 
 **Claims the reviewer confirmed as matching:** retrieval diagnostic 8/20, 47/100, 16/20; style stats (median 172, 1.4%, 5.0%, 24.3%, 44/40/56); persona medians; question counts 55/8/7/11 and 44; corpus 103 pages = 62/38/3; 1,439 chunks = 1,052/387 and 777/650/12; Phase 3 at 67/140 with all records v2/v1. No secrets in tracked files or history.
