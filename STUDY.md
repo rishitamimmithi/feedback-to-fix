@@ -210,7 +210,7 @@ All LLM calls ─> RateLimiter(model) ─> Groq ─> results/llm_calls.jsonl
 - A fixed sleep between calls is either too slow for small calls or too fast for big ones. Instead, keep a sliding window of the last 60 seconds of (time, tokens) and, before each call, estimate its tokens (characters ÷ 4 plus expected output). Wait until the oldest calls leave the window and the new call fits under the limit.
 - Aim below the real limit (80%), because estimates are rough. Still handle 429 responses by waiting `retry-after` seconds and retrying: our run had 3 such retries out of 140 calls.
 - Track the daily budget from response headers and stop early to keep a reserve for real users.
-- Our run: 212 calls with no failures, at the cost of about 40 minutes of waiting in total.
+- Our run: 213 calls (140 synthetic-feedback + 73 RAG answers) with no failures; 3 retries after a 429, on 2 of the calls; about 40 minutes of waiting in total (local call log `results/llm_calls.jsonl`, calls before 15:00 UTC on 2026-12-08).
 
 **Bonus Q. You found your refusal detector said "0/11" when the truth was "11/11". What happened, and what's the general lesson?**
 - The model wrote "couldn’t" with a typographic apostrophe (U+2019), and my check matched only the plain `'`.
@@ -279,7 +279,7 @@ Write `tests/test_unit_quality.py` with a function `units_look_atomic(units)` th
 - **TnT-LLM (Wan et al.):** LLMs can produce and apply a taxonomy, but labels need human validation. **Adopted:** LLM labels are provisional until Phase 4's human comparison.
 - **Xiong et al., "Can LLMs express their uncertainty?":** verbalised confidence is over-confident; consistency across samples or prompts is a better signal. **Adopted:** low confidence = zero-shot and few-shot disagree, not just the model saying "low".
 - **FActScore (abstract only):** split long text into atomic facts before judging. **Adopted** the atomic-unit idea for feedback (it also matches Abridge's approach).
-- **Our own finding this phase:** Groq's free plan throttled gpt-oss-20b after ~318k tokens in 24 h, though only 306 of 1,000 daily requests were used (`results/llm_calls.jsonl`, 2026-12-08). The run now stops itself instead of silently sleeping.
+- **Our own finding this phase:** Groq's free plan allows gpt-oss-20b 200,000 tokens per day (Groq's own 429 message, `results/llm_calls.jsonl`, 2026-12-08T17:41:36Z), and we hit it with only 306 of 1,000 daily requests used. Budget tokens, not just requests. The run now stops itself instead of silently sleeping.
 
 ## Phase 5 — Discovery (built 2026-12-08; not yet run: needs the full Phase 3 output)
 

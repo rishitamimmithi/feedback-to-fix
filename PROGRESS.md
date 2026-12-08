@@ -134,13 +134,13 @@ Phase 3 — Decompose + classify (started 2026-12-08). Rishita's instruction: bu
 - Phase 2 (2026-12-08), built:
   - 70 collection questions; UI with suggested questions, nickname, progress counter, neutral rater tip; `/stats`
   - Groq free-plan rate limiter (per model); quarantine guard for test data; guarded feedback loader + human export
-  - **Synthetic set: 140 items** (qwen/qwen3.8-27b, 5 personas, seed 13), 140/140 valid JSON on the first try; ratings −1/0/+1 = 44/40/56
+  - **Synthetic set: 140 items** (qwen/qwen3.8-27b, 5 personas, seed 13); main run 134/134 valid JSON on the first try (`results/run_2026-12-08/synthetic_generation.json`), the 6 pilot items have no saved report (UNVERIFIED); ratings −1/0/+1 = 44/40/56
   - Style stats (synthetic): median comment 172 chars, 1.4% "please", 5.0% multi-line, 24.3% with an edited answer
   - pytest: **71 passed** (run 2026-12-08)
   - UI round trip checked against the live API with a throwaway DB (not `feedback.db`)
 
 ## In progress
-- **Phase 3 synthetic run: PAUSED at 67/140 items (stopped 2026-12-08 17:35 UTC).** After ~318k gpt-oss-20b tokens in 24h, Groq answered every call with a 429 and a 4–7 min retry-after (most likely a daily token limit; exact limit unconfirmed because 429 reasons weren't logged then, they are now). Resume: `.venv/bin/python -m pipeline.run_phase3 --source synthetic` (skips the 67 done items; stops by itself with a resume hint if the limit is hit again). Best after ~15:00 UTC on 2026-12-09, when today's heavy usage has left the 24h window.
+- **Phase 3 synthetic run: PAUSED at 67/140 items (stopped 2026-12-08 17:35 UTC).** Groq's free plan allows gpt-oss-20b **200,000 tokens per day** (its own 429 message, 2026-12-08T17:41:36Z in `results/llm_calls.jsonl`); every call got a 429 with a 4–7 min retry-after. Resume: `.venv/bin/python -m pipeline.run_phase3 --source synthetic` (skips the 67 done items; stops by itself with a resume hint if the limit is hit again). Best after ~15:00 UTC on 2026-12-09, when today's heavy usage has left the 24h window.
 - Phases 5, 6, 7: code built and tested; their synthetic runs wait for the Phase 3 output.
 - **Docker files: UNTESTED** (Docker Desktop not set up yet; Rishita will do it later).
 - **Phase 2 human collection (Rishita + friends): 0 / 100.** Steps:
@@ -156,7 +156,7 @@ Every step that was skipped, blocked or simplified, with the reason (CLAUDE.md �
 | 2026-12-08 | **Phase 2 not done:** 0/100 human feedback items | Collection waits for Rishita and friends | Every headline number |
 | 2026-12-08 | **Phase 4 skipped** (gold labels, accuracy, κ, majority baseline) | Needs ≥100 human items (Rishita's instruction) | No classifier-vs-human agreement number exists yet |
 | 2026-12-08 | Phases 3, 5, 6 run on **synthetic data only** | Rishita's instruction; human data not collected yet | All their numbers are "SYNTHETIC — not a headline result" |
-| 2026-12-08 | **Phase 3 synthetic run paused at 67/140** | Groq free plan throttled after ~318k tokens/24h | Phases 5 and 6 can't run until it finishes |
+| 2026-12-08 | **Phase 3 synthetic run paused at 67/140** | Groq free-plan limit of 200,000 tokens/day reached | Phases 5 and 6 can't run until it finishes |
 | 2026-12-08 | Decompose prompt v2 tuned on **3 synthetic pilot items**, and its examples **echo syn_0003 and syn_0061** although it says "not real data" (independent review) | Fix over-splitting before the full run; found afterwards | These 4 items are excluded from the synthetic report; v3 (clean examples) must be used and re-checked for the human run |
 | 2026-12-08 | Few-shot examples and personas **LLM-written**, not taken from data | No human data yet | Possible style bias; re-check on human data |
 | 2026-12-08 | Dev questions (20 diagnostic + 70 `questions_v1`) **LLM-written**; scope/version labels unverified | No human questions yet | Retrieval and fix numbers are dev results |
@@ -199,7 +199,7 @@ Phase 4 (gold set, human agreement) is **skipped until ≥100 human feedback ite
 | Tests failing on baseline | | | | |
 | Tests fixed by RAG fixes | | | | |
 | Retrieval diagnostic: v1 top-1 / v1 share of top-5 slots / questions with orphan lead-in | baseline docs_v0, k=5, 20 dev questions | 8/20 · 47/100 · 16/20 | — | 2026-12-08 |
-| Synthetic feedback generation: valid JSON on first try — **SYNTHETIC — not a headline result** | qwen/qwen3.8-27b, prompt v1, seed 13 | 140/140 | — | 2026-12-08 |
+| Synthetic feedback generation: valid JSON on first try — **SYNTHETIC — not a headline result** | qwen/qwen3.8-27b, prompt v1, seed 13 | 134/134 main run (`synthetic_generation.json`); 6 pilot items UNVERIFIED | — | 2026-12-08 |
 
 ## Interview practice questions
 - Phase 0: Why read the API key through one config module instead of `os.getenv` everywhere?
