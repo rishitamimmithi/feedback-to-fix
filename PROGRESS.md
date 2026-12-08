@@ -143,6 +143,8 @@ Phase 3 — Decompose + classify (started 2026-12-08). Rishita's instruction: bu
 - **Phase 3 synthetic run: STOPPED at 69/140 by design** (Rishita, 2026-12-09). Report: `results/run_2026-12-09/phase3_synthetic_report.json` (65 items after excluding 4 tuning items). Groq's free plan refills ~8,300 tokens/hour (token bucket), so save calls for the human run.
 - **Phase 5 (synthetic): proposals written** (`results/run_2026-12-09/phase5_proposals_synthetic.yaml`, 4 Groq calls). 3 clusters + 35 noise units; p01 and p02 are covered by existing labels (mislabelling signals), p03 is a topic-driven "parameter info" cluster. **All three rejected by Rishita (2026-12-09); taxonomy stays v1.** p02 is now a hypothesis to test on the human dev set: "the classifier under-uses `retrieval.outdated_version`" (NOTES.md).
 - Phase 6 (synthetic): test generation running on 8 of 29 questions (label-covering subset) to save Groq budget. Phase 7: built; Docker untested.
+- **Phase 4 tooling: BUILT 2026-12-09, waiting for human data** (no gold labels exist yet). Labelling helper `scripts/label_units.py` (blind, keyboard, resumable, records invalid units + missed points); split `python -m pipeline.split`; evaluation `python -m pipeline.evaluate` (problem-only accuracy/κ, per-label P/R/F1, confusion matrix, dev-chosen majority baseline, praise separate, question-level bootstrap CIs, decomposition P/R, `--final` guard + access log for held-out). Tested on hand-made fixtures only. Supporting: `--reclassify` in Phase 3, gold labels tied to unit text, `scripts/anonymise_feedback.py`, consent section in the rater instructions. Runbook: `HUMAN_RUN.md`.
+- **Retrieval experiment (2026-12-09, no LLM):** hybrid BM25 + dense and a cross-encoder reranker compared with baseline and Fix A+B+C on the 44 questions (`results/run_2026-12-09/retrieval_experiment.json`). Not adopted: the reranker lowered code retrieval (RESEARCH.md).
 - **Docker files: UNTESTED** (Docker Desktop not set up yet; Rishita will do it later).
 - **Phase 2 human collection (Rishita + friends): 0 / 100.** Steps:
   1. `.venv/bin/uvicorn app.api.main:app --port 8000` and `.venv/bin/streamlit run app/ui/app.py`
@@ -161,6 +163,8 @@ Every step that was skipped, blocked or simplified, with the reason (CLAUDE.md �
 |---|---|---|---|
 | 2026-12-08 | **Phase 2 not done:** 0/100 human feedback items | Collection waits for Rishita and friends | Every headline number |
 | 2026-12-08 | **Phase 4 skipped** (gold labels, accuracy, κ, majority baseline) | Needs ≥100 human items (Rishita's instruction) | No classifier-vs-human agreement number exists yet |
+| 2026-12-09 | Phase 4 tooling tested only on **hand-made fixtures** (and one piped-keys run of the helper on synthetic units, written to the scratchpad) | No human data yet | Real labelling speed and usability unknown until Rishita uses it |
+| 2026-12-09 | Hybrid / reranker compared on **retrieval metrics only** (v1-first, code-in-top-5); no relevance labels | No gold relevance judgments exist; making them would need Rishita or an LLM judge | Can't say whether hybrid or reranking retrieves *more relevant* chunks, only which kinds of chunks |
 | 2026-12-08 | Phases 3, 5, 6 run on **synthetic data only** | Rishita's instruction; human data not collected yet | All their numbers are "SYNTHETIC — not a headline result" |
 | 2026-12-09 | **Synthetic Phase 3 stopped at 69/140 by design** (Rishita's decision; she said 67, 2 more had completed in the 18:30 UTC attempt). The report covers 65 items (4 tuning items excluded) | Save the Groq budget for the human run; synthetic is development-only | Phases 5 and 6 are developed on these 69 items; synthetic numbers rest on about half the planned set |
 | 2026-12-08 | Decompose prompt v2 tuned on **3 synthetic pilot items**, and its examples **echo syn_0003 and syn_0061** although it says "not real data" (independent review) | Fix over-splitting before the full run; found afterwards | These 4 items are excluded from the synthetic report; v3 (clean examples) must be used and re-checked for the human run |
@@ -210,6 +214,7 @@ Phase 4 (gold set, human agreement) is **skipped until ≥100 human feedback ite
 | Tests failing on baseline | | | | |
 | Tests fixed by RAG fixes | | | | |
 | Retrieval diagnostic: v1 top-1 / v1 share of top-5 slots / questions with orphan lead-in | baseline docs_v0, k=5, 20 dev questions | 8/20 · 47/100 · 16/20 | — | 2026-12-08 |
+| Retrieval experiment: v1 page first / code chunk in top 5 (development result, small n, no relevance labels) | 44 version-neutral questions; baseline · Fix A+B+C · hybrid · hybrid + reranker | 15/44, 15/44 · 4/44, 34/44 · 10/44, 11/44 · 12/44, 6/44 (`retrieval_experiment.json`) | — | 2026-12-09 |
 | Synthetic feedback generation: valid JSON on first try — **SYNTHETIC — not a headline result** | qwen/qwen3.8-27b, prompt v1, seed 13 | 134/134 main run (`synthetic_generation.json`); 6 pilot items UNVERIFIED | — | 2026-12-08 |
 
 ## Interview practice questions
