@@ -4,8 +4,13 @@ import httpx
 
 from app.config import Settings
 from app.llm import build_request_body, chat
+from app.ratelimit import RateLimiter
 
 FAKE_SETTINGS = Settings(groq_api_key="test-key", llm_model="m", embed_model="e", database_url="sqlite://")
+
+
+def no_limits():
+    return RateLimiter(rpm=10**6, tpm=10**9, sleep=lambda s: None)
 
 
 def test_build_request_body():
@@ -29,7 +34,7 @@ def test_chat_sends_key_and_parses_reply(tmp_path):
 
     client = httpx.Client(transport=httpx.MockTransport(fake_groq))
     log = tmp_path / "calls.jsonl"
-    reply = chat([{"role": "user", "content": "hi"}], purpose="test", settings=FAKE_SETTINGS, client=client, log_path=log)
+    reply = chat([{"role": "user", "content": "hi"}], purpose="test", settings=FAKE_SETTINGS, client=client, log_path=log, limiter=no_limits())
 
     assert reply == "hello"
     assert seen["auth"] == "Bearer test-key"
@@ -47,7 +52,7 @@ def test_failed_call_is_logged_and_raised(tmp_path):
     client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(404, json={"error": "x"})))
     log = tmp_path / "calls.jsonl"
     try:
-        chat([{"role": "user", "content": "hi"}], settings=FAKE_SETTINGS, client=client, log_path=log)
+        chat([{"role": "user", "content": "hi"}], settings=FAKE_SETTINGS, client=client, log_path=log, limiter=no_limits())
         raise AssertionError("expected an HTTP error")
     except httpx.HTTPStatusError:
         pass

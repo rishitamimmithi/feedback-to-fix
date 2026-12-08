@@ -16,8 +16,20 @@ from pathlib import Path
 import httpx
 
 from app.config import GROQ_BASE_URL, Settings, get_settings
+from app.ratelimit import RateLimiter, default_limiter, estimate_tokens
 
 LOG_PATH = Path(__file__).resolve().parents[1] / "results" / "llm_calls.jsonl"
+MAX_429_RETRIES = 3
+
+_limiter: RateLimiter | None = None
+
+
+def get_limiter() -> RateLimiter:
+    """One shared limiter per process, so all callers (API, scripts) share the same budget."""
+    global _limiter
+    if _limiter is None:
+        _limiter = default_limiter()
+    return _limiter
 
 
 def build_request_body(messages: list[dict], model: str, temperature: float) -> dict:
@@ -46,13 +58,17 @@ def chat(
     settings: Settings | None = None,
     client: httpx.Client | None = None,
     log_path: Path | None = LOG_PATH,
+    limiter: RateLimiter | None = None,
 ) -> str:
     """Send chat messages to Groq and return the reply text.
 
     temperature=0 by default so answers are as repeatable as the API allows.
     `purpose` says which part of the system made the call (e.g. "rag_answer").
-    `client` and `log_path` can be injected so tests never hit the real API or log file.
+    `client`, `log_path` and `limiter` can be injected so tests never hit the real API,
+    the real log file, or real waiting.
+    Calls wait for room under the free-plan limits; a 429 is retried after `retry-after` seconds.
     """
+    limiter = limiter or get_limiter()
     settings = settings or get_settings()
     body = build_request_body(messages, settings.llm_model, temperature)
     headers = {"Authorization": f"Bearer {settings.groq_api_key}"}
@@ -62,11 +78,21 @@ def chat(
     client = client or httpx.Client(timeout=60)
     start = time.perf_counter()
     try:
-        response = client.post(f"{GROQ_BASE_URL}/chat/completions", json=body, headers=headers)
+        record["waited_s"] = round(limiter.wait_for_slot(estimate_tokens(messages)), 1)
+        for attempt in range(MAX_429_RETRIES + 1):
+            response = client.post(f"{GROQ_BASE_URL}/chat/completions", json=body, headers=headers)
+            if response.status_code != 429 or attempt == MAX_429_RETRIES:
+                break
+            pause = float(response.headers.get("retry-after", "10"))
+            record["retries_429"] = attempt + 1
+            limiter.sleep(pause)
         record["http_status"] = response.status_code
         response.raise_for_status()
         data = response.json()
         usage = data.get("usage", {})
+        remaining = response.headers.get("x-ratelimit-remaining-requests")
+        limiter.record(usage.get("total_tokens") or estimate_tokens(messages),
+                       int(remaining) if remaining and remaining.isdigit() else None)
         record.update(model_reported=data.get("model"), system_fingerprint=data.get("system_fingerprint"),
                       prompt_tokens=usage.get("prompt_tokens"), completion_tokens=usage.get("completion_tokens"))
         return parse_answer(data)
