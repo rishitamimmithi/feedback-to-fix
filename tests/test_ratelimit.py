@@ -82,3 +82,19 @@ def test_chat_retries_after_429_using_retry_after(tmp_path):
     assert clock.slept == [7.0]
     assert limiter.remaining_today == 500
     assert '"retries_429": 1' in (tmp_path / "l.jsonl").read_text()
+
+
+def test_exit_if_rate_limited_exits_2_with_resume_hint(capsys):
+    import pytest
+
+    from app.ratelimit import DailyBudgetExhausted, exit_if_rate_limited
+
+    def stopped():
+        raise DailyBudgetExhausted("tokens per day")
+
+    with pytest.raises(SystemExit) as e:
+        exit_if_rate_limited(stopped, "python -m x")
+    assert e.value.code == 2 and "Resume later with: python -m x" in capsys.readouterr().out
+    assert exit_if_rate_limited(lambda: 5, "x") == 5
+    with pytest.raises(ValueError):                       # real bugs are not turned into "retry later"
+        exit_if_rate_limited(lambda: (_ for _ in ()).throw(ValueError("bug")), "x")

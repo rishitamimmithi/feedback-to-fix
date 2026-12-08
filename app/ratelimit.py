@@ -63,3 +63,17 @@ def default_limiter() -> RateLimiter:
     # 80% of the measured free-plan limits; override in .env if the plan changes.
     return RateLimiter(rpm=int(os.getenv("LLM_RPM", "24")), tpm=int(os.getenv("LLM_TPM", "6400")),
                        daily_reserve=int(os.getenv("LLM_DAILY_RESERVE", "100")))
+
+
+def exit_if_rate_limited(func, resume_cmd: str):
+    """Run func(); if the free-plan limit stops it, exit with code 2 and say how to resume.
+
+    Exit code 2 = "rate limited, safe to re-run later" (overnight loops wait and retry on it).
+    Any other error still crashes normally, so real bugs are not retried forever.
+    """
+    import sys
+    try:
+        return func()
+    except DailyBudgetExhausted as exc:
+        print(f"\nStopped by the rate limit: {exc}\nResume later with: {resume_cmd}", flush=True)
+        sys.exit(2)

@@ -196,7 +196,9 @@ def main() -> None:
     args = ap.parse_args()
     if args.cmd == "propose":
         from app.llm import chat
-        propose(args.source, chat)
+        from app.ratelimit import exit_if_rate_limited
+        # ~1 call per cluster, so a stopped run simply starts again from the top
+        exit_if_rate_limited(lambda: propose(args.source, chat), f"python -m pipeline.discover propose --source {args.source}")
     else:
         apply(Path(args.proposals))
 
