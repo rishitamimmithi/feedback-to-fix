@@ -40,3 +40,22 @@ def test_rater_map_is_gitignored_and_blocked_before_push():
     path = "data/feedback/human/rater_map.json"
     assert subprocess.run(["git", "check-ignore", "-q", path], cwd=ROOT).returncode == 0
     assert "rater_map" in (ROOT / "scripts" / "check_before_push.sh").read_text()
+
+
+def test_human_derived_text_outputs_are_ignored_and_blocked(tmp_path):
+    # review 2, finding 2: proposals quote unit texts; generated tests hold raters' questions
+    for path in ("results/run_2026-12-20/phase5_proposals_human.yaml",
+                 "results/run_2026-12-20/phase5_proposals_human_v1_classifyv2.yaml",
+                 "regression_tests/human/tests_v1.yaml"):
+        assert subprocess.run(["git", "check-ignore", "-q", path], cwd=ROOT).returncode == 0, path
+    # the hook really blocks them if force-added: run it in a throwaway repo
+    repo = tmp_path / "repo"
+    (repo / "regression_tests" / "human").mkdir(parents=True)
+    (repo / "regression_tests" / "human" / "tests_v1.yaml").write_text("x")
+    (repo / "ok.txt").write_text("fine")
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    subprocess.run(["git", "add", "ok.txt"], cwd=repo, check=True)
+    hook = ROOT / "scripts" / "check_before_push.sh"
+    assert subprocess.run(["bash", str(hook)], cwd=repo, capture_output=True).returncode == 0
+    subprocess.run(["git", "add", "-f", "regression_tests/human/tests_v1.yaml"], cwd=repo, check=True)
+    assert subprocess.run(["bash", str(hook)], cwd=repo, capture_output=True).returncode == 1

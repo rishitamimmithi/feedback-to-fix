@@ -17,3 +17,6 @@ drafts/
 # Outputs derived from human feedback (paraphrases of friends' comments) and gold labels: local until Rishita decides
 data/processed/*human*
 data/gold/
+# Human-derived outputs that quote or paraphrase raters' text (review 2, finding 2): local until Rishita decides
+results/**/phase5_proposals_human*
+regression_tests/human/
