@@ -4,6 +4,19 @@ Claude updates this file at the start (plan) and end (checkpoint) of every phase
 
 ## Current phase
 Phase 2 — Collect feedback: **BUILT 2026-12-08, waiting for human feedback** (done criterion: ≥100 human items, currently 0)
+Phase 3 — Decompose + classify (started 2026-12-08). Rishita's instruction: build Phases 3, 5, 6, 7 on **synthetic data for development only**; Phase 4 skipped until ≥100 human items.
+
+## Phase 3 plan (written 2026-12-08)
+**Build**
+1. `taxonomy.yaml` v1: exactly the 9 labels from CLAUDE.md §4E (two levels), each with a definition. **No labels added**: anything else goes to `other`, which is what Phase 5 discovery is for.
+2. `app/structured.py`: one helper for "call LLM → extract JSON → validate with pydantic (+ custom checks) → retry with the error message". It counts first-try / after-retry / failed.
+3. `pipeline/decompose.py`: feedback item → atomic units (`text`, `polarity` problem/praise/neutral). Prompt in `prompts/v1/decompose_system.txt`.
+4. `pipeline/classify.py`: units → one label + verbalised confidence each, in two setups: **zero-shot** (definitions only) and **few-shot** (definitions + handwritten examples that are NOT from our data). A unit is low-confidence if the setups disagree or the model says low (Research idea 1).
+5. Runs on the 140 synthetic items (model `openai/gpt-oss-20b`, `reasoning_effort=low`, JSON mode). Output `data/processed/units_synthetic_v1.jsonl` plus a run report: invalid-JSON rates, label distribution, zero- vs few-shot κ as a stability check (Research idea 2). All marked **SYNTHETIC — not a headline result**.
+
+**Tests:** taxonomy loading, structured-output retry logic, decomposition/classification validation (wrong unit count, unknown label), low-confidence rule, κ function, resumable runner (fake LLM).
+
+**Done when:** every synthetic feedback item has atomic units with labels; invalid-JSON rate logged. (Human items run through the same code once collected.)
 
 ## Phase 2 plan (written 2026-12-08)
 **Build**
@@ -94,6 +107,7 @@ Phase 2 — Collect feedback: **BUILT 2026-12-08, waiting for human feedback** (
   - UI round trip checked against the live API with a throwaway DB (not `feedback.db`)
 
 ## In progress
+- Phase 3: see plan above.
 - **Phase 2 human collection (Rishita + friends): 0 / 100.** Steps:
   1. `.venv/bin/uvicorn app.api.main:app --port 8000` and `.venv/bin/streamlit run app/ui/app.py`
   2. Send friends `data/feedback/RATER_INSTRUCTIONS.md`
