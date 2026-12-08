@@ -1,0 +1,42 @@
+# Feedback taxonomy. Versioned: never edit a released version, add a new one (CLAUDE.md §4E).
+# v1 = exactly the starting labels from CLAUDE.md §4E (2026-12-08). Definitions written by Claude.
+# Anything that fits none of these goes to `other`; Phase 5 discovery proposes new labels from it,
+# and Rishita approves them before they enter v2.
+version: 1
+labels:
+  - id: retrieval.outdated_version
+    level1: Retrieval
+    level2: outdated version
+    definition: The answer uses or quotes old/deprecated documentation (e.g. KFP v1 APIs or pages) when the user needed the current version, or mixes versions.
+  - id: retrieval.wrong_page
+    level1: Retrieval
+    level2: wrong page
+    definition: The answer is based on documentation about a different topic, component or task than the one asked about (right version, wrong subject).
+  - id: retrieval.missing_code
+    level1: Retrieval
+    level2: missing code
+    definition: The user needed a code snippet, command or config example and the answer has none, or only describes it in words, or refers to an example that isn't shown.
+  - id: answer.hallucinated_api
+    level1: Answer
+    level2: hallucinated API
+    definition: The answer names a function, class, parameter, flag, field or package that does not exist (invented API surface).
+  - id: answer.incomplete_steps
+    level1: Answer
+    level2: incomplete steps
+    definition: The answer is on the right track but leaves out steps, prerequisites, imports or details needed to actually do the task.
+  - id: answer.wrong_command
+    level1: Answer
+    level2: wrong command
+    definition: A command or code snippet given is incorrect for real tools (wrong syntax, wrong order, wrong arguments, would fail), as opposed to inventing an API that doesn't exist.
+  - id: format.table_broken
+    level1: Format
+    level2: table broken
+    definition: A table or structured list in the answer is garbled, cut off, misaligned or unreadable.
+  - id: praise
+    level1: Praise
+    level2: praise
+    definition: Positive feedback about the answer (helpful, correct, clear, worked).
+  - id: other
+    level1: Other
+    level2: other
+    definition: Any problem or remark that fits none of the labels above.
