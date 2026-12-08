@@ -12,6 +12,7 @@ import json
 import re
 import time
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 import httpx
@@ -31,6 +32,21 @@ _limiters: dict[str, RateLimiter] = {}
 
 class RateLimitTooLong(DailyBudgetExhausted):
     """Groq's retry-after is too long to wait out: the run should stop and be resumed later."""
+
+
+def parse_retry_after(value: str | None, default: float = 10.0) -> float:
+    """Seconds to wait. retry-after is either a number of seconds or an HTTP date."""
+    if not value:
+        return default
+    try:
+        return float(value)
+    except ValueError:
+        pass
+    try:
+        when = parsedate_to_datetime(value)
+        return max(0.0, (when - datetime.now(timezone.utc)).total_seconds())
+    except (TypeError, ValueError):
+        return default
 
 
 def limit_message(response) -> str:
@@ -105,7 +121,7 @@ def chat(
             response = client.post(f"{GROQ_BASE_URL}/chat/completions", json=body, headers=headers)
             if response.status_code != 429 or attempt == MAX_429_RETRIES:
                 break
-            pause = float(response.headers.get("retry-after", "10"))
+            pause = parse_retry_after(response.headers.get("retry-after"))
             record["retries_429"] = attempt + 1
             record["retry_after_s"] = pause
             record["limit_message"] = limit_message(response)
@@ -113,6 +129,8 @@ def chat(
                 raise RateLimitTooLong(f"Groq asked to wait {pause:.0f}s: {record['limit_message']}")
             limiter.sleep(pause)
         record["http_status"] = response.status_code
+        if response.status_code == 429:   # still limited after every retry: resumable, not a crash
+            raise RateLimitTooLong(f"still rate limited after {MAX_429_RETRIES} retries: {limit_message(response)}")
         response.raise_for_status()
         data = response.json()
         usage = data.get("usage", {})

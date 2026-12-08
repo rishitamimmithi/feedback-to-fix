@@ -106,3 +106,23 @@ def test_long_429_stops_instead_of_sleeping(tmp_path):
         chat([{"role": "user", "content": "hi"}], settings=FAKE_SETTINGS, client=client, log_path=tmp_path / "c.jsonl",
              limiter=RateLimiter(rpm=1000, tpm=10**9, sleep=slept.append))
     assert isinstance(e.value, DailyBudgetExhausted) and 431.0 not in slept
+
+
+def test_parse_retry_after_seconds_and_http_date():
+    from datetime import datetime, timedelta, timezone
+    from email.utils import format_datetime
+
+    from app.llm import parse_retry_after
+    assert parse_retry_after("3.5") == 3.5 and parse_retry_after(None) == 10.0 and parse_retry_after("soon") == 10.0
+    future = format_datetime(datetime.now(timezone.utc) + timedelta(seconds=90), usegmt=True)
+    assert 80 <= parse_retry_after(future) <= 91
+
+
+def test_429_on_every_retry_is_resumable_not_a_crash(tmp_path):
+    from app.llm import RateLimitTooLong
+    from app.ratelimit import RateLimiter
+    client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(429, headers={"retry-after": "1"},
+                                                                               json={"error": {"message": "busy"}})))
+    with pytest.raises(RateLimitTooLong, match="still rate limited"):
+        chat([{"role": "user", "content": "hi"}], settings=FAKE_SETTINGS, client=client, log_path=tmp_path / "c.jsonl",
+             limiter=RateLimiter(rpm=1000, tpm=10**9, sleep=lambda s: None))
