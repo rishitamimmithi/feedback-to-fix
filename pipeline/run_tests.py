@@ -1,0 +1,151 @@
+"""Run regression tests (YAML) against RAG configs with deterministic checks. No LLM judge.
+
+Run:  python -m pipeline.run_tests --source synthetic
+
+Retrieval checks run for every config (no LLM needed). Answer checks need a generated answer, so they
+run only for ANSWER_CONFIGS (baseline and all fixes together), which keeps us inside the free daily budget.
+Report: results/run_<date>/phase6_<source>_report.json + a readable flips table in the same folder.
+"""
+
+import argparse
+import json
+from datetime import date
+from pathlib import Path
+
+import yaml
+
+from app.textnorm import contains, has_code_block, is_refusal
+
+ROOT = Path(__file__).resolve().parents[1]
+RETRIEVAL_CONFIGS = ["baseline", "fix_a", "fix_b", "fix_c", "fix_abc"]
+ANSWER_CONFIGS = ["baseline", "fix_abc"]
+ANSWER_KEYS = ("answer_must_contain_code", "answer_must_contain", "answer_must_not_contain", "must_not_refuse")
+
+
+def path_of(chunk_id: str) -> str:
+    return chunk_id.split("#", 1)[0]
+
+
+def check_retrieval(test: dict, chunk_ids: list[str]) -> list[str]:
+    """Return failure reasons (empty = pass) for the retrieval checks."""
+    paths = [path_of(c) for c in chunk_ids]
+    fails = []
+    if test.get("must_retrieve_from") and not any(p.startswith(pre) for p in paths for pre in test["must_retrieve_from"]):
+        fails.append(f"nothing retrieved from {test['must_retrieve_from']}")
+    for pre in test.get("must_not_retrieve_from") or []:
+        bad = [c for c in chunk_ids if path_of(c).startswith(pre)]
+        if bad:
+            fails.append(f"retrieved {len(bad)} chunk(s) from {pre}")
+    return fails
+
+
+def check_answer(test: dict, answer: str) -> list[str]:
+    fails = []
+    if test.get("answer_must_contain_code") and not has_code_block(answer):
+        fails.append("no code block in answer")
+    fails += [f"answer lacks {s!r}" for s in test.get("answer_must_contain") or [] if not contains(answer, s)]
+    fails += [f"answer contains {s!r}" for s in test.get("answer_must_not_contain") or [] if contains(answer, s)]
+    if test.get("must_not_refuse") and is_refusal(answer):
+        fails.append("answer refused")
+    return fails
+
+
+def has_answer_checks(test: dict) -> bool:
+    return any(test.get(k) for k in ANSWER_KEYS)
+
+
+def has_retrieval_checks(test: dict) -> bool:
+    return bool(test.get("must_retrieve_from") or test.get("must_not_retrieve_from"))
+
+
+def run_one(test: dict, config_name: str, retrieve_fn, answer_fn) -> dict:
+    """retrieve_fn(question, config_name) -> chunks; answer_fn(question, chunks) -> str."""
+    chunks = retrieve_fn(test["question"], config_name)
+    ids = [c.id for c in chunks]
+    r_fails = check_retrieval(test, ids)
+    row = {"test": test["id"], "config": config_name, "chunk_ids": ids, "answer": None,
+           # retrieval verdict alone: comparable across ALL configs
+           "retrieval_status": ("fail" if r_fails else "pass") if has_retrieval_checks(test) else "not_run"}
+    fails = list(r_fails)
+    if has_answer_checks(test) and config_name not in ANSWER_CONFIGS:
+        # full test not run here (no answer generated); only retrieval_status is meaningful
+        row.update(status="not_run", fails=r_fails)
+        return row
+    if has_answer_checks(test):
+        row["answer"] = answer_fn(test["question"], chunks)
+        fails += check_answer(test, row["answer"])
+    row.update(status="fail" if fails else "pass", fails=fails)
+    return row
+
+
+def flips(rows: list[dict], before: str, after: str, key: str = "status") -> list[dict]:
+    """Tests whose verdict (`status` = full test, or `retrieval_status`) differs between two configs.
+
+    Only verdicts that were actually run on both sides are compared, so a retrieval-only verdict is
+    never compared with a full one.
+    """
+    by = {(r["test"], r["config"]): r for r in rows}
+    out = []
+    for test in sorted({r["test"] for r in rows}):
+        b, a = by.get((test, before)), by.get((test, after))
+        if b and a and "not_run" not in (b[key], a[key]) and b[key] != a[key]:
+            out.append({"test": test, "from": b[key], "to": a[key], "before_fails": b["fails"],
+                        "after_fails": a["fails"]})
+    return out
+
+
+def summarise(rows: list[dict], tests: list[dict], source: str) -> dict:
+    def count(cfg: str, key: str) -> dict:
+        rs = [r for r in rows if r["config"] == cfg and r[key] != "not_run"]
+        return {"run": len(rs), "pass": sum(r[key] == "pass" for r in rs), "fail": sum(r[key] == "fail" for r in rs)}
+
+    per_config = {cfg: {"retrieval_checks": count(cfg, "retrieval_status"), "full_tests": count(cfg, "status")}
+                  for cfg in RETRIEVAL_CONFIGS}
+    report = {
+        "source": source, "date": date.today().isoformat(), "tests": len(tests),
+        "note": ("Retrieval checks run for every config; answer checks only for " + ", ".join(ANSWER_CONFIGS)
+                 + ". Fix parameters were set from docs-agent issues before any test was generated."),
+        "per_config": per_config,
+        "retrieval_flips_vs_baseline": {cfg: flips(rows, "baseline", cfg, "retrieval_status")
+                                        for cfg in RETRIEVAL_CONFIGS[1:]},
+        "full_test_flips_vs_baseline": {cfg: flips(rows, "baseline", cfg) for cfg in ANSWER_CONFIGS[1:]},
+    }
+    if source == "synthetic":
+        report["status"] = "SYNTHETIC — not a headline result"
+    return report
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--source", choices=["synthetic", "human"], required=True)
+    args = ap.parse_args()
+    from app.rag.answer import generate_answer
+    from app.rag.pipeline import CONFIGS, retrieve_for
+
+    doc = yaml.safe_load((ROOT / "regression_tests" / args.source / "tests_v1.yaml").read_text(encoding="utf-8"))
+    tests = doc["tests"]
+    out_dir = ROOT / "results" / f"run_{date.today().isoformat()}"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rows_path = out_dir / f"phase6_{args.source}_rows.jsonl"
+    done = {}
+    if rows_path.exists():   # resumable: answers cost API calls
+        for line in rows_path.read_text(encoding="utf-8").splitlines():
+            r = json.loads(line)
+            done[(r["test"], r["config"])] = r
+    with rows_path.open("a", encoding="utf-8") as f:
+        for t in tests:
+            for cfg in RETRIEVAL_CONFIGS:
+                if (t["id"], cfg) in done:
+                    continue
+                row = run_one(t, cfg, lambda q, c: retrieve_for(q, CONFIGS[c]), generate_answer)
+                done[(t["id"], cfg)] = row
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+                f.flush()
+            print(f"  {t['id']}: " + " ".join(f"{c}={done[(t['id'], c)]['status']}" for c in RETRIEVAL_CONFIGS), flush=True)
+    report = summarise(list(done.values()), tests, args.source)
+    (out_dir / f"phase6_{args.source}_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False))
+    print(json.dumps(report["per_config"], indent=2))
+
+
+if __name__ == "__main__":
+    main()
