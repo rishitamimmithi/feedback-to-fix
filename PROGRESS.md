@@ -6,6 +6,18 @@ Claude updates this file at the start (plan) and end (checkpoint) of every phase
 Phase 2 — Collect feedback: **BUILT 2026-12-08, waiting for human feedback** (done criterion: ≥100 human items, currently 0)
 Phase 3 — Decompose + classify (started 2026-12-08). Rishita's instruction: build Phases 3, 5, 6, 7 on **synthetic data for development only**; Phase 4 skipped until ≥100 human items.
 
+## Phase 5 plan (written 2026-12-08; Phase 4 skipped until human data)
+**Build** `pipeline/discover.py`:
+1. Candidates = units labelled `other` or low-confidence (excluding praise) from Phase 3 output.
+2. Embed unit texts (MiniLM, same as the RAG) and cluster with HDBSCAN (`sklearn.cluster.HDBSCAN`), which finds the number of clusters itself and leaves outliers as "noise". Clusters must span ≥3 different feedback items (so one verbose reviewer can't make a category). The **noise bucket is always listed** for manual review (Dai et al.).
+3. LLM names each cluster: name, level-1 group, **one-sentence inclusion criterion**, representative unit ids, and **whether an existing label already covers it** (Research ideas 1 and 2).
+4. Output `results/run_<date>/phase5_proposals_<source>.yaml` with `decision: pending` for each proposal. Rishita sets accept/reject.
+5. `python -m pipeline.discover apply <proposals.yaml>` → new taxonomy version with the accepted labels only (`discovered_from`, approval date). The old version is saved in `taxonomy_versions/`.
+
+**Tests:** candidate selection, cluster-size/item-spread rules, naming validation (examples must be members, covered_by must be a real label), apply step (only accepted labels, version bump, history saved, refuses an unchanged decision file).
+
+**Done when:** proposals listed with examples; accepted ones added (needs Rishita's decisions). Synthetic proposals are **SYNTHETIC — not a headline result**.
+
 ## Phase 3 plan (written 2026-12-08)
 **Build**
 1. `taxonomy.yaml` v1: exactly the 9 labels from CLAUDE.md §4E (two levels), each with a definition. **No labels added**: anything else goes to `other`, which is what Phase 5 discovery is for.
