@@ -62,6 +62,30 @@ def group_problems(records: list[dict], items: dict) -> dict[str, dict]:
     return dict(groups)
 
 
+def select_questions(groups: dict[str, dict], n: int | None) -> list[str]:
+    """Pick at most n questions to spend LLM calls on, deterministically.
+
+    First cover every problem label once (rarest label first), then add the questions with the most
+    problem units. n=None keeps every question.
+    """
+    ordered = sorted(groups)
+    if n is None or n >= len(ordered):
+        return ordered
+    labels_of = {q: {p["label"] for p in groups[q]["problems"]} for q in ordered}
+    freq = {}
+    for q in ordered:
+        for lab in labels_of[q]:
+            freq[lab] = freq.get(lab, 0) + 1
+    picked: list[str] = []
+    for lab in sorted(freq, key=lambda l: (freq[l], l)):
+        if len(picked) == n:
+            break
+        if not any(lab in labels_of[q] for q in picked):
+            picked.append(next(q for q in ordered if lab in labels_of[q] and q not in picked))
+    rest = sorted((q for q in ordered if q not in picked), key=lambda q: (-len(groups[q]["problems"]), q))
+    return sorted(picked + rest[: n - len(picked)])
+
+
 def build_messages(question: str, group: dict, folder_list: list[str]) -> list[dict]:
     item = group["item"]
     problems = "\n".join(f"- [{p['label']}] {p['text']}" for p in group["problems"])
@@ -106,7 +130,7 @@ def append_cache(path: Path, row: dict) -> None:
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
-def generate(source: str, chat_fn: Callable) -> dict:
+def generate(source: str, chat_fn: Callable, max_questions: int | None = None) -> dict:
     from app.feedback.load import load_human, load_synthetic
     items = {i.id: i for i in (load_synthetic() if source == "synthetic" else load_human())}
     records = [json.loads(l) for l in (ROOT / "data" / "processed" / f"units_{source}_v1.jsonl").read_text().splitlines()]
@@ -115,7 +139,11 @@ def generate(source: str, chat_fn: Callable) -> dict:
     valid, rejected, failed_calls = [], [], 0
     cache_path = ROOT / "regression_tests" / source / f"generated_{PROMPT_VERSION}.jsonl"
     cache = load_cache(cache_path)
-    for n, (question, group) in enumerate(sorted(group_problems(records, items).items()), 1):
+    groups = group_problems(records, items)
+    chosen = set(select_questions(groups, max_questions))
+    for n, (question, group) in enumerate(sorted(groups.items()), 1):   # ids stay stable whatever is chosen
+        if question not in chosen:
+            continue
         if question not in cache:   # resumable: raw LLM outputs are cached per question
             res = call_structured(build_messages(question, group, folder_list), TestSpec, chat_fn, purpose="testgen")
             cache[question] = {"question": question, "spec": res.value.model_dump() if res.value else None,
@@ -132,12 +160,13 @@ def generate(source: str, chat_fn: Callable) -> dict:
         print(f"  t_{n:03d} {'REJECTED ' + str(reasons) if reasons else 'ok'}", flush=True)
     out_dir = ROOT / "regression_tests" / source
     out_dir.mkdir(parents=True, exist_ok=True)
-    header = {"source": source, "generated": date.today().isoformat(), "prompt_version": PROMPT_VERSION}
+    header = {"source": source, "generated": date.today().isoformat(), "prompt_version": PROMPT_VERSION,
+              "questions_used": f"{len(chosen)} of {len(groups)} questions with problem units"}
     if source == "synthetic":
         header["status"] = "SYNTHETIC — not a headline result"
     (out_dir / "tests_v1.yaml").write_text(yaml.safe_dump({**header, "tests": valid}, sort_keys=False, allow_unicode=True, width=120))
     (out_dir / "rejected_v1.yaml").write_text(yaml.safe_dump({**header, "tests": rejected}, sort_keys=False, allow_unicode=True, width=120))
-    summary = {"questions_with_problems": len(valid) + len(rejected) + failed_calls, "valid": len(valid),
+    summary = {"questions_with_problems": len(groups), "questions_used": len(chosen), "valid": len(valid),
                "rejected": len(rejected), "generation_failed": failed_calls}
     print(json.dumps(summary))
     return summary
@@ -146,10 +175,12 @@ def generate(source: str, chat_fn: Callable) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", choices=["synthetic", "human"], required=True)
+    ap.add_argument("--max-questions", type=int, default=None, help="spend LLM calls on at most N questions")
     args = ap.parse_args()
     from app.llm import chat
     from app.ratelimit import exit_if_rate_limited
-    exit_if_rate_limited(lambda: generate(args.source, chat), f"python -m pipeline.testgen --source {args.source}")
+    exit_if_rate_limited(lambda: generate(args.source, chat, args.max_questions),
+                         f"python -m pipeline.testgen --source {args.source}")
 
 
 if __name__ == "__main__":

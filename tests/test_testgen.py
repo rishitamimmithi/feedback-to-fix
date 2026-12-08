@@ -97,4 +97,15 @@ def test_generate_resumes_from_cache(tmp_path, monkeypatch):
     second = []
     summary = tg.generate("synthetic", lambda m, purpose, extra_body=None, **kw: second.append(1) or spec_json(q2))
     assert len(second) == 1                                   # only the missing question was asked
-    assert summary == {"questions_with_problems": 2, "valid": 2, "rejected": 0, "generation_failed": 0}
+    assert summary == {"questions_with_problems": 2, "questions_used": 2, "valid": 2, "rejected": 0, "generation_failed": 0}
+
+
+
+def test_select_questions_covers_every_label_then_fills_by_size():
+    def g(*labels):
+        return {"problems": [{"label": l, "text": "x"} for l in labels]}
+    groups = {"a?": g("x", "x", "x"), "b?": g("y"), "c?": g("x", "z"), "d?": g("x", "x", "x", "x")}
+    assert tg.select_questions(groups, None) == ["a?", "b?", "c?", "d?"]
+    # rarest first: y -> b?, z -> c?, then x already covered by c?; fill with the largest (d?)
+    assert tg.select_questions(groups, 3) == ["b?", "c?", "d?"]
+    assert tg.select_questions(groups, 1) == ["b?"]
