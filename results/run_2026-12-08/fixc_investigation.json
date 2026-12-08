@@ -1,0 +1,134 @@
+{
+  "run_date": "2026-12-08",
+  "question": "Why did Fix C (title \u203a heading prefix) lower v1-legacy top-1 from 15/44 to 10/44?",
+  "method": "For the 44 neutral in-scope questions of questions_v1.jsonl, compare baseline vs fix_c top-1; for each change, cosine score of the old and new top chunk in both indexes (all-MiniLM-L6-v2, normalised). Retrieval only, no LLM.",
+  "questions_changed_top1_version": 7,
+  "v1_to_v2": 6,
+  "v2_to_v1": 1,
+  "old_v1_top_score_drop": [
+    0.121,
+    0.063,
+    0.107,
+    0.082,
+    0.08,
+    0.03
+  ],
+  "new_v2_top_score_rise": [
+    0.018,
+    0.149,
+    0.027,
+    0.096,
+    0.008,
+    0.028
+  ],
+  "legacy_pages": 38,
+  "legacy_titles_mentioning_v1_or_legacy": 2,
+  "baseline_v1_top1_pages": {
+    "pipelines/legacy-v1/tutorials/api-pipelines.md": 4,
+    "pipelines/legacy-v1/sdk/build-pipeline.md": 2,
+    "pipelines/legacy-v1/overview/caching.md": 2,
+    "other v1 pages (1 each)": 7
+  },
+  "manual_relevance_check_of_new_top1": {
+    "How do I run a cleanup step even if the pipeline fails?": "relevant-ish (control flow / ignore upstream failure)",
+    "How do I run a pipeline locally without a Kubernetes cluster?": "not an answer (installation page)",
+    "How do I authenticate the KFP client in a multi-user Kubeflow deployment?": "relevant (connect-api, outside-cluster auth)",
+    "How do I request a GPU for a pipeline step?": "not relevant (API reference example usage)",
+    "How do I set a timeout for a pipeline step?": "not relevant (Next steps link list)",
+    "What is ML Metadata used for in Kubeflow Pipelines?": "relevant (concepts/metadata)"
+  },
+  "manual_check_by": "Claude, 2026-12-08 (not checked by Rishita)",
+  "flips": [
+    {
+      "q": "How do I run a cleanup step even if the pipeline fails?",
+      "base_top": "pipelines/legacy-v1/tutorials/api-pipelines.md#014",
+      "base_top_v": "v1-legacy",
+      "ctx_top": "pipelines/user-guides/core-functions/control-flow.md#024",
+      "ctx_top_v": "v2",
+      "old_top_score_base": 0.681,
+      "old_top_score_ctx": 0.56,
+      "new_top_score_base": 0.645,
+      "new_top_score_ctx": 0.663,
+      "old_top_ctx_text": "Experiment with the Kubeflow Pipelines API \u203a Building and running a pipeline | Run the follo",
+      "new_top_ctx_text": "Control Flow \u203a **Example:** Ignoring upstream task failures | The [`.ignore_upstream_failure"
+    },
+    {
+      "q": "How do I run a pipeline locally without a Kubernetes cluster?",
+      "base_top": "pipelines/legacy-v1/installation/standalone-deployment.md#002",
+      "base_top_v": "v1-legacy",
+      "ctx_top": "pipelines/operator-guides/installation/_index.md#001",
+      "ctx_top_v": "v2",
+      "old_top_score_base": 0.763,
+      "old_top_score_ctx": 0.7,
+      "new_top_score_base": 0.593,
+      "new_top_score_ctx": 0.742,
+      "old_top_ctx_text": "Standalone Deployment \u203a Before you get started | Working with Kubeflow Pipelines Standalone ",
+      "new_top_ctx_text": "Installation \u203a 1. Deploy the Kubeflow Pipelines development flavor standalone and non-prod"
+    },
+    {
+      "q": "How do I authenticate the KFP client in a multi-user Kubeflow deployment?",
+      "base_top": "pipelines/legacy-v1/sdk/python-function-components.md#007",
+      "base_top_v": "v1-legacy",
+      "ctx_top": "pipelines/user-guides/core-functions/connect-api.md#014",
+      "ctx_top_v": "v2",
+      "old_top_score_base": 0.751,
+      "old_top_score_ctx": 0.644,
+      "new_top_score_base": 0.743,
+      "new_top_score_ctx": 0.77,
+      "old_top_ctx_text": "Building Python function-based components \u203a Before you begin | 3. Create an instance of the ",
+      "new_top_ctx_text": "Connect the SDK to the API \u203a **Kubeflow Community Distribution - Outside the Cluster** | The"
+    },
+    {
+      "q": "How do I request a GPU for a pipeline step?",
+      "base_top": "pipelines/legacy-v1/tutorials/api-pipelines.md#008",
+      "base_top_v": "v1-legacy",
+      "ctx_top": "pipelines/reference/api/kubeflow-pipeline-api-spec.md#003",
+      "ctx_top_v": "v2",
+      "old_top_score_base": 0.566,
+      "old_top_score_ctx": 0.484,
+      "new_top_score_base": 0.435,
+      "new_top_score_ctx": 0.531,
+      "old_top_ctx_text": "Experiment with the Kubeflow Pipelines API \u203a Building and running a pipeline | If the operat",
+      "new_top_ctx_text": "Pipelines API Reference (v2beta1) \u203a Example Usage | To use the API, you will need to send HT"
+    },
+    {
+      "q": "How do I set a timeout for a pipeline step?",
+      "base_top": "pipelines/legacy-v1/tutorials/api-pipelines.md#014",
+      "base_top_v": "v1-legacy",
+      "ctx_top": "pipelines/concepts/pipeline.md#016",
+      "ctx_top_v": "v2",
+      "old_top_score_base": 0.612,
+      "old_top_score_ctx": 0.532,
+      "new_top_score_base": 0.586,
+      "new_top_score_ctx": 0.594,
+      "old_top_ctx_text": "Experiment with the Kubeflow Pipelines API \u203a Building and running a pipeline | Run the follo",
+      "new_top_ctx_text": "Pipeline \u203a Next steps | ines/user-guides/data-handling/artifacts/ | [Exit Handling]: /docs/com"
+    },
+    {
+      "q": "What is ML Metadata used for in Kubeflow Pipelines?",
+      "base_top": "pipelines/legacy-v1/sdk/build-pipeline.md#002",
+      "base_top_v": "v1-legacy",
+      "ctx_top": "pipelines/concepts/metadata.md#001",
+      "ctx_top_v": "v2",
+      "old_top_score_base": 0.765,
+      "old_top_score_ctx": 0.735,
+      "new_top_score_base": 0.754,
+      "new_top_score_ctx": 0.782,
+      "old_top_ctx_text": "Build a Pipeline | A Kubeflow pipeline is a portable and scalable definition of a machine le",
+      "new_top_ctx_text": "ML Metadata | Kubeflow Pipelines backend stores runtime information of a pipeline run in Met"
+    },
+    {
+      "q": "What interfaces can I use to interact with Kubeflow Pipelines?",
+      "base_top": "pipelines/user-guides/core-functions/connect-api.md#000",
+      "base_top_v": "v2",
+      "ctx_top": "pipelines/legacy-v1/tutorials/api-pipelines.md#018",
+      "ctx_top_v": "v1-legacy",
+      "old_top_score_base": 0.805,
+      "old_top_score_ctx": 0.781,
+      "new_top_score_base": 0.773,
+      "new_top_score_ctx": 0.794,
+      "old_top_ctx_text": "Connect the SDK to the API \u203a Overview | The [Kubeflow Pipelines SDK](https://kubeflow-pipeli",
+      "new_top_ctx_text": "Experiment with the Kubeflow Pipelines API \u203a Building and running a pipeline | Read [Kubeflo"
+    }
+  ]
+}
