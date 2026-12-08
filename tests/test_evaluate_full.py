@@ -124,12 +124,17 @@ def test_run_end_to_end_with_heldout_guard_and_access_log(tmp_path, monkeypatch)
     gold_file.write_text("".join(json.dumps(r) + "\n" for r in gold_rows))
     monkeypatch.setattr(ev, "ROOT", tmp_path)
     monkeypatch.setattr(gold_mod, "gold_path", lambda source: gold_file)
+    import pipeline.split as split_mod
+    monkeypatch.setattr(split_mod, "ROOT", tmp_path)                  # no split file in tmp_path
+    with pytest.raises(SystemExit, match="frozen split"):
+        ev.run("synthetic", "dev", final=False, n_boot=50)          # no split file: refuse
+    monkeypatch.setattr(split_mod, "load_assignment", lambda source: split_mod.assign_sides([qd, qh]))
 
     dev = ev.run("synthetic", "dev", final=False, n_boot=50)
     h = dev["setups"]["few_shot"]["headline_problem_labels"]
     assert h["n"] == 3 and h["accuracy"] == 0.667                 # wrong_page, wrong_page->other wrong, other
     assert dev["status"] == "SYNTHETIC — not a headline result"
-    assert not (tmp_path / "results" / "heldout_access_log.jsonl").exists()
+    assert not list((tmp_path / "results").glob("heldout_access_log*"))
 
     with pytest.raises(SystemExit):
         ev.run("synthetic", "heldout", final=False)
@@ -141,7 +146,8 @@ def test_run_end_to_end_with_heldout_guard_and_access_log(tmp_path, monkeypatch)
     assert hh["majority_baseline"] == {"label": "retrieval.wrong_page", "accuracy": 0.333}
     assert held["setups"]["few_shot"]["majority_label_chosen_on"] == "dev"
     assert held["setups"]["few_shot"]["praise"]["recall"] == 1.0
-    log = (tmp_path / "results" / "heldout_access_log.jsonl").read_text().splitlines()
+    assert not (tmp_path / "results" / "heldout_access_log.jsonl").exists()   # synthetic looks logged apart
+    log = (tmp_path / "results" / "heldout_access_log_synthetic.jsonl").read_text().splitlines()
     assert len(log) == 1 and json.loads(log[0])["source"] == "synthetic"
     assert held["decomposition"]["units_reviewed"] == 4             # held-out units only
 
@@ -154,3 +160,18 @@ def test_join_refuses_a_gold_label_given_to_different_text():
         ev.join_rows(records, gold, "few_shot")
     gold["u1"]["unit_text"] = "new text after re-decomposing"
     assert len(ev.join_rows(records, gold, "few_shot")) == 1
+
+
+def test_decomposition_ignores_stale_gold_rows_against_current_units():
+    records = [{"feedback_id": "f1", "units": [{"unit_id": "f1_u1", "text": "A"}, {"unit_id": "f1_u2", "text": "B"}]},
+               {"feedback_id": "f2", "units": None}]                         # decomposition failed
+    units = {"f1_u1": {"feedback_id": "f1", "valid": True, "unit_text": "A"},
+             "f1_u2": {"feedback_id": "f1", "valid": False, "unit_text": "B-old"},   # text changed since
+             "f1_u3": {"feedback_id": "f1", "valid": True, "unit_text": "C"}}        # unit no longer exists
+    items = {"f1": {"missed": [], "unit_ids": ["f1_u1", "f1_u2", "f1_u3"]},          # written for old units
+             "f2": {"missed": [{"text": "x", "label": "a"}, {"text": "y", "label": "a"}], "unit_ids": []}}
+    d = ev.decomposition_metrics(units, items, records)
+    assert d["units_reviewed"] == 1 and d["precision"] == 1.0
+    assert d["stale_unit_labels_ignored"] == 2 and d["stale_item_rows_ignored"] == 1
+    # recall: f1 row is stale, so only f2 counts: 0 valid of its units / (0 + 2 missed)
+    assert d["recall"] == 0.0 and d["items_without_llm_units"] == 1

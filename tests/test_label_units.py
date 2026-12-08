@@ -22,6 +22,8 @@ ITEMS = {
                             comment="uses v1, and the command fails", edited_answer=None, answer="ANSWER-1"),
     "fb_2": SimpleNamespace(source="human", question="What is a component?", rating=1,
                             comment="great", edited_answer=None, answer="ANSWER-2"),
+    "fb_3": SimpleNamespace(source="human", question="What is a component?", rating=0,       # bare rating
+                            comment=None, edited_answer=None, answer="ANSWER-3"),
 }
 RECORDS = [  # LLM output, including labels the labeller must NOT see
     {"feedback_id": "fb_1", "units": [
@@ -74,7 +76,7 @@ def test_quit_and_resume_continues_where_it_stopped(tmp_path):
     out = tmp_path / "labels_human.jsonl"
     queue = build_queue(RECORDS, ITEMS)
     first = queue[0]
-    p, _ = run(["4", "q"], [], out, queue)                   # label one unit, then quit
+    p, _ = run(["4", "q"], [""], out, queue)                 # label one unit, then quit (any queue order)
     assert p["units_done"] == 1
     lines_before = out.read_text().count("\n")
     # second session: the labelled unit is not asked again
@@ -141,3 +143,29 @@ def test_units_whose_text_changed_are_asked_again(tmp_path):
     units, items = load_gold(out)
     assert units["fb_2_u1"]["label"] == "other" and units["fb_2_u1"]["unit_text"] == "Great answer, but slow."
     assert p["items_done"] == 1
+
+
+def test_comment_with_no_units_is_queued_for_missed_points_only(tmp_path):
+    items = {**ITEMS, "fb_4": SimpleNamespace(source="human", question="How do I cache a step?", rating=-1,
+                                              comment="it ignored my question about caching", edited_answer=None,
+                                              answer="A")}
+    records = RECORDS + [{"feedback_id": "fb_4", "units": None}]          # decomposition failed
+    queue = [e for e in build_queue(records, items) if e["feedback_id"] == "fb_4"]
+    assert queue[0]["units"] == [] and queue[0]["decomposition_failed"] is True
+    out = tmp_path / "labels_human.jsonl"
+    p, shown = run(["2"], ["caching question ignored", ""], out, queue)
+    _, gold_items = load_gold(out)
+    assert "decomposition failed" in shown
+    assert gold_items["fb_4"]["missed"] == [{"text": "caching question ignored", "label": "answer.wrong_command"}]
+    assert p["items_done"] == 1
+
+
+def test_item_reopens_when_its_set_of_units_changes(tmp_path):
+    out = tmp_path / "labels_human.jsonl"
+    queue = [e for e in build_queue(RECORDS, ITEMS) if e["feedback_id"] == "fb_2"]
+    run(["3"], [""], out, queue)
+    queue[0]["units"].append({"unit_id": "fb_2_u2", "text": "But it was slow."})   # re-decomposed: one more unit
+    p, shown = run(["4"], ["", ""], out, queue)
+    units, items = load_gold(out)
+    assert units["fb_2_u2"]["label"] == "other" and items["fb_2"]["unit_ids"] == ["fb_2_u1", "fb_2_u2"]
+    assert "Points the LLM MISSED" in shown and p["items_done"] == 1

@@ -18,7 +18,7 @@ import json
 from pathlib import Path
 
 from app.data_guard import check_not_quarantined
-from pipeline.split import side_of
+from pipeline.split import assign_sides, side_for
 
 ROOT = Path(__file__).resolve().parents[1]
 GOLD_DIR = ROOT / "data" / "gold"
@@ -56,37 +56,47 @@ def append_row(path: Path, row: dict) -> None:
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
-def build_queue(records: list[dict], items_by_id: dict) -> list[dict]:
-    """One entry per feedback item with units, dev questions first, then held-out.
+def build_queue(records: list[dict], items_by_id: dict, assignment: dict[str, str] | None = None) -> list[dict]:
+    """One entry per feedback item, dev questions first, then held-out.
 
+    assignment: the frozen split (canonical question -> side); None = computed from these items (tests).
+    Items with a comment but NO units (decomposition failed or returned nothing) are queued too, with
+    no units: the labeller is only asked what was missed, so decomposition recall counts them.
     Dev first so that a partly finished labelling session already gives a usable dev set.
     No LLM label, polarity or confidence is copied into the queue (blinding).
     """
+    if assignment is None:
+        assignment = assign_sides([items_by_id[r["feedback_id"]].question for r in records])
     queue = []
     for rec in records:
-        if not rec.get("units"):
-            continue
         item = items_by_id[rec["feedback_id"]]
+        if not rec.get("units") and not (item.comment or item.edited_answer):
+            continue    # bare rating: nothing to decompose, nothing to miss
         queue.append({
             "feedback_id": rec["feedback_id"],
             "source": item.source,
             "question": item.question,
-            "side": side_of(item.question),
+            "side": side_for(item.question, assignment),
+            "decomposition_failed": rec.get("units") is None,
             "rating": item.rating,
             "comment": item.comment,
             "edited_answer": item.edited_answer,
             "answer": item.answer,
-            "units": [{"unit_id": u["unit_id"], "text": u["text"]} for u in rec["units"]],
+            "units": [{"unit_id": u["unit_id"], "text": u["text"]} for u in (rec.get("units") or [])],
         })
     return sorted(queue, key=lambda q: (q["side"] != "dev", q["feedback_id"]))
 
 
 def item_done(entry: dict, gold_units: dict, gold_items: dict) -> bool:
-    return entry["feedback_id"] in gold_items and all(u["unit_id"] in gold_units for u in entry["units"])
+    """Finished = every unit labelled AND the missed-points row was written for exactly these units."""
+    row = gold_items.get(entry["feedback_id"])
+    ids = sorted(u["unit_id"] for u in entry["units"])
+    return (row is not None and sorted(row.get("unit_ids", ids)) == ids
+            and all(u in gold_units for u in ids))
 
 
 def progress(queue: list[dict], gold_units: dict, gold_items: dict) -> dict:
     total = sum(len(e["units"]) for e in queue)
     done = sum(u["unit_id"] in gold_units for e in queue for u in e["units"])
-    return {"units_done": done, "units_total": total,
+    return {"units_done": done, "units_total": total,  # items with no units count once done
             "items_done": sum(item_done(e, gold_units, gold_items) for e in queue), "items_total": len(queue)}

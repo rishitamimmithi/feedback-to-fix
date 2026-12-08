@@ -2,12 +2,16 @@
 
     python scripts/label_units.py --source human
 
-Keys:  1-9 = label (list shown on screen)   x = not a real unit   s = skip for now
+Keys:  1-9 = label (list shown on screen)   x = not a real unit (see below)   s = skip for now
        u = undo the previous unit           a = show the RAG answer   ? = label definitions
        q = save and quit (everything is saved as you go; run again to resume)
 
 After the last unit of a feedback item it asks for points the LLM MISSED (type them, Enter on an
 empty line to finish). Those give decomposition recall.
+
+`x` means the unit is not ONE real point of the comment: it isn't in the comment at all, or it merges
+several points. For a merged unit, press x and then type each of its points under "missed", so recall
+counts them. Comments the LLM got no units from at all are shown too, with only the missed-points step.
 
 You never see the LLM's label, polarity or confidence (blind labelling): seeing them would anchor
 your choice and inflate agreement.
@@ -25,6 +29,7 @@ sys.path.insert(0, str(ROOT))
 from app.taxonomy import label_ids, load_taxonomy  # noqa: E402
 from pipeline.gold import (append_row, build_queue, gold_path, item_done, load_gold,  # noqa: E402
                            progress)
+from pipeline.split import load_assignment  # noqa: E402
 
 RESERVED = set("xsuaq?")
 KEY_CHARS = [c for c in "123456789bcdefghijklmnoprtvwyz" if c not in RESERVED]
@@ -110,6 +115,9 @@ def run_session(queue: list[dict], tax: dict, out: Path, read_key=read_key_tty, 
         show(f"Comment: {entry['comment'] or '(none)'}")
         if entry.get("edited_answer"):
             show(f"Edited answer: {entry['edited_answer'][:400]}")
+        if not entry["units"]:
+            show("(The LLM found no points in this comment"
+                 + (": decomposition failed." if entry.get("decomposition_failed") else ".") + ")")
         i = 0
         history: list[int] = []          # unit indexes labelled in this item, for undo
         skipped = False
@@ -146,7 +154,7 @@ def run_session(queue: list[dict], tax: dict, out: Path, read_key=read_key_tty, 
             elif key == "q":
                 return progress(queue, gold_units, gold_items)
             else:
-                show(f"  unknown key {key!r}. Labels: {legend(keys)}  x s u a ? q")
+                show(f"  unknown key {key!r}. Labels: {legend(keys)}  x (not one real point) s u a ? q")
                 continue
             append_row(out, row)
             gold_units[unit["unit_id"]] = row
@@ -154,10 +162,11 @@ def run_session(queue: list[dict], tax: dict, out: Path, read_key=read_key_tty, 
             history.append(i)
             i += 1
 
-        if skipped or entry["feedback_id"] in gold_items:
+        if skipped or item_done(entry, gold_units, gold_items):
             continue
         missed = []
-        show("\nPoints the LLM MISSED in this comment? Type one per line; empty line = done.")
+        show("\nPoints the LLM MISSED in this comment (incl. the points of any unit you marked x as merged)? "
+             "Type one per line; empty line = done.")
         while True:
             text = read_line().strip()
             if not text:
@@ -173,7 +182,9 @@ def run_session(queue: list[dict], tax: dict, out: Path, read_key=read_key_tty, 
                 continue
             missed.append({"text": text, "label": keys[key]})
         row = {"type": "item", "feedback_id": entry["feedback_id"], "question": entry["question"],
-               "side": entry["side"], "source": entry["source"], "missed": missed, "labelled_at": now(), **base}
+               "side": entry["side"], "source": entry["source"], "missed": missed,
+               "unit_ids": [u["unit_id"] for u in entry["units"]],
+               "decomposition_failed": entry.get("decomposition_failed", False), "labelled_at": now(), **base}
         append_row(out, row)
         gold_items[entry["feedback_id"]] = row
 
@@ -193,7 +204,11 @@ def main() -> None:
         sys.exit(f"No units yet: run `python -m pipeline.run_phase3 --source {args.source}` first ({units_file}).")
     records = [json.loads(l) for l in units_file.read_text(encoding="utf-8").splitlines() if l.strip()]
     items = {i.id: i for i in (load_human() if args.source == "human" else load_synthetic())}
-    run_session(build_queue(records, items), load_taxonomy(), gold_path(args.source), labeller=args.labeller)
+    assignment = load_assignment(args.source)
+    if assignment is None:
+        sys.exit(f"No frozen split yet: run `python -m pipeline.split --source {args.source}` first.")
+    run_session(build_queue(records, items, assignment), load_taxonomy(), gold_path(args.source),
+                labeller=args.labeller)
 
 
 if __name__ == "__main__":

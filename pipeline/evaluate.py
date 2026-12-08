@@ -120,19 +120,35 @@ def bootstrap_ci(groups: list[list[tuple[str, str]]], stat, n_boot: int = 2000, 
     return [round(float(lo), 3), round(float(hi), 3)]
 
 
-def decomposition_metrics(gold_units: dict, gold_items: dict) -> dict:
+def decomposition_metrics(gold_units: dict, gold_items: dict, records: list[dict] | None = None) -> dict:
     """Did the LLM's atomic units match the human's?
 
     precision = units the human accepted as real atomic units / units the human reviewed
     recall    = accepted units / (accepted units + points the human says were missed), finished items only
+    Items the LLM got no units from count too (all their points are missed). A unit marked x because it
+    merged several points adds nothing to the numerator; its points are typed as missed (labelling rule).
+    records: the current units file. Gold rows for units that no longer exist or whose text changed, and
+    item rows written for a different set of units, are left out (stale) and counted separately.
     """
+    stale_units = stale_items = 0
+    if records is not None:
+        current = {u["unit_id"]: u["text"] for r in records for u in (r.get("units") or [])}
+        ids_of = {r["feedback_id"]: sorted(u["unit_id"] for u in (r.get("units") or [])) for r in records}
+        fresh = {k: v for k, v in gold_units.items()
+                 if k in current and v.get("unit_text") in (None, current[k])}
+        stale_units = len(gold_units) - len(fresh)
+        fresh_items = {k: v for k, v in gold_items.items()
+                       if k in ids_of and sorted(v.get("unit_ids", ids_of[k])) == ids_of[k]}
+        stale_items = len(gold_items) - len(fresh_items)
+        gold_units, gold_items = fresh, fresh_items
     reviewed = list(gold_units.values())
     valid = sum(r.get("valid") is True for r in reviewed)
     done_items = set(gold_items)
     valid_done = sum(r.get("valid") is True for r in reviewed if r["feedback_id"] in done_items)
     missed = sum(len(r["missed"]) for r in gold_items.values())
     return {"units_reviewed": len(reviewed), "units_valid": valid, "items_finished": len(done_items),
-            "missed_points": missed,
+            "items_without_llm_units": sum(not v.get("unit_ids", [True]) for v in gold_items.values()),
+            "missed_points": missed, "stale_unit_labels_ignored": stale_units, "stale_item_rows_ignored": stale_items,
             "precision": round(valid / len(reviewed), 3) if reviewed else None,
             "recall": round(valid_done / (valid_done + missed), 3) if valid_done + missed else None}
 
@@ -167,19 +183,24 @@ def full_report(rows: list[dict], problem_labels: list[str], majority_label: str
 
 # ---- joining predictions with gold, and the command line ----
 
-def join_rows(records: list[dict], gold_units: dict, setup: str) -> list[dict]:
-    """One row per unit the human labelled as a valid unit: gold label, LLM label, question, side."""
-    from pipeline.split import side_of
+def join_rows(records: list[dict], gold_units: dict, setup: str, assignment: dict | None = None) -> list[dict]:
+    """One row per unit the human labelled as a valid unit: gold label, LLM label, question, side.
+
+    assignment: the frozen split (canonical question -> side); None = computed from the gold questions (tests).
+    """
+    from pipeline.split import assign_sides, side_for
+    if assignment is None:
+        assignment = assign_sides([g["question"] for g in gold_units.values()])
     rows = []
     for rec in records:
-        for u in rec.get("units", []):
+        for u in rec.get("units") or []:
             g = gold_units.get(u["unit_id"])
             if not g or g.get("valid") is not True:
                 continue
             if g.get("unit_text") not in (None, u["text"]):
                 raise ValueError(f"{u['unit_id']}: gold label was given to different text ({g['unit_text']!r}, now "
                                  f"{u['text']!r}). Decomposition changed after labelling: re-label first.")
-            side = side_of(g["question"])
+            side = side_for(g["question"], assignment)
             if side != g["side"]:
                 raise ValueError(f"{u['unit_id']}: labelled as {g['side']} but the split now says {side}. "
                                  "The split changed after labelling; do not evaluate.")
@@ -194,10 +215,13 @@ def join_rows(records: list[dict], gold_units: dict, setup: str) -> list[dict]:
 def run(source: str, side: str, final: bool, n_boot: int = 2000, units_file: str | None = None) -> dict:
     from app.taxonomy import label_ids, load_taxonomy
     from pipeline.gold import gold_path, load_gold
-    from pipeline.split import questions_on_both_sides
+    from pipeline.split import load_assignment, near_duplicates_across_sides, questions_on_both_sides
 
     if side == "heldout" and not final:
         raise SystemExit("Held-out is for final numbers only. Re-run with --final once prompts are frozen.")
+    assignment = load_assignment(source)
+    if assignment is None:
+        raise SystemExit(f"No frozen split: run `python -m pipeline.split --source {source}` (before labelling).")
     gold_units, gold_items = load_gold(gold_path(source))
     if not gold_units:
         raise SystemExit(f"No gold labels for {source} yet: run scripts/label_units.py --source {source}.")
@@ -213,11 +237,12 @@ def run(source: str, side: str, final: bool, n_boot: int = 2000, units_file: str
               "taxonomy_version": tax["version"], "units_file": units_path.name, "classify_prompts": prompts,
               "setups": {}}
     for setup in SETUPS:
-        rows = join_rows(records, gold_units, setup)
+        rows = join_rows(records, gold_units, setup, assignment)
         split = {"dev": [r for r in rows if r["side"] == "dev"], "heldout": [r for r in rows if r["side"] == "heldout"]}
         leaked = questions_on_both_sides(split)
-        if leaked:
-            raise AssertionError(f"questions on both sides: {sorted(leaked)}")
+        near = near_duplicates_across_sides(split)
+        if leaked or near:
+            raise AssertionError(f"questions on both sides: {sorted(leaked)} {near[:5]}")
         dev_problem = [r["gold"] for r in split["dev"] if r["gold"] != PRAISE]
         majority = Counter(dev_problem).most_common(1)[0][0] if dev_problem else None
         r = full_report(split[side], problem_labels, majority, n_boot=n_boot)
@@ -225,7 +250,7 @@ def run(source: str, side: str, final: bool, n_boot: int = 2000, units_file: str
         report["setups"][setup] = r
     report["decomposition"] = decomposition_metrics(
         {k: v for k, v in gold_units.items() if v["side"] == side},
-        {k: v for k, v in gold_items.items() if v["side"] == side})
+        {k: v for k, v in gold_items.items() if v["side"] == side}, records)
     if source == "synthetic":
         report["status"] = "SYNTHETIC — not a headline result"
 
@@ -235,7 +260,9 @@ def run(source: str, side: str, final: bool, n_boot: int = 2000, units_file: str
     out = out_dir / f"phase4_{source}_{side}{suffix}.json"
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if side == "heldout":   # every look at held-out is recorded, so peeking would be visible
-        with open(ROOT / "results" / "heldout_access_log.jsonl", "a", encoding="utf-8") as f:
+        # synthetic looks go to their own file, so purge_synthetic.py can delete it without editing an audit log
+        log_name = "heldout_access_log_synthetic.jsonl" if source == "synthetic" else "heldout_access_log.jsonl"
+        with open(ROOT / "results" / log_name, "a", encoding="utf-8") as f:
             f.write(json.dumps({"ts": datetime.now(timezone.utc).isoformat(timespec="seconds"), "source": source,
                                 "n_problem_units": {s: r["headline_problem_labels"]["n"]
                                                     for s, r in report["setups"].items()}}) + "\n")
