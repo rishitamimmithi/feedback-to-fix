@@ -14,7 +14,8 @@ reported in Kubeflow docs-agent, and later phases must detect and fix them:
   do not, so a code chunk doesn't say which page or topic it belongs to (#295).
 - BUG "table cut": a paragraph longer than MAX_CHARS (usually a big table) is
   cut every MAX_CHARS characters, even mid-row (#345, #333).
-Do not "fix" these here; the fixes are Phase 6 experiments.
+Do not "fix" these here; the fixes are Phase 6 experiments. The one exception is the opt-in
+`context_headers=True` (Fix C), which is off by default so the baseline stays buggy.
 """
 
 import re
@@ -111,8 +112,12 @@ def group_prose(paragraphs: list[str], max_chars: int = MAX_CHARS) -> list[str]:
     return pieces
 
 
-def chunk_page(page: dict, max_chars: int = MAX_CHARS) -> list[Chunk]:
-    """Chunk one page dict from the loader (needs path, version, section, title, text)."""
+def chunk_page(page: dict, max_chars: int = MAX_CHARS, context_headers: bool = False) -> list[Chunk]:
+    """Chunk one page dict from the loader (needs path, version, section, title, text).
+
+    context_headers=True is Fix C: every chunk, code included, starts with "page title › heading",
+    so a chunk says what it is about even out of context (docs-agent #295, Contextual Retrieval).
+    """
     pieces: list[tuple[str, str, str]] = []       # (heading, kind, text) in page order
     for heading, lines in split_sections(clean_markdown(page["text"])):
         paragraphs: list[str] = []
@@ -128,7 +133,9 @@ def chunk_page(page: dict, max_chars: int = MAX_CHARS) -> list[Chunk]:
 
     chunks = []
     for i, (heading, kind, text) in enumerate(pieces):
-        if kind == "prose" and heading:
+        if context_headers:
+            text = f"{page['title']} › {heading}\n{text}" if heading else f"{page['title']}\n{text}"
+        elif kind == "prose" and heading:
             text = f"{heading}\n{text}"
         chunks.append(Chunk(
             id=f"{page['path']}#{i:03d}", text=text, path=page["path"], version=page["version"],
@@ -137,5 +144,5 @@ def chunk_page(page: dict, max_chars: int = MAX_CHARS) -> list[Chunk]:
     return chunks
 
 
-def chunk_pages(pages: list[dict], max_chars: int = MAX_CHARS) -> list[Chunk]:
-    return [c for page in pages for c in chunk_page(page, max_chars)]
+def chunk_pages(pages: list[dict], max_chars: int = MAX_CHARS, context_headers: bool = False) -> list[Chunk]:
+    return [c for page in pages for c in chunk_page(page, max_chars, context_headers)]
