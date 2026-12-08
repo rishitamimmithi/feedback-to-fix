@@ -7,3 +7,11 @@
 | | Human-labelled gold set with dev / held-out split | Evaluate on everything | Avoid tuning prompts on the numbers we report |
 | | New taxonomy categories need my approval | Auto-add LLM clusters | Clusters can be noise; a human decides what is a real category |
 | | Start with SQLite, move to Postgres in Phase 7 | Postgres from day 1 | Simpler to learn first; same SQLAlchemy code later |
+| 2026-12-08 | Python 3.11 from the deadsnakes PPA (installed by Rishita with sudo) | Python 3.10 (system); uv | CLAUDE.md asks for 3.11+; the system had 3.10 with no venv/pip |
+| 2026-12-08 | Call Groq with plain httpx against its OpenAI-compatible endpoint | `groq` SDK; `openai` SDK | httpx is already allowed (no new dependency); the raw request is easy to explain and to mock in tests |
+| 2026-12-08 | `temperature=0` by default for LLM calls | Default temperature | Makes experiment runs as repeatable as the API allows |
+| 2026-12-08 | Corpus = kubeflow/website `components/pipelines` (v2 + legacy-v1) + `components/trainer`, snapshot commit 78ea25a (2026-12-07) | Also scrape trainer.kubeflow.org; also the KFP SDK readthedocs | Same source repo docs-agent indexes, so findings transfer. One git repo with one licence (CC BY 4.0) is simple to snapshot. Trainer's full docs are on another site; only 3 overview pages are included (limitation) |
+| 2026-12-08 | "SDK" docs = the KFP SDK pages inside pipelines/ (user-guides, legacy-v1/sdk) | Separate SDK reference site | Section 4 asks for SDK docs; these pages are what users actually read on kubeflow.org |
+| 2026-12-08 | Snapshot committed to git (≈1 MB markdown) | Re-download on every clone | Reproducible corpus; CC BY 4.0 allows redistribution with attribution |
+| 2026-12-08 | Each page gets a `version` tag (v2 / v1-legacy / n/a) from its folder, stored in manifest.jsonl | Detect the version from page text | Folder is how the site itself separates versions; lets later phases measure version confusion directly (Research idea, Phase 0) |
+| 2026-12-08 | Phase 0 smoke uses whole-page keyword retrieval, not embeddings | Build embeddings now | Phase 0 only proves the plumbing; real chunking + embeddings + Chroma are Phase 1's job |
