@@ -19,6 +19,7 @@ Read this file fully at the start of every session, then read PROGRESS.md and NO
 
 **Rules**
 - Never put API keys in code, logs or commits. Keys live in `.env` only (already in .gitignore).
+- The repo is on GitHub (`origin`, branch `main`). At the end of every phase, after all tests pass, push to `origin main`. Never push `.env`, databases, or the rater nickname mapping (`scripts/check_before_push.sh` runs as a pre-push hook and blocks them).
 - Ask before adding a dependency that isn't in section 7.
 - Commit messages must read like a human developer wrote them:
   - short, specific, imperative, lowercase prefix (`feat:`, `fix:`, `test:`, `exp:`, `docs:`, `refactor:`), e.g. `feat: add feedback endpoint`, `fix: handle empty retrieval results`
