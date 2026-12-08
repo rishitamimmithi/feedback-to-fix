@@ -1,0 +1,45 @@
+{
+  "run_date": "2026-12-08",
+  "short_lead_ins": {
+    "prose_chunks": 1052,
+    "prose_ending_in_colon": 284,
+    "body_le_80_chars": 65,
+    "with_heading_le_80_chars": 29
+  },
+  "refusals_by_scope": {
+    "in": {
+      "answers": 59,
+      "refusals": 10,
+      "refused_ids": [
+        "q007",
+        "q008",
+        "q010",
+        "q017",
+        "q034",
+        "q037",
+        "q038",
+        "q043",
+        "q048",
+        "q059"
+      ]
+    },
+    "out": {
+      "answers": 11,
+      "refusals": 11,
+      "refused_ids": [
+        "q060",
+        "q061",
+        "q062",
+        "q063",
+        "q064",
+        "q065",
+        "q066",
+        "q067",
+        "q068",
+        "q069",
+        "q070"
+      ]
+    }
+  },
+  "notes": "Scope labels are unverified LLM hints, so in-scope refusals are an upper bound on false refusals."
+}
