@@ -182,3 +182,17 @@ def test_runner_exits_1_instead_of_mixing_versions(tmp_path, monkeypatch, capsys
     with _pytest.raises(SystemExit) as e:
         rp.main()
     assert e.value.code == 1 and "Refusing to resume: decompose_prompt" in capsys.readouterr().out
+
+
+def test_failed_classification_leaves_units_unlabelled_and_low_confidence():
+    good = json.dumps({"labels": [{"unit": i, "label": "answer.wrong_command", "confidence": "high"} for i in (1, 2, 3)]})
+    chat, calls = fake_chat({"decompose": DECOMP,
+                             "classify_zero_shot": ["not json"] * 3,      # fails every attempt
+                             "classify_few_shot": good})
+    rec = process_item(item(), TAX, chat)
+    assert rec["attempts"]["zero_shot"] == 3 and rec["attempts"]["few_shot"] == 1
+    assert all(u["zero_shot"] is None and u["few_shot"]["label"] == "answer.wrong_command" for u in rec["units"])
+    assert all(u["low_confidence"] for u in rec["units"])          # one setup missing -> never "confident"
+    assert all(u["label"] == "answer.wrong_command" for u in rec["units"])
+    report = build_report([rec], "human")
+    assert report["setup_agreement"]["n"] == 0 and report["low_confidence_units"] == 3
