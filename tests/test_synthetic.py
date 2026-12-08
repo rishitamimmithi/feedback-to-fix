@@ -14,9 +14,11 @@ def test_parse_plain_fenced_and_think_wrapped_json():
     assert synthetic.parse_output('<think>{"no": 1}</think>{"rating": 0}').rating == 0
 
 
-@pytest.mark.parametrize("bad", ["no json here", '{"rating": 5}', '{"comment": "missing rating"}'])
-def test_parse_rejects_invalid(bad):
-    with pytest.raises(Exception):
+@pytest.mark.parametrize("bad, why", [("no json here", "no JSON object"), ('{"rating": 5}', "rating"),
+                                      ('{"comment": "missing rating"}', "rating")])
+def test_parse_rejects_invalid(bad, why):
+    # ValueError (pydantic's ValidationError is one) naming the problem; an unrelated crash would not match.
+    with pytest.raises(ValueError, match=why):
         synthetic.parse_output(bad)
 
 
