@@ -93,6 +93,19 @@ def validity_problems(spec: TestSpec, question: str, pages: list[dict]) -> list[
     return reasons
 
 
+def load_cache(path: Path) -> dict[str, dict]:
+    if not path.exists():
+        return {}
+    rows = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+    return {r["question"]: r for r in rows}
+
+
+def append_cache(path: Path, row: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
 def generate(source: str, chat_fn: Callable) -> dict:
     from app.feedback.load import load_human, load_synthetic
     items = {i.id: i for i in (load_synthetic() if source == "synthetic" else load_human())}
@@ -100,15 +113,21 @@ def generate(source: str, chat_fn: Callable) -> dict:
     pages = load_pages()
     folder_list = folders(pages)
     valid, rejected, failed_calls = [], [], 0
+    cache_path = ROOT / "regression_tests" / source / f"generated_{PROMPT_VERSION}.jsonl"
+    cache = load_cache(cache_path)
     for n, (question, group) in enumerate(sorted(group_problems(records, items).items()), 1):
-        res = call_structured(build_messages(question, group, folder_list), TestSpec, chat_fn, purpose="testgen")
-        if res.value is None:
+        if question not in cache:   # resumable: raw LLM outputs are cached per question
+            res = call_structured(build_messages(question, group, folder_list), TestSpec, chat_fn, purpose="testgen")
+            cache[question] = {"question": question, "spec": res.value.model_dump() if res.value else None,
+                               "attempts": res.attempts, "errors": res.errors}
+            append_cache(cache_path, cache[question])
+        if cache[question]["spec"] is None:
             failed_calls += 1
             continue
-        spec = res.value.model_dump()
-        test = {"id": f"t_{n:03d}", **spec, "source_feedback": group["feedback_ids"],
+        spec = TestSpec(**cache[question]["spec"])
+        test = {"id": f"t_{n:03d}", **spec.model_dump(), "source_feedback": group["feedback_ids"],
                 "labels": sorted({p["label"] for p in group["problems"]})}
-        reasons = validity_problems(res.value, question, pages)
+        reasons = validity_problems(spec, question, pages)
         (rejected if reasons else valid).append({**test, "rejected_because": reasons} if reasons else test)
         print(f"  t_{n:03d} {'REJECTED ' + str(reasons) if reasons else 'ok'}", flush=True)
     out_dir = ROOT / "regression_tests" / source
@@ -129,7 +148,8 @@ def main() -> None:
     ap.add_argument("--source", choices=["synthetic", "human"], required=True)
     args = ap.parse_args()
     from app.llm import chat
-    generate(args.source, chat)
+    from app.ratelimit import exit_if_rate_limited
+    exit_if_rate_limited(lambda: generate(args.source, chat), f"python -m pipeline.testgen --source {args.source}")
 
 
 if __name__ == "__main__":

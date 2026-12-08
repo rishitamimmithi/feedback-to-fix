@@ -62,3 +62,39 @@ def test_messages_include_problems_and_folders():
     msgs = tg.build_messages(Q, g, ["pipelines/"])
     assert "[answer.wrong_command] wrong cmd" in msgs[1]["content"] and "pipelines/" in msgs[1]["content"]
     json.loads(msgs[0]["content"].split("Return ONLY JSON:")[1])   # schema example in the prompt is valid JSON
+
+
+def test_generate_resumes_from_cache(tmp_path, monkeypatch):
+    import json as _json
+
+    from app.ratelimit import DailyBudgetExhausted
+
+    q2 = "How do I pass data between components?"
+    items = {"syn_0001": item("syn_0001", Q), "syn_0002": item("syn_0002", q2)}
+    records = [{"feedback_id": fid, "units": [{"text": "wrong", "polarity": "problem", "label": "answer.wrong_command"}]}
+               for fid in items]
+    (tmp_path / "data" / "processed").mkdir(parents=True)
+    (tmp_path / "data" / "processed" / "units_synthetic_v1.jsonl").write_text("\n".join(_json.dumps(r) for r in records))
+    monkeypatch.setattr(tg, "ROOT", tmp_path)
+    monkeypatch.setattr(tg, "load_pages", lambda: PAGES)
+    monkeypatch.setattr("app.feedback.load.load_synthetic", lambda: list(items.values()))
+    spec_json = lambda q: _json.dumps({"question": q, "must_not_retrieve_from": ["pipelines/legacy-v1/"],
+                                       "rationale": "no v1 pages"})
+    calls = []
+
+    def chat_then_limit(messages, purpose, extra_body=None, **kw):
+        calls.append(1)
+        if len(calls) > 1:
+            raise DailyBudgetExhausted("limit")
+        return spec_json(Q)          # sorted order: Q ("How do I compile...") comes first
+
+    import pytest as _pytest
+    with _pytest.raises(DailyBudgetExhausted):
+        tg.generate("synthetic", chat_then_limit)
+    cache = tmp_path / "regression_tests" / "synthetic" / "generated_v1.jsonl"
+    assert len(cache.read_text().splitlines()) == 1
+
+    second = []
+    summary = tg.generate("synthetic", lambda m, purpose, extra_body=None, **kw: second.append(1) or spec_json(q2))
+    assert len(second) == 1                                   # only the missing question was asked
+    assert summary == {"questions_with_problems": 2, "valid": 2, "rejected": 0, "generation_failed": 0}
