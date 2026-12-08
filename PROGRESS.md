@@ -3,7 +3,27 @@
 Claude updates this file at the start (plan) and end (checkpoint) of every phase.
 
 ## Current phase
-Phase 1 — Target RAG + API: **DONE 2026-12-08** (waiting for "next" before Phase 2)
+Phase 2 — Collect feedback (started 2026-12-08)
+
+## Phase 2 plan (written 2026-12-08)
+**Build**
+1. `data/questions/questions_v1.jsonl`: 70 realistic questions written by Claude from the snapshot's page titles. Each has a topic and a `version_hint` (neutral / v1 / v2), and ~10 are out of scope (not in the corpus) to trigger "missing content". No overlap with the 20 diagnostic questions.
+2. UI and API for human raters:
+   - an optional rater nickname (no real names) stored with feedback
+   - pick a suggested question or type your own
+   - a counter of human feedback collected (`GET /stats`)
+3. `scripts/export_feedback.py`: SQLite (`source=human`) → `data/feedback/human/*.jsonl`, refusing quarantined DBs. `app/feedback/load.py`: one guarded loader for all feedback files (used from Phase 3 on).
+4. `scripts/generate_synthetic_feedback.py`: real RAG answers for each question, then an LLM plays a user persona and writes feedback.
+   - **Generator model is `qwen/qwen3.8-27b`**, a different family from the classifier (Research idea 1).
+   - Style cards and an anti-cleanup instruction push the style towards real users (RealUserSim).
+   - The generator is **never shown the taxonomy** (avoids label leakage).
+   - Output is validated JSON, and every row says `source=synthetic`, generator model, prompt version, persona and temperature. Stored in `data/feedback/synthetic/`, never in the human DB.
+   - Rate-limited per model.
+5. `scripts/style_stats.py`: comment length, "please" rate, multi-line rate, rating mix, per source (Research idea 2).
+
+**Tests:** question file sanity (unique ids, no overlap with the diagnostic set), new API fields and stats, export plus guard, synthetic generator with a fake LLM (JSON validation, retry, labelling), style stats.
+
+**Done when:** ≥100 human feedback items (Rishita + friends; Claude cannot create these) + the synthetic set stored.
 
 ## Phase 1 plan (written 2026-12-08)
 **Build**
@@ -66,7 +86,7 @@ Phase 1 — Target RAG + API: **DONE 2026-12-08** (waiting for "next" before Pha
 ```
 
 ## In progress
-- Nothing. Waiting for "next".
+- Phase 2: see plan above.
 
 ## Open bugs / questions
 - **Model:** decided 2026-12-08: `openai/gpt-oss-20b` (Llama not available on this Groq key). Smoke re-run without override: answer printed; pytest 7 passed.
