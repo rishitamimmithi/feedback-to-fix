@@ -58,3 +58,23 @@ def test_failed_call_is_logged_and_raised(tmp_path):
         pass
     record = json.loads(log.read_text())
     assert record["http_status"] == 404 and record["error"] == "HTTPStatusError"
+
+
+def test_model_override_is_sent_and_logged(tmp_path):
+    seen = {}
+
+    def groq(request):
+        seen["model"] = json.loads(request.content)["model"]
+        return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
+
+    log = tmp_path / "l.jsonl"
+    chat([{"role": "user", "content": "hi"}], model="other/model", settings=FAKE_SETTINGS, log_path=log,
+         limiter=no_limits(), client=httpx.Client(transport=httpx.MockTransport(groq)))
+    assert seen["model"] == "other/model"
+    assert json.loads(log.read_text())["model"] == "other/model"
+
+
+def test_each_model_gets_its_own_limiter():
+    from app.llm import get_limiter
+    assert get_limiter("a/model") is get_limiter("a/model")
+    assert get_limiter("a/model") is not get_limiter("b/model")

@@ -21,15 +21,14 @@ from app.ratelimit import RateLimiter, default_limiter, estimate_tokens
 LOG_PATH = Path(__file__).resolve().parents[1] / "results" / "llm_calls.jsonl"
 MAX_429_RETRIES = 3
 
-_limiter: RateLimiter | None = None
+_limiters: dict[str, RateLimiter] = {}
 
 
-def get_limiter() -> RateLimiter:
-    """One shared limiter per process, so all callers (API, scripts) share the same budget."""
-    global _limiter
-    if _limiter is None:
-        _limiter = default_limiter()
-    return _limiter
+def get_limiter(model: str) -> RateLimiter:
+    """One limiter per model per process: Groq counts free-plan limits separately for each model."""
+    if model not in _limiters:
+        _limiters[model] = default_limiter()
+    return _limiters[model]
 
 
 def build_request_body(messages: list[dict], model: str, temperature: float) -> dict:
@@ -55,6 +54,7 @@ def chat(
     messages: list[dict],
     temperature: float = 0.0,
     purpose: str = "unspecified",
+    model: str | None = None,
     settings: Settings | None = None,
     client: httpx.Client | None = None,
     log_path: Path | None = LOG_PATH,
@@ -64,16 +64,18 @@ def chat(
 
     temperature=0 by default so answers are as repeatable as the API allows.
     `purpose` says which part of the system made the call (e.g. "rag_answer").
+    `model` overrides LLM_MODEL from .env (e.g. the synthetic generator uses a different model).
     `client`, `log_path` and `limiter` can be injected so tests never hit the real API,
     the real log file, or real waiting.
     Calls wait for room under the free-plan limits; a 429 is retried after `retry-after` seconds.
     """
-    limiter = limiter or get_limiter()
     settings = settings or get_settings()
-    body = build_request_body(messages, settings.llm_model, temperature)
+    model = model or settings.llm_model
+    limiter = limiter or get_limiter(model)
+    body = build_request_body(messages, model, temperature)
     headers = {"Authorization": f"Bearer {settings.groq_api_key}"}
     record = {"ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-              "purpose": purpose, "model": settings.llm_model, "temperature": temperature}
+              "purpose": purpose, "model": model, "temperature": temperature}
     own_client = client is None
     client = client or httpx.Client(timeout=60)
     start = time.perf_counter()
