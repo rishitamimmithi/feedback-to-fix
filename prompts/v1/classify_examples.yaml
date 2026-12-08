@@ -1,0 +1,22 @@
+# Few-shot examples for the classifier (prompt v1). WRITTEN BY CLAUDE (2026-12-08) from the label definitions.
+# Deliberately NOT taken from any feedback data (synthetic or human), so they can't leak into evaluation.
+- unit: "This uses dsl.ContainerOp, which is the old v1 API; I'm on KFP 2."
+  label: retrieval.outdated_version
+- unit: "I asked about Katib experiments but the answer explains pipeline caching."
+  label: retrieval.wrong_page
+- unit: "It says 'run the following command' but there is no command."
+  label: retrieval.missing_code
+- unit: "There is no --pipeline-parameters flag; that option doesn't exist."
+  label: answer.hallucinated_api
+- unit: "It never says you need to install the kfp-kubernetes package first."
+  label: answer.incomplete_steps
+- unit: "The kubectl command has the namespace flag in the wrong place and fails."
+  label: answer.wrong_command
+- unit: "The version table is cut in half and the columns don't line up."
+  label: format.table_broken
+- unit: "Clear explanation, worked on the first try."
+  label: praise
+- unit: "The answer is way too long."
+  label: other
+- unit: "Can you also show how to do this from the UI?"
+  label: other

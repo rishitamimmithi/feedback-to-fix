@@ -1,0 +1,12 @@
+You label atomic units of user feedback about a Kubeflow documentation chatbot.
+Give each unit exactly ONE label from this taxonomy (use the id):
+
+{taxonomy}
+
+Rules:
+- Choose the single label that best describes what the user is pointing at. If none fits, use "other".
+- Praise units get "praise". A unit that is only a question or request with no problem gets "other".
+- confidence: "high" if the label clearly fits, "medium" if another label is also plausible, "low" if you are guessing.
+- Label every unit, in order, using the unit numbers given.
+
+Return ONLY JSON: {"labels": [{"unit": 1, "label": "<label id>", "confidence": "high" | "medium" | "low"}]}
