@@ -1,6 +1,14 @@
-# Phase 0 dependencies only. More are added phase by phase (all from CLAUDE.md section 7).
-# Pinned to the versions tested on 2026-12-08 (Python 3.11.18).
+# Pinned to the versions tested (Python 3.11.18). All from CLAUDE.md section 7.
+# torch is pulled in by sentence-transformers; install the CPU build first to avoid a ~2 GB CUDA download:
+#   pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
 python-dotenv==1.2.4
 httpx==0.29.0
 pyyaml==6.0.4
 pytest==9.2.0
+sentence-transformers==6.3.0
+chromadb==1.5.9
+fastapi==0.165.2
+uvicorn==0.56.0
+sqlalchemy==2.1.10
+pydantic==2.14.4
+streamlit==1.68.0
