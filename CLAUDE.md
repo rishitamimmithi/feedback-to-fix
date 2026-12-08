@@ -27,6 +27,7 @@ Read this file fully at the start of every session, then read PROGRESS.md and NO
   - small commits, one logical change each
 - **Nothing simulated in results.** Every number in README/PROGRESS must come from a real run. Label anything not re-run as UNVERIFIED.
 - **Synthetic data is always labelled synthetic** (a `source` field) and is never mixed into the human-labelled evaluation set.
+  - Until human data replaces it, synthetic data is for development only. Every file derived from it has "synthetic" in its path, and every result row from it in RESULTS_LOG/PROGRESS is marked "SYNTHETIC — not a headline result". `scripts/purge_synthetic.py` relies on this (plan in NOTES.md).
 - Keep code simple and readable over clever. Short functions, clear names, comments on the "why".
 
 **Proactively flag:** test-set leakage, tuning on the evaluation set, LLM-judge bias, results that look too clean, and too-small samples.

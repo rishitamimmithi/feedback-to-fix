@@ -28,7 +28,7 @@ def project(tmp_path):
     write(tmp_path, "data/processed/units_human_v1.jsonl", '{"feedback_id": "fb_0001"}\n')
     write(tmp_path, "results/run_2026-12-09/style_stats_human.json", '{"source": "human"}')
     write(tmp_path, "results/RESULTS_LOG.md",
-          f"| Date | Result | Status |\n|---|---|---|\n| d1 | synth kappa 0.5 | **{MARK}** |\n| d2 | human kappa 0.6 | headline |\n")
+          f"Rows marked **{MARK}** are synthetic (explanation text, not a result).\n\n| Date | Result | Status |\n|---|---|---|\n| d1 | synth kappa 0.5 | **{MARK}** |\n| d2 | human kappa 0.6 | headline |\n")
     write(tmp_path, "PROGRESS.md", f"| m | s | d |\n|---|---|---|\n| valid JSON — **{MARK}** | x | 1 |\n| human row | y | 2 |\n")
     return tmp_path
 

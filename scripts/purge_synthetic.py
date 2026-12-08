@@ -61,8 +61,11 @@ def find_synthetic_remnants(root: Path) -> list[tuple[str, str]]:
         if not p.exists() or "synthetic" in p.relative_to(root).as_posix().lower():
             continue
         text = p.read_text(encoding="utf-8", errors="ignore")
+        # The marker counts only in table rows: explanation text ("rows marked ... are synthetic") may mention it.
+        table_rows = "\n".join(line for line in text.splitlines() if line.lstrip().startswith("|"))
         for pat in CONTENT_PATTERNS:
-            if pat.search(text):
+            haystack = table_rows if pat.pattern == re.escape(MARKER) else text
+            if pat.search(haystack):
                 remnants.append((p.relative_to(root).as_posix(), f"content matches {pat.pattern!r}"))
                 break
     return remnants
