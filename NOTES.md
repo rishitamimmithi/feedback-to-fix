@@ -29,7 +29,7 @@ Exact model in use, as reported by Groq's API (checked 2026-12-08 13:34 UTC, `GE
 | Provider / endpoint | Groq, `https://api.groq.com/openai/v1/chat/completions` |
 | Model ID (in `.env` as `LLM_MODEL`) | `openai/gpt-oss-20b` |
 | Model ID echoed in the chat reply | `openai/gpt-oss-20b` |
-| `system_fingerprint` of that reply | `fp_f102a3179c` (changes if Groq updates the serving stack; re-check before final runs) |
+| `system_fingerprint` of that reply | `fp_f102a3179c`. Later calls the same day got `fp_feb9b278f1` and `fp_8b41efc9a3`, so it varies per call; it is logged per call in `results/llm_calls.jsonl` |
 | Display name / owner | GPT OSS 20B / OpenAI (model card: https://openai.com/index/gpt-oss-model-card) |
 | Hugging Face ID | `openai/gpt-oss-20b` |
 | Added to Groq (`created`) | 2025-08-05 (Unix 1754407957) |
@@ -40,3 +40,17 @@ Exact model in use, as reported by Groq's API (checked 2026-12-08 13:34 UTC, `GE
 | Our settings | `temperature=0` |
 
 Every run in `results/` should record the model ID and `system_fingerprint` it actually got.
+| 2026-12-08 | Baseline chunker is deliberately naive: code blocks split from their lead-in, heading prefix only on prose, long paragraphs/tables hard-cut at 1000 chars | A "good" chunker from the start | The project needs real, known bugs for feedback to point at and for Phase 6 fixes to flip. Each mirrors a docs-agent issue (#342, #295, #345/#333) |
+| 2026-12-08 | Group paragraphs inside a heading section up to 1000 chars | Fixed-size character chunks; semantic chunking | Paragraph grouping beat fixed-size in arXiv 2603.06976; 1000 matches docs-agent's chunk size; semantic chunking costs more and its gains are inconsistent |
+| 2026-12-08 | Embeddings: `all-MiniLM-L6-v2` (384-d, normalised), CPU-only torch | all-mpnet-base-v2 (docs-agent's model); bge-m3 | Smallest and fastest on a laptop. Limitation: it reads only the first ~256 tokens, so long code chunks (max 6,163 chars) are partly invisible to search |
+| 2026-12-08 | Chroma `PersistentClient` at `./chroma`, collection `docs_v0`, cosine | In-memory; Milvus like docs-agent | Persists between runs, needs no server. The name `v0` leaves room for fixed variants in Phase 6 |
+| 2026-12-08 | Retrieval takes an `embedder` function as an argument; tests use a hashed bag-of-words fake | Load the real model in tests | Unit tests run in seconds with no model download; the real model is exercised by the index build and diagnostic |
+| 2026-12-08 | Answer prompt stored in `prompts/v1/rag_answer_system.txt`; every answer row stores `rag_version` (`docs_v0+prompt_v1+k5`) | Prompt in code | CLAUDE.md asks for logged prompts; rag_version lets later phases separate feedback on the baseline from feedback on fixed versions |
+| 2026-12-08 | No LLM call when retrieval returns nothing (fixed "could not find" answer) | Call the LLM anyway | Nothing to ground the answer on; avoids a guaranteed hallucination and a wasted call |
+| 2026-12-08 | Integer ids for answers/feedback; `chunk_ids` stored as JSON; `CHECK` constraints on rating and source; SQLite foreign keys turned on | UUIDs; validation only in the API | Simple to read; the DB itself rejects bad rows (Phase 2 scripts may write directly) |
+| 2026-12-08 | Empty comment / edited answer from the UI is stored as NULL | Store "" | Later phases count "feedback with a comment"; "" would inflate that |
+| 2026-12-08 | `/themes` and `/tests/report` endpoints postponed | Stub them now | They need Phase 5/6 data; empty stubs add nothing |
+| 2026-12-08 | UI calls the API over HTTP (`app/ui/client.py`) instead of importing the RAG | Streamlit calls RAG directly | Same path real users and Phase 2 scripts take; UI testable with Streamlit AppTest by faking two functions |
+| 2026-12-08 | The end-to-end check wrote 2 answers + 1 feedback row marked `source=human` although Claude wrote them. Moved the DB to `results/run_2026-12-08/e2e_smoke_NOT_HUMAN.db` (not deleted, not in git) | Delete the rows; leave them | Keeps the real `feedback.db` free of fake "human" data, without deleting anything. **Rule for later:** automated checks use a separate `DATABASE_URL` |
+| 2026-12-08 | Retrieval diagnostic questions (`data/questions/diagnostic_dev.txt`, 20) are a DEV set | Use them for final fix numbers | Phase 6 fixes will be built while looking at these, so final before/after numbers need a separate, later-written question set (avoid tuning on the eval set) |
+| 2026-12-08 | Groq `system_fingerprint` varies call to call, so record it per call (llm_calls.jsonl) rather than once | Record once in the model record | Seen 3 different fingerprints in one day; per-call logging is the only honest record |
