@@ -9,6 +9,7 @@ results/llm_calls.jsonl, so any number we report can be traced to real calls.
 """
 
 import json
+import os
 import re
 import time
 from datetime import datetime, timezone
@@ -25,6 +26,12 @@ MAX_429_RETRIES = 3
 # A 429 asking us to wait longer than this is a daily limit, not a per-minute one: stop the run
 # (resumable) instead of sleeping for hours. Seen 2026-12-08: retry-after of 4-7 min per call after ~318k tokens/24h.
 MAX_RETRY_WAIT_S = 120.0
+
+
+def max_retry_wait() -> float:
+    """LLM_MAX_RETRY_WAIT (seconds) overrides the default for small runs that may as well wait for
+    Groq's token bucket to refill (~2.3 tokens/s on the free plan) instead of stopping."""
+    return float(os.getenv("LLM_MAX_RETRY_WAIT", MAX_RETRY_WAIT_S))
 
 _limiters: dict[str, RateLimiter] = {}
 
@@ -125,7 +132,7 @@ def chat(
             record["retries_429"] = attempt + 1
             record["retry_after_s"] = pause
             record["limit_message"] = limit_message(response)
-            if pause > MAX_RETRY_WAIT_S:
+            if pause > max_retry_wait():
                 raise RateLimitTooLong(f"Groq asked to wait {pause:.0f}s: {record['limit_message']}")
             limiter.sleep(pause)
         record["http_status"] = response.status_code

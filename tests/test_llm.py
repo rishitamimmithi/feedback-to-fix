@@ -126,3 +126,15 @@ def test_429_on_every_retry_is_resumable_not_a_crash(tmp_path):
     with pytest.raises(RateLimitTooLong, match="still rate limited"):
         chat([{"role": "user", "content": "hi"}], settings=FAKE_SETTINGS, client=client, log_path=tmp_path / "c.jsonl",
              limiter=RateLimiter(rpm=1000, tpm=10**9, sleep=lambda s: None))
+
+
+def test_max_retry_wait_can_be_raised_for_small_runs(tmp_path, monkeypatch):
+    from app.ratelimit import RateLimiter
+    monkeypatch.setenv("LLM_MAX_RETRY_WAIT", "600")
+    slept = []
+    replies = iter([httpx.Response(429, headers={"retry-after": "253"}, json={"error": {"message": "tokens per day"}}),
+                    httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}], "usage": {"total_tokens": 5}})])
+    out = chat([{"role": "user", "content": "hi"}], settings=FAKE_SETTINGS, log_path=tmp_path / "c.jsonl",
+               limiter=RateLimiter(rpm=1000, tpm=10**9, sleep=slept.append),
+               client=httpx.Client(transport=httpx.MockTransport(lambda r: next(replies))))
+    assert out == "ok" and 253.0 in slept          # waited instead of stopping
