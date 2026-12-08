@@ -159,10 +159,11 @@ def apply_decisions(proposals_doc: dict, tax: dict, today: str) -> dict:
 
 # ---------- CLI ----------
 
-def propose(source: str, chat_fn: Callable) -> Path:
+def propose(source: str, chat_fn: Callable, units_file: str | None = None) -> Path:
     from app.rag.embed import get_embedder
     from app.taxonomy import load_taxonomy
-    records = [json.loads(l) for l in (ROOT / "data" / "processed" / f"units_{source}_v1.jsonl").read_text().splitlines()]
+    from pipeline.units import load_units, variant
+    records = load_units(source, units_file, ROOT)
     tax = load_taxonomy()
     candidates = select_candidates(records)
     vectors = np.array(get_embedder()([c["text"] for c in candidates]))
@@ -170,7 +171,8 @@ def propose(source: str, chat_fn: Callable) -> Path:
     names = [name_cluster(c, tax, chat_fn).value for c in clusters]
     doc = build_proposals(clusters, noise, names, source, tax)
     doc["candidates"] = len(candidates)
-    out = ROOT / "results" / f"run_{date.today().isoformat()}" / f"phase5_proposals_{source}.yaml"
+    doc["units_file"] = units_file or f"units_{source}_v1.jsonl"
+    out = ROOT / "results" / f"run_{date.today().isoformat()}" / f"phase5_proposals_{source}{variant(source, units_file)}.yaml"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(yaml.safe_dump(doc, sort_keys=False, allow_unicode=True, width=120), encoding="utf-8")
     print(f"{len(candidates)} candidates -> {len(clusters)} clusters + {len(noise)} noise units. Wrote {out}")
@@ -196,6 +198,7 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("propose")
     p.add_argument("--source", choices=["synthetic", "human"], required=True)
+    p.add_argument("--units-file", default=None, help="units file in data/processed/ (e.g. a --reclassify output)")
     a = sub.add_parser("apply")
     a.add_argument("proposals")
     args = ap.parse_args()
@@ -203,7 +206,8 @@ def main() -> None:
         from app.llm import chat
         from app.ratelimit import exit_if_rate_limited
         # ~1 call per cluster, so a stopped run simply starts again from the top
-        exit_if_rate_limited(lambda: propose(args.source, chat), f"python -m pipeline.discover propose --source {args.source}")
+        exit_if_rate_limited(lambda: propose(args.source, chat, args.units_file),
+                             f"python -m pipeline.discover propose --source {args.source}")
     else:
         apply(Path(args.proposals))
 

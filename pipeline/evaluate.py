@@ -225,10 +225,9 @@ def run(source: str, side: str, final: bool, n_boot: int = 2000, units_file: str
     gold_units, gold_items = load_gold(gold_path(source))
     if not gold_units:
         raise SystemExit(f"No gold labels for {source} yet: run scripts/label_units.py --source {source}.")
-    units_path = ROOT / "data" / "processed" / (units_file or f"units_{source}_v1.jsonl")
-    if f"units_{source}_" not in units_path.name:
-        raise SystemExit(f"{units_path.name} is not a {source} units file")
-    records = [json.loads(l) for l in units_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+    from pipeline.units import load_units, units_path as _units_path, variant
+    units_path = _units_path(source, units_file, ROOT)
+    records = load_units(source, units_file, ROOT)
     tax = load_taxonomy()
     problem_labels = [l for l in label_ids(tax) if l != PRAISE]
 
@@ -256,8 +255,7 @@ def run(source: str, side: str, final: bool, n_boot: int = 2000, units_file: str
 
     out_dir = ROOT / "results" / f"run_{report['report_date']}"
     out_dir.mkdir(parents=True, exist_ok=True)
-    suffix = "" if units_file is None else "_" + units_path.stem.replace(f"units_{source}_", "")
-    out = out_dir / f"phase4_{source}_{side}{suffix}.json"
+    out = out_dir / f"phase4_{source}_{side}{variant(source, units_file)}.json"
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if side == "heldout":   # every look at held-out is recorded, so peeking would be visible
         # synthetic looks go to their own file, so purge_synthetic.py can delete it without editing an audit log

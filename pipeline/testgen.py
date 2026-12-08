@@ -130,14 +130,16 @@ def append_cache(path: Path, row: dict) -> None:
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
-def generate(source: str, chat_fn: Callable, max_questions: int | None = None) -> dict:
+def generate(source: str, chat_fn: Callable, max_questions: int | None = None, units_file: str | None = None) -> dict:
     from app.feedback.load import load_human, load_synthetic
     items = {i.id: i for i in (load_synthetic() if source == "synthetic" else load_human())}
-    records = [json.loads(l) for l in (ROOT / "data" / "processed" / f"units_{source}_v1.jsonl").read_text().splitlines()]
+    from pipeline.units import load_units, variant
+    records = load_units(source, units_file, ROOT)
     pages = load_pages()
     folder_list = folders(pages)
     valid, rejected, failed_calls = [], [], 0
-    cache_path = ROOT / "regression_tests" / source / f"generated_{PROMPT_VERSION}.jsonl"
+    # cache per units file: tests generated from old labels must not be reused for re-classified units
+    cache_path = ROOT / "regression_tests" / source / f"generated_{PROMPT_VERSION}{variant(source, units_file)}.jsonl"
     cache = load_cache(cache_path)
     groups = group_problems(records, items)
     chosen = set(select_questions(groups, max_questions))
@@ -161,6 +163,7 @@ def generate(source: str, chat_fn: Callable, max_questions: int | None = None) -
     out_dir = ROOT / "regression_tests" / source
     out_dir.mkdir(parents=True, exist_ok=True)
     header = {"source": source, "generated": date.today().isoformat(), "prompt_version": PROMPT_VERSION,
+              "units_file": units_file or f"units_{source}_v1.jsonl",
               "questions_used": f"{len(chosen)} of {len(groups)} questions with problem units"}
     if source == "synthetic":
         header["status"] = "SYNTHETIC — not a headline result"
@@ -176,10 +179,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", choices=["synthetic", "human"], required=True)
     ap.add_argument("--max-questions", type=int, default=None, help="spend LLM calls on at most N questions")
+    ap.add_argument("--units-file", default=None, help="units file in data/processed/ (e.g. a --reclassify output)")
     args = ap.parse_args()
     from app.llm import chat
     from app.ratelimit import exit_if_rate_limited
-    exit_if_rate_limited(lambda: generate(args.source, chat, args.max_questions),
+    exit_if_rate_limited(lambda: generate(args.source, chat, args.max_questions, args.units_file),
                          f"python -m pipeline.testgen --source {args.source}")
 
 
