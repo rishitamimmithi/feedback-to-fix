@@ -128,3 +128,16 @@ def test_quit_while_labelling_a_missed_point_stops_and_keeps_the_item_open(tmp_p
     p, _ = run(["s"], ["dropped point", ""], out, queue)          # next session: drop it, finish
     _, items = load_gold(out)
     assert items["fb_2"]["missed"] == [] and p["items_done"] == 1
+
+
+def test_units_whose_text_changed_are_asked_again(tmp_path):
+    out = tmp_path / "labels_human.jsonl"
+    queue = [e for e in build_queue(RECORDS, ITEMS) if e["feedback_id"] == "fb_2"]
+    run(["3"], [""], out, queue)
+    assert json.loads(out.read_text().splitlines()[0])["unit_text"] == "Great answer."
+    queue[0]["units"][0]["text"] = "Great answer, but slow."            # decomposition re-run
+    p, shown = run(["9", "4"], [""], out, queue)                          # 9 = unknown key, 4 = other
+    assert "changed text since labelling" in shown and "Great answer, but slow." in shown
+    units, items = load_gold(out)
+    assert units["fb_2_u1"]["label"] == "other" and units["fb_2_u1"]["unit_text"] == "Great answer, but slow."
+    assert p["items_done"] == 1

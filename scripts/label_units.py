@@ -82,14 +82,23 @@ def run_session(queue: list[dict], tax: dict, out: Path, read_key=read_key_tty, 
     """Label every unfinished item in `queue`, appending rows to `out`. Returns the final progress."""
     keys = label_keys(tax)
     gold_units, gold_items = load_gold(out)
+    # A gold label belongs to a unit's TEXT. If decomposition was re-run and a unit id now has different
+    # text, its old label is stale: ask again (and reopen the item for missed points).
+    current = {u["unit_id"]: u["text"] for e in queue for u in e["units"]}
+    stale = [uid for uid, g in gold_units.items() if uid in current and g.get("unit_text") not in (None, current[uid])]
+    for uid in stale:
+        gold_units.pop(uid)
+        gold_items.pop(uid.rsplit("_u", 1)[0], None)
     base = {"labeller": labeller, "taxonomy_version": tax["version"]}
 
     def unit_row(entry, unit, label, valid):
-        return {"type": "unit", "unit_id": unit["unit_id"], "feedback_id": entry["feedback_id"],
+        return {"type": "unit", "unit_id": unit["unit_id"], "unit_text": unit["text"], "feedback_id": entry["feedback_id"],
                 "question": entry["question"], "side": entry["side"], "source": entry["source"],
                 "label": label, "valid": valid, "labelled_at": now(), **base}
 
     p = progress(queue, gold_units, gold_items)
+    if stale:
+        show(f"{len(stale)} labelled units changed text since labelling and will be asked again.")
     show(f"Gold labels -> {out}\nDone so far: {p['units_done']}/{p['units_total']} units, "
          f"{p['items_done']}/{p['items_total']} items. Labels:\n{legend(keys)}\n")
 

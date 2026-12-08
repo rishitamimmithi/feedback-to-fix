@@ -84,9 +84,9 @@ def test_decomposition_precision_recall_by_hand():
 
 def test_join_skips_invalid_units_and_refuses_a_changed_split():
     q = "How do I compile a pipeline?"
-    records = [{"units": [{"unit_id": "u1", "few_shot": {"label": "a"}},
-                          {"unit_id": "u2", "few_shot": {"label": "b"}},
-                          {"unit_id": "u3", "few_shot": {"label": "a"}}]}]
+    records = [{"units": [{"unit_id": "u1", "text": "t1", "few_shot": {"label": "a"}},
+                          {"unit_id": "u2", "text": "t2", "few_shot": {"label": "b"}},
+                          {"unit_id": "u3", "text": "t3", "few_shot": {"label": "a"}}]}]
     gold = {"u1": {"question": q, "side": side_of(q), "label": "a", "valid": True},
             "u2": {"question": q, "side": side_of(q), "label": None, "valid": False}}   # u3 not labelled
     rows = ev.join_rows(records, gold, "few_shot")
@@ -144,3 +144,13 @@ def test_run_end_to_end_with_heldout_guard_and_access_log(tmp_path, monkeypatch)
     log = (tmp_path / "results" / "heldout_access_log.jsonl").read_text().splitlines()
     assert len(log) == 1 and json.loads(log[0])["source"] == "synthetic"
     assert held["decomposition"]["units_reviewed"] == 4             # held-out units only
+
+
+def test_join_refuses_a_gold_label_given_to_different_text():
+    q = "How do I compile a pipeline?"
+    records = [{"units": [{"unit_id": "u1", "text": "new text after re-decomposing", "few_shot": {"label": "a"}}]}]
+    gold = {"u1": {"question": q, "side": side_of(q), "label": "a", "valid": True, "unit_text": "old text"}}
+    with pytest.raises(ValueError, match="different text"):
+        ev.join_rows(records, gold, "few_shot")
+    gold["u1"]["unit_text"] = "new text after re-decomposing"
+    assert len(ev.join_rows(records, gold, "few_shot")) == 1

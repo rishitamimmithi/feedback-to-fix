@@ -176,6 +176,9 @@ def join_rows(records: list[dict], gold_units: dict, setup: str) -> list[dict]:
             g = gold_units.get(u["unit_id"])
             if not g or g.get("valid") is not True:
                 continue
+            if g.get("unit_text") not in (None, u["text"]):
+                raise ValueError(f"{u['unit_id']}: gold label was given to different text ({g['unit_text']!r}, now "
+                                 f"{u['text']!r}). Decomposition changed after labelling: re-label first.")
             side = side_of(g["question"])
             if side != g["side"]:
                 raise ValueError(f"{u['unit_id']}: labelled as {g['side']} but the split now says {side}. "
@@ -188,7 +191,7 @@ def join_rows(records: list[dict], gold_units: dict, setup: str) -> list[dict]:
     return rows
 
 
-def run(source: str, side: str, final: bool, n_boot: int = 2000) -> dict:
+def run(source: str, side: str, final: bool, n_boot: int = 2000, units_file: str | None = None) -> dict:
     from app.taxonomy import label_ids, load_taxonomy
     from pipeline.gold import gold_path, load_gold
     from pipeline.split import questions_on_both_sides
@@ -198,13 +201,17 @@ def run(source: str, side: str, final: bool, n_boot: int = 2000) -> dict:
     gold_units, gold_items = load_gold(gold_path(source))
     if not gold_units:
         raise SystemExit(f"No gold labels for {source} yet: run scripts/label_units.py --source {source}.")
-    units_file = ROOT / "data" / "processed" / f"units_{source}_v1.jsonl"
-    records = [json.loads(l) for l in units_file.read_text(encoding="utf-8").splitlines() if l.strip()]
+    units_path = ROOT / "data" / "processed" / (units_file or f"units_{source}_v1.jsonl")
+    if f"units_{source}_" not in units_path.name:
+        raise SystemExit(f"{units_path.name} is not a {source} units file")
+    records = [json.loads(l) for l in units_path.read_text(encoding="utf-8").splitlines() if l.strip()]
     tax = load_taxonomy()
     problem_labels = [l for l in label_ids(tax) if l != PRAISE]
 
+    prompts = sorted({r.get("classify_prompt") for r in records})
     report = {"source": source, "side": side, "report_date": date.today().isoformat(),
-              "taxonomy_version": tax["version"], "setups": {}}
+              "taxonomy_version": tax["version"], "units_file": units_path.name, "classify_prompts": prompts,
+              "setups": {}}
     for setup in SETUPS:
         rows = join_rows(records, gold_units, setup)
         split = {"dev": [r for r in rows if r["side"] == "dev"], "heldout": [r for r in rows if r["side"] == "heldout"]}
@@ -224,7 +231,8 @@ def run(source: str, side: str, final: bool, n_boot: int = 2000) -> dict:
 
     out_dir = ROOT / "results" / f"run_{report['report_date']}"
     out_dir.mkdir(parents=True, exist_ok=True)
-    out = out_dir / f"phase4_{source}_{side}.json"
+    suffix = "" if units_file is None else "_" + units_path.stem.replace(f"units_{source}_", "")
+    out = out_dir / f"phase4_{source}_{side}{suffix}.json"
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if side == "heldout":   # every look at held-out is recorded, so peeking would be visible
         with open(ROOT / "results" / "heldout_access_log.jsonl", "a", encoding="utf-8") as f:
@@ -240,8 +248,11 @@ def main() -> None:
     ap.add_argument("--source", choices=["human", "synthetic"], required=True)
     ap.add_argument("--side", choices=["dev", "heldout"], default="dev")
     ap.add_argument("--final", action="store_true", help="required for --side heldout")
+    ap.add_argument("--units-file", default=None,
+                    help="predictions file in data/processed/ (default units_<source>_v1.jsonl), "
+                         "e.g. a --reclassify output")
     args = ap.parse_args()
-    report = run(args.source, args.side, args.final)
+    report = run(args.source, args.side, args.final, units_file=args.units_file)
     for setup, r in report["setups"].items():
         h = r["headline_problem_labels"]
         ci = h.get("ci95_question_bootstrap", {})
