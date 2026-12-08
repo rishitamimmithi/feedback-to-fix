@@ -69,14 +69,22 @@ def test_answer_skips_llm_when_nothing_retrieved():
     assert generate_answer("q", [], chat_fn=must_not_be_called) == NO_CONTEXT_ANSWER
 
 
-def test_answer_calls_llm_with_purpose(collection):
+def test_answer_sends_the_retrieved_chunks_and_question_to_the_llm(collection):
+    # What matters is what reaches the model: the chunks retrieval actually found (ids for citations,
+    # full text for grounding) and the question; not what a fake returns.
     seen = {}
-    def fake_chat(messages, purpose):
-        seen["purpose"] = purpose
-        return "use compiler.Compiler() [p1.md#000]"
-    chunks = retrieve("compile", collection, fake_embedder, k=1)
-    assert generate_answer("compile?", chunks, chat_fn=fake_chat).startswith("use compiler")
+    def recording_chat(messages, purpose):
+        seen.update(messages=messages, purpose=purpose)
+        return "unused"
+    chunks = retrieve("compile the pipeline", collection, fake_embedder, k=2)
+    generate_answer("How do I compile the pipeline?", chunks, chat_fn=recording_chat)
+    sent = "\n".join(m["content"] for m in seen["messages"])
     assert seen["purpose"] == "rag_answer"
+    for c in chunks:                                    # every retrieved chunk, by id and full text
+        assert c.id in sent and c.text in sent
+    assert "How do I compile the pipeline?" in sent
+    not_retrieved = {"p1.md#000", "p2.md#000", "p3.md#000"} - {c.id for c in chunks}
+    assert all(cid not in sent for cid in not_retrieved)   # nothing that wasn't retrieved
 
 
 def test_diagnostic_counts_versions_and_orphan_lead_ins(tmp_path):
