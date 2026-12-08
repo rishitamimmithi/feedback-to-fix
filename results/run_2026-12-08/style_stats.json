@@ -1,0 +1,19 @@
+{
+  "run_date": "2026-12-08",
+  "human": "no data yet",
+  "synthetic": {
+    "n_items": 140,
+    "pct_with_comment": 99.3,
+    "comment_chars_median": 172,
+    "comment_chars_mean": 254.6,
+    "pct_comments_with_please": 1.4,
+    "pct_comments_multiline": 5.0,
+    "pct_comments_all_lowercase": 66.2,
+    "pct_with_edited_answer": 24.3,
+    "ratings": {
+      "-1": 44,
+      "0": 40,
+      "1": 56
+    }
+  }
+}

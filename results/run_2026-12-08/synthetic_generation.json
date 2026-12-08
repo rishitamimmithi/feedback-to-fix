@@ -1,0 +1,14 @@
+{
+  "attempted": 134,
+  "valid_first_try": 134,
+  "valid_after_retry": 0,
+  "failed": 0,
+  "run_date": "2026-12-08",
+  "generator_model": "qwen/qwen3.8-27b",
+  "prompt_version": "v1",
+  "seed": 13,
+  "temperature": 0.9,
+  "per_answer": 2,
+  "questions": 70,
+  "total_items_in_file": 140
+}
