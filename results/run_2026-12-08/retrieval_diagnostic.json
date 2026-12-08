@@ -1,0 +1,422 @@
+{
+  "n_questions": 20,
+  "k": 5,
+  "top1_v1_legacy": 8,
+  "topk_v1_legacy_slots": 47,
+  "topk_slots": 100,
+  "questions_with_orphan_lead_in": 16,
+  "per_question": [
+    {
+      "question": "How do I install the Kubeflow Pipelines SDK?",
+      "top_ids": [
+        "pipelines/legacy-v1/sdk/component-development.md#001",
+        "pipelines/legacy-v1/sdk/sdk-overview.md#013",
+        "pipelines/legacy-v1/sdk/install-sdk.md#012",
+        "pipelines/legacy-v1/sdk/enviroment_variables.md#001",
+        "pipelines/legacy-v1/sdk/component-development.md#003"
+      ],
+      "versions": [
+        "v1-legacy",
+        "v1-legacy",
+        "v1-legacy",
+        "v1-legacy",
+        "v1-legacy"
+      ],
+      "orphan_lead_ins": [
+        "pipelines/legacy-v1/sdk/install-sdk.md#012"
+      ]
+    },
+    {
+      "question": "How do I compile a pipeline?",
+      "top_ids": [
+        "pipelines/user-guides/core-functions/cli.md#016",
+        "pipelines/user-guides/core-functions/cli.md#023",
+        "pipelines/user-guides/core-functions/cli.md#021",
+        "pipelines/legacy-v1/sdk/python-function-components.md#047",
+        "pipelines/legacy-v1/tutorials/api-pipelines.md#016"
+      ],
+      "versions": [
+        "v2",
+        "v2",
+        "v2",
+        "v1-legacy",
+        "v1-legacy"
+      ],
+      "orphan_lead_ins": [
+        "pipelines/user-guides/core-functions/cli.md#016",
+        "pipelines/user-guides/core-functions/cli.md#023",
+        "pipelines/legacy-v1/tutorials/api-pipelines.md#016"
+      ]
+    },
+    {
+      "question": "How do I submit a pipeline run from Python?",
+      "top_ids": [
+        "pipelines/legacy-v1/sdk/build-pipeline.md#038",
+        "pipelines/legacy-v1/tutorials/api-pipelines.md#012",
+        "pipelines/legacy-v1/sdk/python-function-components.md#048",
+        "pipelines/legacy-v1/sdk/build-pipeline.md#019",
+        "pipelines/user-guides/core-functions/run-a-pipeline.md#007"
+      ],
+      "versions": [
+        "v1-legacy",
+        "v1-legacy",
+        "v1-legacy",
+        "v1-legacy",
+        "v2"
+      ],
+      "orphan_lead_ins": [
+        "pipelines/user-guides/core-functions/run-a-pipeline.md#007"
+      ]
+    },
+    {
+      "question": "How do I create a component from a Python function?",
+      "top_ids": [
+        "pipelines/legacy-v1/sdk/python-function-components.md#010",
+        "pipelines/legacy-v1/sdk/python-function-components.md#006",
+        "pipelines/legacy-v1/sdk/python-function-components.md#041",
+        "pipelines/legacy-v1/sdk/python-function-components.md#013",
+        "pipelines/legacy-v1/sdk/python-function-components.md#039"
+      ],
+      "versions": [
+        "v1-legacy",
+        "v1-legacy",
+        "v1-legacy",
+        "v1-legacy",
+        "v1-legacy"
+      ],
+      "orphan_lead_ins": [
+        "pipelines/legacy-v1/sdk/python-function-components.md#041"
+      ]
+    },
+    {
+      "question": "How do I pass data between components?",
+      "top_ids": [
+        "pipelines/legacy-v1/sdk/build-pipeline.md#018",
+        "pipelines/user-guides/components/load-and-share-components.md#004",
+        "pipelines/user-guides/components/container-components.md#006",
+        "pipelines/user-guides/components/container-components.md#008",
+        "pipelines/reference/component-spec.md#027"
+      ],
+      "versions": [
+        "v1-legacy",
+        "v2",
+        "v2",
+        "v2",
+        "v2"
+      ],
+      "orphan_lead_ins": [
+        "pipelines/user-guides/components/load-and-share-components.md#004",
+        "pipelines/user-guides/components/container-components.md#006"
+      ]
+    },
+    {
+      "question": "How do I set environment variables on a task?",
+      "top_ids": [
+        "pipelines/user-guides/components/compose-components-into-pipelines.md#015",
+        "pipelines/user-guides/components/compose-components-into-pipelines.md#014",
+        "pipelines/user-guides/components/compose-components-into-pipelines.md#016",
+        "pipelines/user-guides/components/notebook-component.md#017",
+        "pipelines/user-guides/components/notebook-component.md#016"
+      ],
+      "versions": [
+        "v2",
+        "v2",
+        "v2",
+        "v2",
+        "v2"
+      ],
+      "orphan_lead_ins": []
+    },
+    {
+      "question": "How do I mount a volume in a pipeline step?",
+      "top_ids": [
+        "pipelines/legacy-v1/sdk/manipulate-resources.md#013",
+        "pipelines/legacy-v1/sdk/manipulate-resources.md#014",
+        "pipelines/legacy-v1/tutorials/api-pipelines.md#010",
+        "pipelines/legacy-v1/tutorials/api-pipelines.md#016",
+        "pipelines/legacy-v1/sdk/manipulate-resources.md#016"
+      ],
+      "versions": [
+        "v1-legacy",
+        "v1-legacy",
+        "v1-legacy",
+        "v1-legacy",
+        "v1-legacy"
+      ],
+      "orphan_lead_ins": [
+        "pipelines/legacy-v1/tutorials/api-pipelines.md#010",
+        "pipelines/legacy-v1/tutorials/api-pipelines.md#016"
+      ]
+    },
+    {
+      "question": "How do I set CPU and memory limits for a step?",
+      "top_ids": [
+        "pipelines/user-guides/components/compose-components-into-pipelines.md#017",
+        "pipelines/legacy-v1/tutorials/benchmark-examples.md#007",
+        "pipelines/concepts/pipeline.md#007",
+        "pipelines/user-guides/core-functions/dynamic-resource-allocation.md#000",
+        "pipelines/user-guides/migration.md#072"
+      ],
+      "versions": [
+        "v2",
+        "v1-legacy",
+        "v2",
+        "v2",
+        "v2"
+      ],
+      "orphan_lead_ins": []
+    },
+    {
+      "question": "How do I use a custom container image for a component?",
+      "top_ids": [
+        "pipelines/legacy-v1/sdk/component-development.md#021",
+        "pipelines/legacy-v1/sdk/component-development.md#017",
+        "pipelines/legacy-v1/sdk/component-development.md#019",
+        "pipelines/concepts/component.md#021",
+        "pipelines/user-guides/components/container-components.md#003"
+      ],
+      "versions": [
+        "v1-legacy",
+        "v1-legacy",
+        "v1-legacy",
+        "v2",
+        "v2"
+      ],
+      "orphan_lead_ins": [
+        "pipelines/user-guides/components/container-components.md#003"
+      ]
+    },
+    {
+      "question": "How do I run a step only if a condition is true?",
+      "top_ids": [
+        "pipelines/concepts/step.md#000",
+        "pipelines/user-guides/core-functions/control-flow.md#001",
+        "pipelines/legacy-v1/sdk/best-practices.md#009",
+        "pipelines/user-guides/core-functions/control-flow.md#004",
+        "pipelines/user-guides/components/lightweight-python-components.md#005"
+      ],
+      "versions": [
+        "v2",
+        "v2",
+        "v1-legacy",
+        "v2",
+        "v2"
+      ],
+      "orphan_lead_ins": [
+        "pipelines/user-guides/core-functions/control-flow.md#004",
+        "pipelines/user-guides/components/lightweight-python-components.md#005"
+      ]
+    },
+    {
+      "question": "How do I loop over a list of values in a pipeline?",
+      "top_ids": [
+        "pipelines/reference/component-spec.md#014",
+        "pipelines/user-guides/integrations/mlflow/pipeline-structure-in-mlflow.md#003",
+        "pipelines/reference/component-spec.md#026",
+        "pipelines/legacy-v1/sdk/component-development.md#009",
+        "pipelines/reference/component-spec.md#020"
+      ],
+      "versions": [
+        "v2",
+        "v2",
+        "v2",
+        "v1-legacy",
+        "v2"
+      ],
+      "orphan_lead_ins": [
+        "pipelines/reference/component-spec.md#014",
+        "pipelines/user-guides/integrations/mlflow/pipeline-structure-in-mlflow.md#003",
+        "pipelines/reference/component-spec.md#026",
+        "pipelines/reference/component-spec.md#020"
+      ]
+    },
+    {
+      "question": "How do I schedule a pipeline to run every day?",
+      "top_ids": [
+        "pipelines/user-guides/core-functions/run-a-pipeline.md#000",
+        "pipelines/interfaces.md#002",
+        "pipelines/legacy-v1/tutorials/api-pipelines.md#012",
+        "pipelines/concepts/run.md#001",
+        "pipelines/legacy-v1/tutorials/api-pipelines.md#014"
+      ],
+      "versions": [
+        "v2",
+        "v2",
+        "v1-legacy",
+        "v2",
+        "v1-legacy"
+      ],
+      "orphan_lead_ins": []
+    },
+    {
+      "question": "How do I use the KFP command line tool to list runs?",
+      "top_ids": [
+        "pipelines/user-guides/core-functions/cli.md#007",
+        "pipelines/user-guides/core-functions/cli.md#009",
+        "pipelines/user-guides/core-functions/run-a-pipeline.md#009",
+        "pipelines/user-guides/core-functions/cli.md#005",
+        "pipelines/user-guides/core-functions/run-a-pipeline.md#010"
+      ],
+      "versions": [
+        "v2",
+        "v2",
+        "v2",
+        "v2",
+        "v2"
+      ],
+      "orphan_lead_ins": []
+    },
+    {
+      "question": "How do I connect the client to a Kubeflow Pipelines endpoint?",
+      "top_ids": [
+        "pipelines/legacy-v1/sdk/python-function-components.md#007",
+        "pipelines/legacy-v1/sdk/build-pipeline.md#042",
+        "pipelines/legacy-v1/tutorials/api-pipelines.md#001",
+        "pipelines/legacy-v1/installation/standalone-deployment.md#034",
+        "pipelines/legacy-v1/tutorials/api-pipelines.md#018"
+      ],
+      "versions": [
+        "v1-legacy",
+        "v1-legacy",
+        "v1-legacy",
+        "v1-legacy",
+        "v1-legacy"
+      ],
+      "orphan_lead_ins": [
+        "pipelines/legacy-v1/installation/standalone-deployment.md#034"
+      ]
+    },
+    {
+      "question": "How do I save and pass a model file as an artifact?",
+      "top_ids": [
+        "pipelines/user-guides/data-handling/artifacts.md#002",
+        "pipelines/user-guides/data-handling/artifacts.md#010",
+        "pipelines/user-guides/data-handling/artifacts.md#003",
+        "pipelines/user-guides/data-handling/artifacts.md#006",
+        "pipelines/user-guides/data-handling/artifacts.md#015"
+      ],
+      "versions": [
+        "v2",
+        "v2",
+        "v2",
+        "v2",
+        "v2"
+      ],
+      "orphan_lead_ins": [
+        "pipelines/user-guides/data-handling/artifacts.md#010"
+      ]
+    },
+    {
+      "question": "How do I disable caching for a step?",
+      "top_ids": [
+        "pipelines/user-guides/core-functions/caching.md#012",
+        "pipelines/user-guides/core-functions/caching.md#006",
+        "pipelines/user-guides/core-functions/caching.md#004",
+        "pipelines/user-guides/core-functions/caching.md#008",
+        "pipelines/legacy-v1/overview/caching.md#003"
+      ],
+      "versions": [
+        "v2",
+        "v2",
+        "v2",
+        "v2",
+        "v1-legacy"
+      ],
+      "orphan_lead_ins": [
+        "pipelines/user-guides/core-functions/caching.md#012",
+        "pipelines/user-guides/core-functions/caching.md#006",
+        "pipelines/user-guides/core-functions/caching.md#008"
+      ]
+    },
+    {
+      "question": "How do I retry a failed task?",
+      "top_ids": [
+        "pipelines/user-guides/core-functions/control-flow.md#024",
+        "pipelines/legacy-v1/tutorials/api-pipelines.md#014",
+        "pipelines/user-guides/core-functions/control-flow.md#022",
+        "pipelines/user-guides/core-functions/control-flow.md#019",
+        "pipelines/user-guides/components/compose-components-into-pipelines.md#017"
+      ],
+      "versions": [
+        "v2",
+        "v1-legacy",
+        "v2",
+        "v2",
+        "v2"
+      ],
+      "orphan_lead_ins": [
+        "pipelines/user-guides/core-functions/control-flow.md#024",
+        "pipelines/user-guides/core-functions/control-flow.md#022"
+      ]
+    },
+    {
+      "question": "How do I install Kubeflow Pipelines on a Kubernetes cluster?",
+      "top_ids": [
+        "pipelines/legacy-v1/installation/standalone-deployment.md#002",
+        "pipelines/legacy-v1/installation/localcluster-deployment.md#045",
+        "pipelines/legacy-v1/installation/overview.md#002",
+        "pipelines/legacy-v1/sdk/component-development.md#001",
+        "pipelines/legacy-v1/installation/standalone-deployment.md#009"
+      ],
+      "versions": [
+        "v1-legacy",
+        "v1-legacy",
+        "v1-legacy",
+        "v1-legacy",
+        "v1-legacy"
+      ],
+      "orphan_lead_ins": [
+        "pipelines/legacy-v1/installation/localcluster-deployment.md#045",
+        "pipelines/legacy-v1/installation/standalone-deployment.md#009"
+      ]
+    },
+    {
+      "question": "How do I write a container component?",
+      "top_ids": [
+        "pipelines/user-guides/components/container-components.md#001",
+        "pipelines/legacy-v1/sdk/component-development.md#020",
+        "pipelines/user-guides/components/container-components.md#003",
+        "pipelines/user-guides/core-functions/cli.md#030",
+        "pipelines/legacy-v1/sdk/component-development.md#023"
+      ],
+      "versions": [
+        "v2",
+        "v1-legacy",
+        "v2",
+        "v2",
+        "v1-legacy"
+      ],
+      "orphan_lead_ins": [
+        "pipelines/user-guides/components/container-components.md#001",
+        "pipelines/user-guides/components/container-components.md#003",
+        "pipelines/user-guides/core-functions/cli.md#030"
+      ]
+    },
+    {
+      "question": "How do I use secrets in a pipeline?",
+      "top_ids": [
+        "pipelines/operator-guides/configure-object-store.md#028",
+        "pipelines/user-guides/components/compose-components-into-pipelines.md#010",
+        "pipelines/legacy-v1/tutorials/api-pipelines.md#010",
+        "pipelines/legacy-v1/tutorials/api-pipelines.md#016",
+        "pipelines/legacy-v1/tutorials/api-pipelines.md#012"
+      ],
+      "versions": [
+        "v2",
+        "v2",
+        "v1-legacy",
+        "v1-legacy",
+        "v1-legacy"
+      ],
+      "orphan_lead_ins": [
+        "pipelines/operator-guides/configure-object-store.md#028",
+        "pipelines/user-guides/components/compose-components-into-pipelines.md#010",
+        "pipelines/legacy-v1/tutorials/api-pipelines.md#010",
+        "pipelines/legacy-v1/tutorials/api-pipelines.md#016"
+      ]
+    }
+  ],
+  "run_date": "2026-12-08",
+  "collection": "docs_v0",
+  "questions_file": "data/questions/diagnostic_dev.txt"
+}
