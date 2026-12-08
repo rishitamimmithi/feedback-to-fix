@@ -35,7 +35,7 @@ Phase 0 — Setup: **DONE 2026-12-08** (waiting for "next" before Phase 1)
 - Nothing. Waiting for "next".
 
 ## Open bugs / questions
-- **Model choice:** this Groq key cannot use `llama-3.1-8b-instant` (`404 model_not_found`; `/models` lists no Llama chat model). Either enable Llama in the Groq console (that's Rishita's account) or set `LLM_MODEL=openai/gpt-oss-20b` in `.env`. Kubeflow docs-agent uses Llama-3.1-8B, so Llama would make findings transfer more directly.
+- **Model:** decided 2026-12-08: `openai/gpt-oss-20b` (Llama not available on this Groq key). Smoke re-run without override: answer printed; pytest 7 passed.
 - **Observation (smoke retriever, to be replaced in Phase 1):** for "How do I compile a pipeline with the KFP v2 SDK?", whole-page keyword counting picked `pipelines/user-guides/migration.md` and not `.../core-functions/compile-a-pipeline.md`. Raw term counts favour long pages. The answer was still correct because the migration page contains the compile snippet.
 - Kubeflow Trainer: only 3 overview pages; its full docs are on trainer.kubeflow.org (limitation).
 

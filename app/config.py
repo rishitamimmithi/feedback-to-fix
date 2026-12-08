@@ -30,7 +30,7 @@ def get_settings() -> Settings:
         )
     return Settings(
         groq_api_key=key,
-        llm_model=os.getenv("LLM_MODEL", "llama-3.1-8b-instant"),
+        llm_model=os.getenv("LLM_MODEL", "openai/gpt-oss-20b"),
         embed_model=os.getenv("EMBED_MODEL", "sentence-transformers/all-MiniLM-L6-v2"),
         database_url=os.getenv("DATABASE_URL", "sqlite:///feedback.db"),
     )
