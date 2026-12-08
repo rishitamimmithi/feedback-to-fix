@@ -3,7 +3,26 @@
 Claude updates this file at the start (plan) and end (checkpoint) of every phase.
 
 ## Current phase
-Phase 0 — Setup: **DONE 2026-12-08** (waiting for "next" before Phase 1)
+Phase 1 — Target RAG + API (started 2026-12-08)
+
+## Phase 1 plan (written 2026-12-08)
+**Build**
+1. `app/rag/chunker.py`: parse Hugo front matter, split by markdown headings, group paragraphs up to ~1000 chars. **Deliberately naive in three realistic ways** (these are the bugs later phases must catch):
+   - fenced code blocks become their own chunks, separate from the "run the following:" lead-in (docs-agent #342)
+   - only prose chunks get the heading prefix; code chunks have no context (docs-agent #295)
+   - oversized blocks (long tables) are cut at a fixed character size (docs-agent #345/#333)
+2. `app/rag/embed.py`: sentence-transformers `all-MiniLM-L6-v2`, normalised vectors.
+3. `app/rag/index.py`: build a Chroma collection `docs_v0` with metadata (path, version, section, title, heading, kind). Baseline retrieval ignores `version`: no version filter.
+4. `app/rag/retrieve.py`: top-k search. `app/rag/answer.py`: prompt with numbered chunks, the answer cites chunk ids. `app/rag/pipeline.py`: `ask(question)` = retrieve + answer.
+5. `app/llm.py`: log every call to `results/llm_calls.jsonl` (metadata only).
+6. `app/db/`: SQLAlchemy models `Answer` and `Feedback` on SQLite (`DATABASE_URL`).
+7. `app/api/main.py`: FastAPI `POST /ask`, `POST /feedback`, `GET /health`. `/themes` and `/tests/report` wait for Phases 5–6.
+8. `app/ui/app.py`: minimal Streamlit page that calls the API: ask, see sources, rate, comment, edit.
+9. `scripts/retrieval_diagnostic.py`: v1-legacy share in top-1/top-5 for version-neutral questions (Research idea).
+
+**Tests:** chunker rules (including the deliberate bugs), retrieval with a fake embedder and a temp Chroma, DB models, API routes with a fake RAG and in-memory SQLite, Streamlit AppTest for the UI flow.
+
+**Done when:** ask a question in the UI, rate it, see the row in the DB.
 
 ## Phase 0 plan (written 2026-12-08)
 **Build**
@@ -32,7 +51,7 @@ Phase 0 — Setup: **DONE 2026-12-08** (waiting for "next" before Phase 1)
   - Research mode (CLAUDE.md §12) added; 7 sources logged in RESEARCH.md
 
 ## In progress
-- Nothing. Waiting for "next".
+- Phase 1: see plan above.
 
 ## Open bugs / questions
 - **Model:** decided 2026-12-08: `openai/gpt-oss-20b` (Llama not available on this Groq key). Smoke re-run without override: answer printed; pytest 7 passed.
