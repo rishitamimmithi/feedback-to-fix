@@ -3,7 +3,7 @@
 Claude updates this file at the start (plan) and end (checkpoint) of every phase.
 
 ## Current phase
-Phase 2 — Collect feedback (started 2026-12-08)
+Phase 2 — Collect feedback: **BUILT 2026-12-08, waiting for human feedback** (done criterion: ≥100 human items, currently 0)
 
 ## Phase 2 plan (written 2026-12-08)
 **Build**
@@ -85,8 +85,19 @@ Phase 2 — Collect feedback (started 2026-12-08)
 .venv/bin/python scripts/retrieval_diagnostic.py  # retrieval checks, no LLM
 ```
 
+- Phase 2 (2026-12-08), built:
+  - 70 collection questions; UI with suggested questions, nickname, progress counter, neutral rater tip; `/stats`
+  - Groq free-plan rate limiter (per model); quarantine guard for test data; guarded feedback loader + human export
+  - **Synthetic set: 140 items** (qwen/qwen3.8-27b, 5 personas, seed 13), 140/140 valid JSON on the first try; ratings −1/0/+1 = 44/40/56
+  - Style stats (synthetic): median comment 172 chars, 1.4% "please", 5.0% multi-line, 24.3% with an edited answer
+  - pytest: **71 passed** (run 2026-12-08)
+  - UI round trip checked against the live API with a throwaway DB (not `feedback.db`)
+
 ## In progress
-- Phase 2: see plan above.
+- **Phase 2 human collection (Rishita + friends): 0 / 100.** Steps:
+  1. `.venv/bin/uvicorn app.api.main:app --port 8000` and `.venv/bin/streamlit run app/ui/app.py`
+  2. Send friends `data/feedback/RATER_INSTRUCTIONS.md`
+  3. When done: `.venv/bin/python scripts/export_feedback.py` then `.venv/bin/python scripts/style_stats.py`
 
 ## Open bugs / questions
 - **Model:** decided 2026-12-08: `openai/gpt-oss-20b` (Llama not available on this Groq key). Smoke re-run without override: answer printed; pytest 7 passed.
@@ -94,6 +105,10 @@ Phase 2 — Collect feedback (started 2026-12-08)
 - **Known baseline bugs, observed for real (dev set, n=20, run 2026-12-08):** v1-legacy is top-1 for 8/20 and fills 47/100 top-5 slots; 16/20 questions retrieve a lead-in without its code. "How do I compile a pipeline?" → invented `kfp compile ...` command (real: `kfp dsl compile --py`). Details in RESEARCH.md "Our findings".
 - Groq `system_fingerprint` varies per call → logged per call.
 - Long code chunks (up to 6,163 chars) exceed MiniLM's ~256-token window; only their start is embedded.
+- RAG says "couldn't find" on 10/59 questions labelled in-scope. Hand check of 3: one wrong label, one lead-in without its YAML, one intro-only chunk (RESEARCH.md).
+- Synthetic personas drift to long text (annoyed_user median 271.5 chars).
+- **Open (Rishita):** commit human feedback (friends' comments + nicknames) to git or keep it local? Currently ignored by git.
+- **Open (Rishita):** friends on other machines can't reach `localhost`. Options: they use your laptop, or run Streamlit on your LAN. Exposing it to the internet (e.g. a tunnel) is your call.
 - Automated end-to-end checks must use a separate `DATABASE_URL` so they never write `source=human` rows into the real DB.
 - Kubeflow Trainer: only 3 overview pages; its full docs are on trainer.kubeflow.org (limitation).
 
@@ -102,20 +117,27 @@ Phase 2 — Collect feedback (started 2026-12-08)
 |---|---|---|---|---|
 | Classifier accuracy / kappa | 2026-12-08 | 0 | Research (7 sources), docs snapshot, config + Groq client + smoke script, 7 unit tests passing, first real Groq answer. Python 3.11 installed via deadsnakes; Llama not available on the Groq key, so the smoke run used gpt-oss-20b. |
 | 2026-12-08 | 0→1 | New rules: checkpoints go to STUDY.md; human-style commits with no AI trailers (history rewritten locally, attribution turned off in user settings). Model fixed to openai/gpt-oss-20b. |
+| 2026-12-08 | 2 | Quarantine guard, free-plan limiter, #342 draft checklist (Rishita's requests). Research (2 papers read). Questions, UI for raters, export + loader, synthetic generator (140 items), style stats. Found and fixed rater-priming in UI tip; found my own curly-apostrophe analysis bug. Waiting for human feedback. |
 | 2026-12-08 | 1 | Research (5 sources incl. Rishita's own docs-agent issues), naive chunker, Chroma index, retrieval, cited answers, API, DB, UI, LLM log, retrieval diagnostic. 35 tests pass. Found an invented-command failure caused by tiny lead-in chunks; drafted a docs-agent comment. | |
 | Decomposition P / R | 2026-12-08 | 0 | Research (7 sources), docs snapshot, config + Groq client + smoke script, 7 unit tests passing, first real Groq answer. Python 3.11 installed via deadsnakes; Llama not available on the Groq key, so the smoke run used gpt-oss-20b. |
 | 2026-12-08 | 0→1 | New rules: checkpoints go to STUDY.md; human-style commits with no AI trailers (history rewritten locally, attribution turned off in user settings). Model fixed to openai/gpt-oss-20b. |
+| 2026-12-08 | 2 | Quarantine guard, free-plan limiter, #342 draft checklist (Rishita's requests). Research (2 papers read). Questions, UI for raters, export + loader, synthetic generator (140 items), style stats. Found and fixed rater-priming in UI tip; found my own curly-apostrophe analysis bug. Waiting for human feedback. |
 | 2026-12-08 | 1 | Research (5 sources incl. Rishita's own docs-agent issues), naive chunker, Chroma index, retrieval, cited answers, API, DB, UI, LLM log, retrieval diagnostic. 35 tests pass. Found an invented-command failure caused by tiny lead-in chunks; drafted a docs-agent comment. | |
 | Tests failing on baseline | 2026-12-08 | 0 | Research (7 sources), docs snapshot, config + Groq client + smoke script, 7 unit tests passing, first real Groq answer. Python 3.11 installed via deadsnakes; Llama not available on the Groq key, so the smoke run used gpt-oss-20b. |
 | 2026-12-08 | 0→1 | New rules: checkpoints go to STUDY.md; human-style commits with no AI trailers (history rewritten locally, attribution turned off in user settings). Model fixed to openai/gpt-oss-20b. |
+| 2026-12-08 | 2 | Quarantine guard, free-plan limiter, #342 draft checklist (Rishita's requests). Research (2 papers read). Questions, UI for raters, export + loader, synthetic generator (140 items), style stats. Found and fixed rater-priming in UI tip; found my own curly-apostrophe analysis bug. Waiting for human feedback. |
 | 2026-12-08 | 1 | Research (5 sources incl. Rishita's own docs-agent issues), naive chunker, Chroma index, retrieval, cited answers, API, DB, UI, LLM log, retrieval diagnostic. 35 tests pass. Found an invented-command failure caused by tiny lead-in chunks; drafted a docs-agent comment. | |
 | Tests fixed by RAG fixes | 2026-12-08 | 0 | Research (7 sources), docs snapshot, config + Groq client + smoke script, 7 unit tests passing, first real Groq answer. Python 3.11 installed via deadsnakes; Llama not available on the Groq key, so the smoke run used gpt-oss-20b. |
 | 2026-12-08 | 0→1 | New rules: checkpoints go to STUDY.md; human-style commits with no AI trailers (history rewritten locally, attribution turned off in user settings). Model fixed to openai/gpt-oss-20b. |
+| 2026-12-08 | 2 | Quarantine guard, free-plan limiter, #342 draft checklist (Rishita's requests). Research (2 papers read). Questions, UI for raters, export + loader, synthetic generator (140 items), style stats. Found and fixed rater-priming in UI tip; found my own curly-apostrophe analysis bug. Waiting for human feedback. |
 | 2026-12-08 | 1 | Research (5 sources incl. Rishita's own docs-agent issues), naive chunker, Chroma index, retrieval, cited answers, API, DB, UI, LLM log, retrieval diagnostic. 35 tests pass. Found an invented-command failure caused by tiny lead-in chunks; drafted a docs-agent comment. | |
 
 ## Interview practice questions
 - Phase 0: Why read the API key through one config module instead of `os.getenv` everywhere?
 - Phase 0: How do you unit-test code that calls a paid/remote LLM API without hitting the network?
+- Phase 2: Why generate synthetic feedback with a different model than the classifier?
+- Phase 2: Why is synthetic feedback never used for the headline accuracy number?
+- Phase 2: How do you stay inside an API's rate limits when calls have very different sizes?
 - Phase 1: Why would a 2-line "Compile pipelines / For example:" chunk outrank the real compile page?
 - Phase 1: Why store `rag_version` and `chunk_ids` with every answer?
 - Phase 1: How do you test a FastAPI route without the real RAG or a real database?
@@ -126,4 +148,5 @@ Phase 2 — Collect feedback (started 2026-12-08)
 |---|---|---|
 | 2026-12-08 | 0 | Research (7 sources), docs snapshot, config + Groq client + smoke script, 7 unit tests passing, first real Groq answer. Python 3.11 installed via deadsnakes; Llama not available on the Groq key, so the smoke run used gpt-oss-20b. |
 | 2026-12-08 | 0→1 | New rules: checkpoints go to STUDY.md; human-style commits with no AI trailers (history rewritten locally, attribution turned off in user settings). Model fixed to openai/gpt-oss-20b. |
+| 2026-12-08 | 2 | Quarantine guard, free-plan limiter, #342 draft checklist (Rishita's requests). Research (2 papers read). Questions, UI for raters, export + loader, synthetic generator (140 items), style stats. Found and fixed rater-priming in UI tip; found my own curly-apostrophe analysis bug. Waiting for human feedback. |
 | 2026-12-08 | 1 | Research (5 sources incl. Rishita's own docs-agent issues), naive chunker, Chroma index, retrieval, cited answers, API, DB, UI, LLM log, retrieval diagnostic. 35 tests pass. Found an invented-command failure caused by tiny lead-in chunks; drafted a docs-agent comment. |
