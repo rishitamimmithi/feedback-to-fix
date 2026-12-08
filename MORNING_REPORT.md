@@ -94,3 +94,12 @@ From `python scripts/llm_usage.py 2026-12-08T17:41:00 2026-12-09T02:30:00` (loca
 **Not done tonight:** completeness audit (§13 rule 3) for Phases 4–6; Phase 6 report and STUDY Phase 6 results; pushing (needs you).
 
 **Decisions waiting for you:** push (local main is a fast-forward of origin, no force needed); leave or rewrite the already-pushed #342 draft; review the new consent text before sending it; the local docs-agent hybrid draft (`drafts/`, reproduce first).
+
+## FINAL UPDATE 2026-12-09 04:05 IST (22:35 UTC)
+
+- **Phase 6 finished** (the limit had cleared by 22:31 UTC, much earlier than the "432m" message said). Full tests: baseline 1/6 pass, Fix A+B+C 2/6; 1 flip fail→pass (t_025, the baseline had refused); no retrieval check flipped. Two version questions still pull legacy-v1 chunks under A+B+C: Fix A's 0.10 penalty is too soft (RESEARCH.md "Our findings"). `results/run_2026-12-09/phase6_synthetic_report.json`. SYNTHETIC — not a headline result; n = 6, one answer per config.
+- **Completeness audit for Phases 4–7** written (AUDIT.md "Audit 2"). Still not done: human gold labels and agreement number, a second classifier model, `GET /themes` and `GET /tests/report`, Docker, CI seen on GitHub, push.
+- **Groq tonight, final** (`scripts/llm_usage.py 2026-12-08T17:41:00 2026-12-09T02:30:00`): 36 calls logged, 33 successful, 36,819 tokens, 3 stopped by the rate limit.
+- The Phase 6 run results came after independent review 2 and were not reviewed by it.
+
+**Next steps:** push (after your sign-in); decide on the #342 draft in history and the consent text; collect human feedback following `HUMAN_RUN.md`. One idea for the human run, needs your OK because it changes a fix: a hard v1 filter for version-neutral questions instead of Fix A's soft penalty.
