@@ -206,7 +206,7 @@ RAG architecture and failure modes, chunking, embeddings and vector search, stru
 ---
 
 ## 11. Current status
-Brief written. Next: Phase 0.
+Phase 0 done (2026-12-08). Next: Phase 1, after Rishita says "next".
 
 ---
 
