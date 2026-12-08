@@ -1,0 +1,58 @@
+{
+  "run_date": "2026-12-08",
+  "source": "synthetic",
+  "items": 3,
+  "items_with_units": 3,
+  "units": 11,
+  "units_per_item_mean": 3.67,
+  "polarity": {
+    "praise": 6,
+    "neutral": 1,
+    "problem": 4
+  },
+  "json_validity": {
+    "decompose": {
+      "calls": 3,
+      "valid_first_try": 3,
+      "valid_after_retry": 0,
+      "failed": 0,
+      "invalid_first_try_rate": 0.0
+    },
+    "zero_shot": {
+      "calls": 3,
+      "valid_first_try": 3,
+      "valid_after_retry": 0,
+      "failed": 0,
+      "invalid_first_try_rate": 0.0
+    },
+    "few_shot": {
+      "calls": 3,
+      "valid_first_try": 3,
+      "valid_after_retry": 0,
+      "failed": 0,
+      "invalid_first_try_rate": 0.0
+    }
+  },
+  "labels_few_shot": {
+    "praise": 6,
+    "answer.incomplete_steps": 2,
+    "other": 1,
+    "retrieval.outdated_version": 1,
+    "retrieval.missing_code": 1
+  },
+  "labels_zero_shot": {
+    "praise": 6,
+    "answer.incomplete_steps": 2,
+    "other": 1,
+    "retrieval.wrong_page": 1,
+    "retrieval.missing_code": 1
+  },
+  "setup_agreement": {
+    "n": 11,
+    "percent": 90.9,
+    "cohen_kappa": 0.861,
+    "note": "zero-shot vs few-shot: a STABILITY check, not accuracy (no gold labels)"
+  },
+  "low_confidence_units": 1,
+  "status": "SYNTHETIC \u2014 not a headline result"
+}
