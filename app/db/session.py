@@ -8,6 +8,14 @@ from app.data_guard import check_not_quarantined
 from app.db.models import Base
 
 
+def normalize_postgres_url(url: str) -> str:
+    """Use the psycopg 3 driver: SQLAlchemy reads a bare postgresql:// URL as the older psycopg2."""
+    for prefix in ("postgresql://", "postgres://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
+
 def make_engine(url: str):
     check_not_quarantined(url)  # never open test-only DBs like e2e_smoke_NOT_HUMAN.db
     if url.startswith("sqlite"):
@@ -23,7 +31,8 @@ def make_engine(url: str):
             dbapi_conn.execute("PRAGMA foreign_keys=ON")
 
         return engine
-    return create_engine(url)
+    # pre_ping: a server restart (e.g. docker compose restart) shouldn't leave dead pooled connections
+    return create_engine(normalize_postgres_url(url), pool_pre_ping=True)
 
 
 def init_db(engine) -> None:
