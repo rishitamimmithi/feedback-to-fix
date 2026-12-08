@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from app.feedback.schema import FeedbackItem
 from app.structured import StructuredResult, call_structured
 
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"  # v1 over-split thanks/background and echoed corrected answers (pilot, 2026-12-08)
 PROMPT = Path(__file__).resolve().parents[1] / "prompts" / PROMPT_VERSION / "decompose_system.txt"
 ANSWER_CHARS = 1200  # enough context to compare with a corrected answer, small enough for the free-plan TPM
 
