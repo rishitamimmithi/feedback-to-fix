@@ -7,14 +7,11 @@ pages, just to prove the plumbing. Phase 1 replaces it with chunking +
 sentence-transformers embeddings + Chroma.
 """
 
-import json
 import re
 import sys
-from pathlib import Path
 
 from app.llm import chat
-
-SNAPSHOT_DIR = Path(__file__).resolve().parents[2] / "data" / "docs_snapshot"
+from app.rag.loader import load_pages
 DEFAULT_QUESTION = "How do I compile a pipeline with the KFP v2 SDK?"
 MAX_CONTEXT_CHARS = 6000  # keep the prompt small for the free tier
 STOPWORDS = {"how", "do", "i", "a", "an", "the", "with", "to", "in", "of", "is", "what", "and", "for", "my", "can"}
@@ -22,17 +19,6 @@ STOPWORDS = {"how", "do", "i", "a", "an", "the", "with", "to", "in", "of", "is",
 
 def tokenize(text: str) -> list[str]:
     return [w for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in STOPWORDS]
-
-
-def load_pages(snapshot_dir: Path = SNAPSHOT_DIR) -> list[dict]:
-    """Read manifest.jsonl and attach each page's text."""
-    pages = []
-    with open(snapshot_dir / "manifest.jsonl", encoding="utf-8") as f:
-        for line in f:
-            row = json.loads(line)
-            row["text"] = (snapshot_dir / row["path"]).read_text(encoding="utf-8")
-            pages.append(row)
-    return pages
 
 
 def score_page(question_words: list[str], page: dict) -> float:

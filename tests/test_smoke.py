@@ -1,6 +1,7 @@
 import json
 
-from app.rag.smoke import build_messages, load_pages, pick_best_page
+from app.rag.loader import load_pages
+from app.rag.smoke import build_messages, pick_best_page
 
 
 def make_snapshot(tmp_path):
