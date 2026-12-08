@@ -70,3 +70,23 @@ Every run in `results/` should record the model ID and `system_fingerprint` it a
 | 2026-12-08 | Human feedback export (`data/feedback/human/*.jsonl`) is **not committed** to git for now | Commit it | It holds friends' comments and nicknames; Rishita decides (open question). Phase 7 reproducibility will need a decision |
 | 2026-12-08 | Normalise Unicode punctuation (curly quotes/apostrophes) before any string matching on LLM output | Match raw text | A refusal check missed every "couldn’t" (U+2019) and gave 0/11 instead of 11/11. Phase 6 deterministic checks must normalise first |
 | 2026-12-08 | Question `scope` hints stay as hints: at least one "in scope" question (q038, step timeout) is not covered by the v2 docs | Trust the hints | Any number that uses `scope` must say it is based on unverified labels, or the labels must be checked page by page first |
+
+## Plan: removing synthetic data when human feedback arrives (Rishita, 2026-12-08)
+
+Synthetic feedback is for development only. When ≥100 human feedback items exist:
+1. **Delete** all synthetic feedback files and every result computed from them: `python scripts/purge_synthetic.py` (dry run), then `--yes`. It deletes every file under `data/`, `results/`, `regression_tests/` with "synthetic" in its path, removes table rows marked "SYNTHETIC — not a headline result" from `results/RESULTS_LOG.md` and `PROGRESS.md`, and **fails** if any other result file still mentions synthetic items (`"source": "synthetic"`, `syn_NNNN` ids, the marker).
+2. **Rerun every phase on human data only**: export (`scripts/export_feedback.py`) → decompose/classify (Phase 3) → gold labels and dev/held-out split (Phase 4) → discovery (5) → test generation and fixes (6) → dashboard and `run_everything.py` (7).
+3. **Re-check every prompt on the human dev set** (decomposer, classifier zero/few-shot, cluster naming, test generation). Prompts were developed on synthetic data, so any choice made on it (e.g. zero-shot vs few-shot, few-shot examples) must be re-decided on human dev data. Prompt changes get a new `prompts/vN/`.
+4. **Final README, RESULTS_LOG and every reported number use human data only.** Proof: `FINAL_RESULTS=1 python -m pytest tests/test_final_results_human_only.py` must pass (it fails today, as it should).
+
+Convention that makes this possible (applies to all code from now on):
+- Every file derived from synthetic data has **"synthetic" in its path** (e.g. `units_synthetic_v1.jsonl`, `regression_tests/synthetic/`, `style_stats_synthetic.json`).
+- Every synthetic-derived row in RESULTS_LOG / PROGRESS carries the marker **"SYNTHETIC — not a headline result"**.
+- Pipelines take the source as an argument and write `*_human_*` / `*_synthetic_*` files separately; they never mix both in one file.
+- Kept after the purge (code, not data): `app/feedback/synthetic.py`, `prompts/*/synthetic_*`, the generator script, and `data/rag_answers/` (real RAG answers, not feedback).
+
+| Date | Decision | Alternatives considered | Why |
+|---|---|---|---|
+| 2026-12-08 | Purge by naming convention + content scan + marked rows; dry run by default, `--yes` to delete; unknown remnants make it fail rather than being auto-edited | A registry file of synthetic outputs; manual deletion | A convention is visible in every path and needs no extra bookkeeping; the content scan catches convention mistakes; failing loudly beats a silently "clean" result |
+| 2026-12-08 | The "nothing synthetic remains" test is skipped unless `FINAL_RESULTS=1` | Always run it | It must fail while development still uses synthetic data; the final CI run turns it on |
+| 2026-12-08 | Renamed `style_stats.json` → `style_stats_synthetic.json`; `style_stats.py` now writes one file per source | Keep one combined file | A combined file would mix human and synthetic numbers and break the naming convention |

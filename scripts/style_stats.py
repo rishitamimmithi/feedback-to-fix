@@ -37,14 +37,19 @@ def style_stats(items) -> dict:
 
 
 def main() -> None:
-    report = {"run_date": date.today().isoformat()}
+    # One file per source, named after it: anything synthetic-derived must have "synthetic"
+    # in its path so scripts/purge_synthetic.py can find and delete it later.
+    out_dir = ROOT / "results" / f"run_{date.today().isoformat()}"
+    out_dir.mkdir(parents=True, exist_ok=True)
     for source, folder in (("human", HUMAN_DIR), ("synthetic", SYNTHETIC_DIR)):
         files = sorted(folder.glob("*.jsonl"))
-        report[source] = style_stats(load_feedback(files, source)) if files else "no data yet"
-    out = ROOT / "results" / f"run_{date.today().isoformat()}" / "style_stats.json"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(json.dumps(report, indent=2))
+        if not files:
+            print(f"{source}: no data yet")
+            continue
+        report = {"run_date": date.today().isoformat(), "source": source,
+                  **style_stats(load_feedback(files, source))}
+        (out_dir / f"style_stats_{source}.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+        print(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":
