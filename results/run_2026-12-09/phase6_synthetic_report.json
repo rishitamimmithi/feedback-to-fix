@@ -1,0 +1,91 @@
+{
+  "source": "synthetic",
+  "date": "2026-12-09",
+  "tests": 6,
+  "note": "Retrieval checks run for every config; answer checks only for baseline, fix_abc. Fix parameters were set from docs-agent issues before any test was generated.",
+  "per_config": {
+    "baseline": {
+      "retrieval_checks": {
+        "run": 6,
+        "pass": 4,
+        "fail": 2
+      },
+      "full_tests": {
+        "run": 6,
+        "pass": 1,
+        "fail": 5
+      }
+    },
+    "fix_a": {
+      "retrieval_checks": {
+        "run": 6,
+        "pass": 4,
+        "fail": 2
+      },
+      "full_tests": {
+        "run": 0,
+        "pass": 0,
+        "fail": 0
+      }
+    },
+    "fix_b": {
+      "retrieval_checks": {
+        "run": 6,
+        "pass": 4,
+        "fail": 2
+      },
+      "full_tests": {
+        "run": 0,
+        "pass": 0,
+        "fail": 0
+      }
+    },
+    "fix_c": {
+      "retrieval_checks": {
+        "run": 6,
+        "pass": 4,
+        "fail": 2
+      },
+      "full_tests": {
+        "run": 0,
+        "pass": 0,
+        "fail": 0
+      }
+    },
+    "fix_abc": {
+      "retrieval_checks": {
+        "run": 6,
+        "pass": 4,
+        "fail": 2
+      },
+      "full_tests": {
+        "run": 6,
+        "pass": 2,
+        "fail": 4
+      }
+    }
+  },
+  "retrieval_flips_vs_baseline": {
+    "fix_a": [],
+    "fix_b": [],
+    "fix_c": [],
+    "fix_abc": []
+  },
+  "full_test_flips_vs_baseline": {
+    "fix_abc": [
+      {
+        "test": "t_025",
+        "from": "fail",
+        "to": "pass",
+        "before_fails": [
+          "answer lacks 'name'",
+          "answer lacks 'inputs'",
+          "answer lacks 'implementation'",
+          "answer refused"
+        ],
+        "after_fails": []
+      }
+    ]
+  },
+  "status": "SYNTHETIC — not a headline result"
+}
