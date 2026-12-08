@@ -132,6 +132,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", choices=["synthetic", "human"], required=True)
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--report-only", action="store_true", help="write the report from saved records; no LLM calls")
     args = ap.parse_args()
 
     items = (load_synthetic() if args.source == "synthetic" else load_human())[: args.limit]
@@ -147,7 +148,7 @@ def main() -> None:
         print("Refusing to resume: " + "; ".join(mismatches) + f"\nUse a new output file or re-run from scratch.", flush=True)
         sys.exit(1)
     done = {r["feedback_id"] for r in existing}
-    for item in items:
+    for item in ([] if args.report_only else items):
         if item.id in done:
             continue
         try:

@@ -196,3 +196,25 @@ def test_failed_classification_leaves_units_unlabelled_and_low_confidence():
     assert all(u["label"] == "answer.wrong_command" for u in rec["units"])
     report = build_report([rec], "human")
     assert report["setup_agreement"]["n"] == 0 and report["low_confidence_units"] == 3
+
+
+def test_report_only_makes_no_llm_calls(tmp_path, monkeypatch):
+    import json as _json
+    import sys as _sys
+    from types import SimpleNamespace
+
+    from pipeline import run_phase3 as rp
+
+    out = tmp_path / "units_synthetic_v1.jsonl"
+    out.write_text(_json.dumps(rec("syn_0101", [("a", "b")], decompose_prompt="v2", classify_prompt="v1",
+                                    taxonomy_version=1)) + "\n")
+    monkeypatch.setattr(rp, "load_synthetic", lambda: [SimpleNamespace(id="syn_0101"), SimpleNamespace(id="syn_0102")])
+    monkeypatch.setattr(rp, "output_path", lambda source: out)
+    monkeypatch.setattr(rp, "process_item", lambda *a, **k: 1 / 0)      # any LLM step would crash the test
+    monkeypatch.setattr(rp, "load_taxonomy", lambda: {"version": 1})
+    monkeypatch.setattr(rp.dec, "PROMPT_VERSION", "v2")
+    monkeypatch.setattr(rp, "ROOT", tmp_path)
+    monkeypatch.setattr(_sys, "argv", ["run_phase3", "--source", "synthetic", "--report-only"])
+    rp.main()
+    reports = list(tmp_path.glob("results/run_*/phase3_synthetic_report.json"))
+    assert len(reports) == 1 and _json.loads(reports[0].read_text())["items"] == 1
