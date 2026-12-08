@@ -18,7 +18,7 @@ spec.loader.exec_module(rx)
 
 def test_kinds_in_top5_counts_chunk_kinds():
     results = {"s": {"per_question": [{"top5": ["a", "b"]}, {"top5": ["a"]}]}}
-    assert rx.kinds_in_top5(results, {"a": "code", "b": "prose"}) == {"s": {"code": 2, "prose": 1}}
+    assert rx.kinds_in_top5(results, {"s": {"a": "code", "b": "prose"}}) == {"s": {"code": 2, "prose": 1}}
 
 
 def test_rerank_code_analysis_detects_a_scorer_that_buries_code(tmp_path):

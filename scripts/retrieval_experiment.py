@@ -42,6 +42,9 @@ def retrievers() -> dict:
     return {
         "baseline": (lambda q: retrieve_for(q, CONFIGS["baseline"]), base),
         "fix_abc": (lambda q: retrieve_for(q, CONFIGS["fix_abc"]), _collection(CONFIGS["fix_abc"].collection)),
+        # Fix B appends the code after a lead-in, so fix_abc returns MORE than 5 chunks. Same budget as the
+        # others: keep only its first 5 (review 2, finding 4).
+        "fix_abc_top5": (lambda q: retrieve_for(q, CONFIGS["fix_abc"])[:5], _collection(CONFIGS["fix_abc"].collection)),
         "hybrid": (lambda q: hybrid_retrieve(q, base, embedder, bm25), base),
         "hybrid_rerank": (lambda q: hybrid_rerank_retrieve(q, base, embedder, bm25, score_pairs=scorer), base),
     }
@@ -63,8 +66,9 @@ def run(questions: list[str], systems: dict) -> dict:
     return out
 
 
-def kinds_in_top5(results: dict, kind_of: dict) -> dict:
-    return {name: dict(Counter(kind_of[i] for p in r["per_question"] for i in p["top5"]))
+def kinds_in_top5(results: dict, kind_of: dict[str, dict]) -> dict:
+    """kind_of: system name -> {chunk id: kind}, from that system's own collection."""
+    return {name: dict(Counter(kind_of[name][i] for p in r["per_question"] for i in p["top5"]))
             for name, r in results.items()}
 
 
@@ -91,7 +95,8 @@ def rerank_code_analysis(questions, collection, embedder, bm25, scorer) -> dict:
 
 def main() -> None:
     questions = neutral_questions()
-    results = run(questions, retrievers())
+    retrievers_cache = retrievers()
+    results = run(questions, retrievers_cache)
     report = {
         "run_date": date.today().isoformat(),
         "status": "development result, small n (44 Claude-written questions); no relevance labels",
@@ -102,10 +107,10 @@ def main() -> None:
         "systems": results,
     }
     base = _collection(COLLECTION)
-    meta = base.get(include=["metadatas"])
-    kind_of = dict(zip(meta["ids"], (m["kind"] for m in meta["metadatas"])))
-    for m_ids in (_collection(CONFIGS["fix_abc"].collection).get(include=["metadatas"]),):
-        kind_of.update(zip(m_ids["ids"], (m["kind"] for m in m_ids["metadatas"])))
+    kind_of = {}
+    for name, (_, collection) in retrievers_cache.items():
+        meta = collection.get(include=["metadatas"])
+        kind_of[name] = dict(zip(meta["ids"], (m["kind"] for m in meta["metadatas"])))
     report["chunk_kinds_in_top5"] = kinds_in_top5(results, kind_of)
     report["reranker_code_analysis"] = rerank_code_analysis(questions, base, get_embedder(),
                                                             index_from_collection(base), get_reranker())
@@ -114,7 +119,8 @@ def main() -> None:
     for name, r in results.items():
         s = r["summary"]
         print(f"{name:14s} v1 top-1 {s['top1_v1']}/{s['n']} · v1 slots {s['v1_slots']}/{s['slots']} · "
-              f"orphan lead-ins {s['questions_with_orphan_lead_in']}/{s['n']} · code in top 5 {s['questions_with_code_chunk']}/{s['n']}")
+              f"orphan lead-ins {s['questions_with_orphan_lead_in']}/{s['n']} · "
+              f"code retrieved {s['questions_with_code_chunk']}/{s['n']} ({s['slots']} slots)")
     out = ROOT / "results" / f"run_{date.today().isoformat()}" / "retrieval_experiment.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2), encoding="utf-8")

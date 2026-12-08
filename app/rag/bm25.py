@@ -45,7 +45,7 @@ class BM25Index:
         return cls(ids, texts, metadatas, tfs, lens, df, (sum(lens) / len(lens)) if lens else 0.0)
 
     def idf(self, term: str) -> float:
-        # BM25+ style idf that never goes negative (a term in most docs scores ~0, not below 0)
+        # Lucene-style non-negative idf: log(1 + ...) so a term in most docs scores ~0, never below 0
         n, df = len(self.ids), self.df.get(term, 0)
         return math.log(1 + (n - df + 0.5) / (df + 0.5))
 
