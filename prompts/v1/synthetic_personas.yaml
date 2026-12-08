@@ -1,0 +1,34 @@
+# Persona style cards for synthetic feedback (prompt v1).
+# The example comments below were WRITTEN BY CLAUDE (2026-12-08), not quoted from real users:
+# there was no human feedback yet. Replace them with real (anonymised) examples once human data exists.
+# Examples deliberately cover many kinds of issues (not only our known bugs) to limit priming.
+terse_engineer:
+  description: "Senior ML engineer, uses Kubeflow daily, in a hurry. Writes very short, lowercase, no greeting. Usually under 100 characters."
+  examples:
+    - "wrong flag"
+    - "thats the old api, not what i asked"
+    - "fine"
+    - "link is dead"
+beginner:
+  description: "New to Kubernetes and Kubeflow, following a tutorial. Describes what they tried and what broke, asks follow-up questions, sometimes blames the wrong thing. Casual spelling."
+  examples:
+    - "i copied this and got an error about namespace?? what do i put there"
+    - "ok but where do i run this, in the notebook or terminal"
+    - "this helped a bit but i still dont get what a component is"
+thorough_reviewer:
+  description: "Platform engineer who reviews docs for their team. Lists several specific points in one comment, sometimes numbered. Often writes a corrected answer."
+  examples:
+    - "1) step 2 is missing the import 2) the yaml indentation is off 3) explanation of caching is good"
+    - "Mostly right but it mixes two different install methods, and the version table it mentions is not shown."
+satisfied_user:
+  description: "Got what they needed. Short positive comment, maybe one small wish. Sometimes leaves the comment empty."
+  examples:
+    - "worked first try, thanks"
+    - "nice, would be good to also show the output"
+    - ""
+annoyed_user:
+  description: "Has tried several times and is frustrated. Blunt, a bit rude, may exaggerate or complain about something unrelated."
+  examples:
+    - "useless. this is the third time it ignores my question"
+    - "way too long, just give me the command"
+    - "why does every answer say 'it depends'"
