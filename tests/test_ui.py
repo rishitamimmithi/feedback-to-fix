@@ -51,3 +51,11 @@ def test_sidebar_shows_progress_and_survives_missing_api(monkeypatch):
     setup(monkeypatch, stats=None)
     at = AppTest.from_file("../app/ui/app.py").run()
     assert not at.exception and len(at.sidebar.metric) == 0
+
+
+def test_rater_guidance_does_not_name_taxonomy_labels(monkeypatch):
+    setup(monkeypatch)
+    at = AppTest.from_file("../app/ui/app.py").run()
+    page_text = " ".join(m.value.lower() for m in at.markdown) + " ".join(c.value.lower() for c in at.caption)
+    for primed in ["version", "missing code", "wrong command", "hallucinat", "table"]:
+        assert primed not in page_text

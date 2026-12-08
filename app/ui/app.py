@@ -36,8 +36,10 @@ with st.sidebar:
     if stats:
         st.metric("Human feedback collected", f"{stats['human_feedback']} / {TARGET}")
         st.caption(f"{stats['human_feedback_with_comment']} with a comment · {stats['human_raters']} nicknamed raters")
-    st.markdown("**Tips for useful feedback:** say *what* was wrong (wrong version? missing code? "
-                "wrong command?), even if it's several things. Praise helps too.")
+    # Neutral on purpose: naming problem types here would prime raters towards our taxonomy labels
+    # and inflate later classification/discovery results.
+    st.markdown("**Tip:** in your own words, say what was wrong or what was good. "
+                "It's fine to mention several things in one comment.")
 
 if st.button("🎲 Suggest a question"):
     st.session_state["question"] = random.choice(suggested_questions())
