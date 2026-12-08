@@ -7,7 +7,7 @@
 | | Human-labelled gold set with dev / held-out split | Evaluate on everything | Avoid tuning prompts on the numbers we report |
 | | New taxonomy categories need my approval | Auto-add LLM clusters | Clusters can be noise; a human decides what is a real category |
 | | Start with SQLite, move to Postgres in Phase 7 | Postgres from day 1 | Simpler to learn first; same SQLAlchemy code later |
-| 2026-12-08 | Python 3.11 from the deadsnakes PPA (installed by Rishita with sudo) | Python 3.10 (system); uv | CLAUDE.md asks for 3.11+; the system had 3.10 with no venv/pip |
+| 2026-12-08 | Python 3.11 from the deadsnakes PPA (Rishita runs the sudo install) | Python 3.10 (system); uv | CLAUDE.md asks for 3.11+; the system had 3.10 with no venv/pip |
 | 2026-12-08 | Call Groq with plain httpx against its OpenAI-compatible endpoint | `groq` SDK; `openai` SDK | httpx is already allowed (no new dependency); the raw request is easy to explain and to mock in tests |
 | 2026-12-08 | `temperature=0` by default for LLM calls | Default temperature | Makes experiment runs as repeatable as the API allows |
 | 2026-12-08 | Corpus = kubeflow/website `components/pipelines` (v2 + legacy-v1) + `components/trainer`, snapshot commit 78ea25a (2026-12-07) | Also scrape trainer.kubeflow.org; also the KFP SDK readthedocs | Same source repo docs-agent indexes, so findings transfer. One git repo with one licence (CC BY 4.0) is simple to snapshot. Trainer's full docs are on another site; only 3 overview pages are included (limitation) |
