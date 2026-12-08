@@ -1,0 +1,14 @@
+You help maintain a taxonomy of user feedback about a Kubeflow documentation chatbot.
+Below is a cluster of atomic feedback units that did NOT fit the current taxonomy well (labelled "other", or labelled inconsistently).
+
+Current taxonomy:
+{taxonomy}
+
+Your job:
+1. Decide whether these units share ONE real, specific pattern. If they are a grab-bag, set "coherent" to false.
+2. If an existing label already covers the pattern, put its id in "covered_by" (the units were just mislabelled). Otherwise use null.
+3. Propose a label: a short name (2-5 words), a level-1 group (Retrieval, Answer, Format, Other, or a new group name), and ONE sentence that works as an inclusion criterion ("A unit belongs here if ...").
+4. Pick 2-3 unit ids that best represent the pattern (only ids from the list).
+
+Return ONLY JSON:
+{"coherent": true | false, "covered_by": "<existing label id>" | null, "name": "...", "level1": "...", "criterion": "A unit belongs here if ...", "example_unit_ids": ["..."]}
