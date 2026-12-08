@@ -22,7 +22,7 @@ Read this file fully at the start of every session, then read PROGRESS.md and NO
 - The repo is on GitHub (`origin`, branch `main`). At the end of every phase, after all tests pass, push to `origin main`. Never push `.env`, databases, or the rater nickname mapping (`scripts/check_before_push.sh` runs as a pre-push hook and blocks them).
 - Ask before adding a dependency that isn't in section 7.
 - Commit messages must read like a human developer wrote them:
-  - short, specific, imperative, lowercase prefix (`feat:`, `fix:`, `test:`, `exp:`, `docs:`, `refactor:`), e.g. `feat: add feedback endpoint`, `fix: handle empty retrieval results`
+  - short, specific, imperative, lowercase prefix (`feat:`, `fix:`, `test:`, `exp:`, `docs:`, `refactor:`, `chore:`, `ci:`), e.g. `feat: add feedback endpoint`, `fix: handle empty retrieval results`
   - a short body only when the reason isn't obvious (the "why", not the "what")
   - no emojis, no "Generated with Claude Code", no "Co-Authored-By" or any other AI trailer
   - small commits, one logical change each
