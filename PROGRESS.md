@@ -167,6 +167,10 @@ Every step that was skipped, blocked or simplified, with the reason (CLAUDE.md �
 | 2026-12-08 | Groq's daily limit **unconfirmed** | The 429 reason wasn't logged before the fix | Planning of LLM runs |
 | 2026-12-08 | Kubeflow Trainer: only 3 overview pages in the corpus | Full docs are on a separate site | Trainer questions are under-covered |
 | 2026-12-08 | Fix C relevance was **judged by Claude** (6 cases) | No human check yet | "3 of 6 relevant" is unverified by Rishita |
+| 2026-12-08 | `GET /themes` and `GET /tests/report` (CLAUDE.md §4B) **not built** | The dashboard reads result files directly instead | API is missing two listed endpoints (AUDIT.md) |
+| 2026-12-08 | Phase 1 done criterion checked **by automation** (Streamlit AppTest + live API), not by Rishita in a browser | Done autonomously | Rishita should try it once herself |
+| 2026-12-08 | **Only one classifier model** (gpt-oss-20b); §5 asks for two if free tiers allow | Free-plan token limit | Model comparison missing |
+| 2026-12-08 | Taxonomy v1 has **9 labels**, below the suggested 10–15 | Kept small so discovery has room; changing it needs Rishita | Discovery may propose more labels |
 
 ## Open bugs / questions
 - **Model:** decided 2026-12-08: `openai/gpt-oss-20b` (Llama not available on this Groq key). Smoke re-run without override: answer printed; pytest 7 passed.
