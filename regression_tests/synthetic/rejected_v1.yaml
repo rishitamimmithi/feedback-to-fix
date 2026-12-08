@@ -1,0 +1,54 @@
+source: synthetic
+generated: '2026-12-09'
+prompt_version: v1
+questions_used: 8 of 29 questions with problem units
+status: SYNTHETIC — not a headline result
+tests:
+- id: t_016
+  question: How do I run a cleanup step even if the pipeline fails?
+  must_retrieve_from:
+  - pipelines/user-guides/core-functions/
+  must_not_retrieve_from:
+  - pipelines/legacy-v1/
+  answer_must_contain_code: true
+  answer_must_contain:
+  - is_exit_handler = True
+  - ignore_upstream_failure
+  answer_must_not_contain:
+  - dsl.ContainerOp
+  must_not_refuse: null
+  rationale: Ensures the answer pulls from current v2 docs, includes correct exit‑handler code, and avoids deprecated v1 APIs.
+  source_feedback:
+  - syn_0039
+  - syn_0040
+  labels:
+  - answer.hallucinated_api
+  - answer.incomplete_steps
+  - answer.wrong_command
+  - other
+  - retrieval.outdated_version
+  rejected_because:
+  - 'required string not in current docs: ''is_exit_handler = True'''
+- id: t_023
+  question: How long are cached results kept?
+  must_retrieve_from:
+  - pipelines/user-guides/core-functions/
+  must_not_retrieve_from:
+  - pipelines/legacy-v1/
+  answer_must_contain_code: null
+  answer_must_contain:
+  - max_cache_staleness defaults to 0
+  answer_must_not_contain:
+  - infinity
+  must_not_refuse: true
+  rationale: Ensures the bot retrieves from current v2 docs, does not pull legacy v1 content, and correctly states the default
+    max_cache_staleness value.
+  source_feedback:
+  - syn_0063
+  - syn_0064
+  labels:
+  - answer.wrong_command
+  - other
+  - retrieval.outdated_version
+  rejected_because:
+  - 'required string not in current docs: ''max_cache_staleness defaults to 0'''
