@@ -151,12 +151,23 @@ def main() -> None:
     tests = doc["tests"]
     out_dir = ROOT / "results" / f"run_{date.today().isoformat()}"
     out_dir.mkdir(parents=True, exist_ok=True)
-    rows_path = out_dir / f"phase6_{args.source}_rows.jsonl"
+    # Raw rows (with generated answers) live outside the dated folder so a run resumed after midnight finds them.
+    rows_path = ROOT / "data" / "processed" / f"phase6_rows_{args.source}_v1.jsonl"
+    rows_path.parent.mkdir(parents=True, exist_ok=True)
     done = {}
     if rows_path.exists():   # resumable: answers cost API calls
         for line in rows_path.read_text(encoding="utf-8").splitlines():
             r = json.loads(line)
             done[(r["test"], r["config"])] = r
+    from app.ratelimit import exit_if_rate_limited
+    exit_if_rate_limited(lambda: _run_all(tests, done, rows_path, CONFIGS, retrieve_for, generate_answer),
+                         f"python -m pipeline.run_tests --source {args.source}")
+    report = summarise(list(done.values()), tests, args.source)
+    (out_dir / f"phase6_{args.source}_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False))
+    print(json.dumps(report["per_config"], indent=2))
+
+
+def _run_all(tests, done, rows_path, CONFIGS, retrieve_for, generate_answer) -> None:
     with rows_path.open("a", encoding="utf-8") as f:
         for t in tests:
             for cfg in RETRIEVAL_CONFIGS:
@@ -167,9 +178,6 @@ def main() -> None:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
                 f.flush()
             print(f"  {t['id']}: " + " ".join(f"{c}={done[(t['id'], c)]['status']}" for c in RETRIEVAL_CONFIGS), flush=True)
-    report = summarise(list(done.values()), tests, args.source)
-    (out_dir / f"phase6_{args.source}_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False))
-    print(json.dumps(report["per_config"], indent=2))
 
 
 if __name__ == "__main__":
