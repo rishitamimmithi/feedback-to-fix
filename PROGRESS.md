@@ -140,7 +140,8 @@ Phase 3 — Decompose + classify (started 2026-12-08). Rishita's instruction: bu
   - UI round trip checked against the live API with a throwaway DB (not `feedback.db`)
 
 ## In progress
-- Phase 3: synthetic run in progress (resumable). Phases 5, 6, 7: code built and tested; synthetic runs follow Phase 3.
+- **Phase 3 synthetic run: PAUSED at 67/140 items (stopped 2026-12-08 17:35 UTC).** After ~318k gpt-oss-20b tokens in 24h, Groq answered every call with a 429 and a 4–7 min retry-after (most likely a daily token limit; exact limit unconfirmed because 429 reasons weren't logged then, they are now). Resume: `.venv/bin/python -m pipeline.run_phase3 --source synthetic` (skips the 67 done items; stops by itself with a resume hint if the limit is hit again). Best after ~15:00 UTC on 2026-12-09, when today's heavy usage has left the 24h window.
+- Phases 5, 6, 7: code built and tested; their synthetic runs wait for the Phase 3 output.
 - **Docker files: UNTESTED** (Docker Desktop not set up yet; Rishita will do it later).
 - **Phase 2 human collection (Rishita + friends): 0 / 100.** Steps:
   1. `.venv/bin/uvicorn app.api.main:app --port 8000` and `.venv/bin/streamlit run app/ui/app.py`

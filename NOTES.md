@@ -24,6 +24,7 @@
 | 2026-12-08 | Docker files kept but marked UNTESTED (Rishita: skip Docker for now) | Delete them until Docker works | They are needed for Phase 7's done criterion; `docker compose config` validates them, but no image has been built |
 | 2026-12-08 | Commit prefixes `chore:` and `ci:` added to CLAUDE.md (Rishita) | Relabel as `feat:` | Rishita's preference; they describe tooling commits more honestly |
 
+| 2026-12-08 | A 429 with retry-after > 120 s stops the run (resumable) instead of sleeping; the 429 reason is logged with org ids redacted | Keep sleeping; lower our per-minute limits | A long retry-after means a daily limit: sleeping hid a ~20 h run behind a silent process. Lowering per-minute limits wouldn't help a daily cap |
 ## Model record
 
 Exact model in use, as reported by Groq's API (checked 2026-12-08 13:34 UTC, `GET /openai/v1/models/openai/gpt-oss-20b` and one chat call):
