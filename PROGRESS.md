@@ -170,7 +170,7 @@ Every step that was skipped, blocked or simplified, with the reason (CLAUDE.md Â
 | 2026-12-08 | Decompose prompt v2 tuned on **3 synthetic pilot items**, and its examples **echo syn_0003 and syn_0061** although it says "not real data" (independent review) | Fix over-splitting before the full run; found afterwards | These 4 items are excluded from the synthetic report; human feedback now uses v3 (clean examples, 2026-12-11); v3 is still to be re-checked on the human dev set |
 | 2026-12-08 | Few-shot examples and personas **LLM-written**, not taken from data | No human data yet | Possible style bias; re-check on human data |
 | 2026-12-08 | Dev questions (20 diagnostic + 70 `questions_v1`) **LLM-written**; scope/version labels unverified | No human questions yet | Retrieval and fix numbers are dev results |
-| 2026-12-08 | Answer checks in Phase 6 run **only for baseline and fix_abc** | Free-plan budget | Per-fix effects on answers are not measured separately |
+| 2026-12-08 | Answer checks in Phase 6 run **only for baseline and fix_abc** (fix_a_hard, added 2026-12-11, also retrieval-only) | Free-plan budget; A-hard is not the default fix | Per-fix effects on answers are not measured separately |
 | 2026-12-08 | Fix B's "0 orphan lead-ins" is **true by construction** | The fix attaches exactly that code | Use "code retrieved" as its measure instead |
 | 2026-12-08 | **Docker untested**; Postgres live test skipped | Docker Desktop not set up (Rishita: later) | Phase 7 done criterion not met |
 | 2026-12-08 | **No GitHub push yet;** CI never ran on GitHub | Needs Rishita's GitHub sign-in | CI status unknown |
