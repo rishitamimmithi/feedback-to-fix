@@ -22,11 +22,13 @@ Plan on **3–4 days** from collection to final numbers. Don't run two Groq-heav
 
 ## Day 0: before anyone rates (decisions for you)
 
-1. Read `data/feedback/RATER_INSTRUCTIONS.md`, especially the **consent** section (added 2026-12-09).
-   Change anything you don't want to promise, then send it to raters as-is.
-2. Decide how raters reach the UI: your laptop (simplest), or your local network (step 2 below).
-   Anything on the public internet is a separate decision.
-3. Decide whether human feedback will be committed to git (currently gitignored, NOTES.md).
+1. Read `data/feedback/RATER_INSTRUCTIONS.md`, especially the **consent** section (rewritten 2026-12-11
+   for your decisions below). Change anything you don't want to promise. The app shows the same consent
+   section in its sidebar (read from that file), and feedback is saved only after the rater ticks the box.
+2. Decided 2026-12-11: raters use **your laptop, in person**. No LAN or internet access.
+3. Decided 2026-12-11: human feedback is committed **only anonymised and with consent**, as the separate
+   copy `data/feedback/human_anonymised/feedback.jsonl` (Day 1 evening). The raw export, the rater map,
+   gold labels and outputs that paraphrase comments stay local.
 
 ## Day 1: collect
 
@@ -35,9 +37,8 @@ Plan on **3–4 days** from collection to final numbers. Don't run two Groq-heav
    .venv/bin/uvicorn app.api.main:app --port 8000
    .venv/bin/streamlit run app/ui/app.py
    ```
-2. Local network only (optional): `.venv/bin/streamlit run app/ui/app.py --server.address 0.0.0.0`
-   and give friends `http://<your-laptop-ip>:8501`. The UI calls the API on your laptop, so the API can
-   stay on localhost.
+2. Open http://localhost:8501 for each rater. Before they start, untick the consent box and clear the
+   nickname from the last rater (reload the page).
 3. Raters follow the instructions. Watch the "Human feedback collected N / 100" counter in the sidebar.
    **Target: ≥ 100 feedback items, most with a comment** (comments are what gets decomposed).
 4. Each answer is a Groq call. If the API starts answering slowly or with errors, the budget is
@@ -51,10 +52,15 @@ Plan on **3–4 days** from collection to final numbers. Don't run two Groq-heav
 python scripts/export_feedback.py                 # DB -> data/feedback/human/feedback.jsonl
 python scripts/anonymise_feedback.py              # nicknames -> rater_01...; mapping stays local
 python scripts/anonymise_feedback.py --check      # must print 0 nicknames; read any CHECK BY HAND lines
+python scripts/anonymise_feedback.py --share      # committable copy: consented + pseudonymised + unflagged
 ```
 - For every `CHECK BY HAND` line: open the item and decide. Edit the comment in the database if it
   holds a personal detail (then export + anonymise again). Links to docs or `@decorator` mentions are fine.
 - Re-run `anonymise_feedback.py` after **every** export (the export writes nicknames back).
+- `--share` leaves out (and lists) items without consent and items with a CHECK BY HAND flag. After
+  checking a flagged item, include it with `--share --reviewed fb_0007,fb_0012` (only ids are saved).
+  Then `git add data/feedback/human_anonymised/` and commit; the pre-push hook re-checks the file.
+- Analysis (`load_human`) uses only consented items, because the consent note covers sending comments to Groq.
 - `data/feedback/human/rater_map.json` must never leave your laptop (gitignored and blocked by the
   pre-push hook).
 

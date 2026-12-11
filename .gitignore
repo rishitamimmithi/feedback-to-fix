@@ -6,7 +6,8 @@ chroma/
 .pytest_cache/
 results/**/raw/
 results/llm_calls.jsonl
-# Human feedback holds friends' comments/nicknames: not committed until Rishita decides (see NOTES.md)
+# Raw human feedback export (nicknames, unconsented or unchecked items): local only. The committable copy is
+# data/feedback/human_anonymised/feedback.jsonl (consented + pseudonymised; checked by the pre-push hook)
 data/feedback/human/*.jsonl
 docker-data/
 # Rater nickname mappings are private (Rishita, 2026-12-08): never pushed

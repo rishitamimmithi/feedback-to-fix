@@ -9,4 +9,12 @@ if [ -n "$bad$keys" ]; then
   echo "$bad" "$keys" >&2
   exit 1
 fi
+# Anonymised human feedback may be committed (Rishita, 2026-12-11), but only consented items with pseudonyms
+if git ls-files --error-unmatch data/feedback/human_anonymised/feedback.jsonl >/dev/null 2>&1; then
+  py="${PUSH_CHECK_PYTHON:-.venv/bin/python}"; [ -x "$py" ] || py=python3   # override used by the tests
+  if ! "$py" scripts/anonymise_feedback.py --verify-shared; then
+    echo "push blocked: data/feedback/human_anonymised/feedback.jsonl has items that may not be shared" >&2
+    exit 1
+  fi
+fi
 echo "pre-push check: no .env, databases, human feedback or text derived from it, nickname maps or keys tracked"

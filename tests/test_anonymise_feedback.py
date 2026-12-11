@@ -10,9 +10,10 @@ anon = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(anon)
 
 
-def item(i, rater, comment=None):
+def item(i, rater, comment=None, consent=True):
     return FeedbackItem(id=f"fb_{i:04d}", source="human", question="q", answer="a", chunk_ids=[], rag_version="v",
-                        answer_model="m", rating=-1, comment=comment, created_at="2026-12-09T00:00:00", rater=rater)
+                        answer_model="m", rating=-1, comment=comment, created_at="2026-12-09T00:00:00", rater=rater,
+                        consent=consent)
 
 
 def test_nicknames_become_stable_pseudonyms():
@@ -59,3 +60,61 @@ def test_human_derived_text_outputs_are_ignored_and_blocked(tmp_path):
     assert subprocess.run(["bash", str(hook)], cwd=repo, capture_output=True).returncode == 0
     subprocess.run(["git", "add", "-f", "regression_tests/human/tests_v1.yaml"], cwd=repo, check=True)
     assert subprocess.run(["bash", str(hook)], cwd=repo, capture_output=True).returncode == 1
+
+
+def test_only_consented_pseudonymised_unflagged_items_are_shared():
+    items = [item(1, "rater_01", "uses v1 code"), item(2, "rater_02", "fine", consent=False),
+             item(3, "Priya", "fine"), item(4, "rater_01", "mail me at a.b@example.com"),
+             item(5, "rater_03", "priya here, wrong flag"), item(6, None, "see https://kubeflow.org")]
+    keep, left_out = anon.shareable(items, ["priya"], reviewed=set())
+    assert [i.id for i in keep] == ["fb_0001"]
+    assert left_out == {"fb_0002": ["no consent"], "fb_0003": ["rater not pseudonymised"],
+                        "fb_0004": ["possible personal detail, not checked by hand"],
+                        "fb_0005": ["possible personal detail, not checked by hand"],   # nickname inside the text
+                        "fb_0006": ["possible personal detail, not checked by hand"]}
+    # a docs link Rishita checked by hand may be shared; consent can't be overridden that way
+    keep2, _ = anon.shareable(items, ["priya"], reviewed={"fb_0006", "fb_0002"})
+    assert [i.id for i in keep2] == ["fb_0001", "fb_0006"]
+
+
+def test_verify_shared_reports_every_bad_row():
+    ok = [item(1, "rater_01", "uses v1 code")]
+    assert anon.verify_shared(ok, ["priya"], set()) == []
+    bad = ok + [item(2, "sam", "x"), item(3, "rater_02", "x", consent=None)]
+    assert anon.verify_shared(bad, ["priya"], set()) == ["fb_0002: rater not pseudonymised", "fb_0003: no consent"]
+
+
+def test_analysis_loads_only_consented_human_items(tmp_path, monkeypatch):
+    import app.feedback.load as load
+    from app.feedback.load import write_jsonl
+    write_jsonl(tmp_path / "feedback.jsonl", [item(1, "rater_01"), item(2, "rater_02", consent=False),
+                                              item(3, "rater_03", consent=None)])
+    monkeypatch.setattr(load, "HUMAN_DIR", tmp_path)
+    assert [i.id for i in load.load_human()] == ["fb_0001"]
+
+
+def test_pre_push_check_blocks_a_shared_file_with_a_real_nickname(tmp_path):
+    repo = tmp_path / "repo"
+    shared = repo / "data" / "feedback" / "human_anonymised"
+    shared.mkdir(parents=True)
+    (repo / "scripts").mkdir()
+    for name in ("anonymise_feedback.py", "check_before_push.sh"):
+        (repo / "scripts" / name).write_text((ROOT / "scripts" / name).read_text())
+    (repo / "app").symlink_to(ROOT / "app")
+    hook = repo / "scripts" / "check_before_push.sh"
+    import os
+    import sys
+    env = {**os.environ, "PUSH_CHECK_PYTHON": sys.executable}
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    for items, expected in (([item(1, "rater_01", "uses v1 code")], 0), ([item(1, "Priya", "uses v1 code")], 1)):
+        (shared / "feedback.jsonl").write_text("".join(i.model_dump_json() + "\n" for i in items))
+        subprocess.run(["git", "add", "-f", "data/feedback/human_anonymised/feedback.jsonl"], cwd=repo, check=True)
+        r = subprocess.run(["bash", str(hook)], cwd=repo, capture_output=True, text=True, env=env)
+        assert r.returncode == expected, r.stderr
+    assert "rater not pseudonymised" in r.stderr
+
+
+def test_shared_copy_is_not_gitignored_but_the_raw_export_is():
+    assert subprocess.run(["git", "check-ignore", "-q", "data/feedback/human_anonymised/feedback.jsonl"],
+                          cwd=ROOT).returncode == 1
+    assert subprocess.run(["git", "check-ignore", "-q", "data/feedback/human/feedback.jsonl"], cwd=ROOT).returncode == 0
