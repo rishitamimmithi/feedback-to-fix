@@ -1,7 +1,8 @@
 # docker compose up --build   ->  API :8000, ask/feedback UI :8501, dashboard :8502
 # The Groq key comes from your local .env at runtime; it is never copied into the image.
 # Tested 2026-12-11 (Docker 29.9.3 on WSL 2): images build, all four services start, a fresh clone of main
-# works, and an ask + feedback round trip stores a consented row in Postgres (PROGRESS.md).
+# works (endpoints re-checked at 27165b7), and an ask + feedback round trip stores a consented row in
+# Postgres (PROGRESS.md). `run_everything.py --no-llm` also runs in the image (docker run ... python scripts/run_everything.py --source synthetic --no-llm).
 # Storage: Postgres in the `pgdata` volume. Local development without Docker still uses SQLite.
 services:
   db:
