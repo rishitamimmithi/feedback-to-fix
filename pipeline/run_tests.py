@@ -152,12 +152,18 @@ def main() -> None:
     ap.add_argument("--source", choices=["synthetic", "human"], required=True)
     ap.add_argument("--retrieval-only", action="store_true",
                     help="skip answer generation (no LLM); prints results, writes no report")
+    ap.add_argument("--cached-only", action="store_true",
+                    help="write the full report from saved rows; fail instead of calling the LLM if a row is missing")
     args = ap.parse_args()
     if args.retrieval_only:
         retrieval_only(args.source)
         return
-    from app.rag.answer import generate_answer
     from app.rag.pipeline import CONFIGS, retrieve_for
+    if args.cached_only:
+        def generate_answer(question, chunks):
+            raise SystemExit("--cached-only: a saved row is missing and would need an LLM call; run without the flag")
+    else:
+        from app.rag.answer import generate_answer
 
     doc = yaml.safe_load((ROOT / "regression_tests" / args.source / "tests_v1.yaml").read_text(encoding="utf-8"))
     tests = doc["tests"]

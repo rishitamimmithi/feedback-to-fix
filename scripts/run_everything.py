@@ -3,6 +3,8 @@
 Run:  python scripts/run_everything.py --source human        # the real numbers (after human data exists)
       python scripts/run_everything.py --source synthetic    # development run, SYNTHETIC — not a headline result
       python scripts/run_everything.py --source human --dry-run   # list the steps only
+      python scripts/run_everything.py --source synthetic --no-llm   # rebuild every development result from saved
+                                                                     # outputs: no Groq call, no key (see SKIPPED_NO_LLM)
 
 Steps that call the LLM are resumable (they skip items already done), so a run interrupted by the
 free-plan daily limit can be continued by running this again. LLM outputs vary between runs even at
@@ -19,6 +21,34 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PY = sys.executable
 SYNTHETIC_BANNER = "SYNTHETIC — not a headline result"
+
+
+# Steps --no-llm leaves out, with the reason. The results they produced are saved in the repo.
+SKIPPED_NO_LLM = {
+    "phase 3: decompose + classify": "its LLM calls are done (units file is committed); --no-llm only rewrites the report",
+    "phase 5: discovery proposals": "naming clusters needs Groq; proposals are committed (results/run_2026-12-09/)",
+    "phase 6: generate regression tests": "test generation needs Groq; the 6 tests are committed (regression_tests/synthetic/)",
+}
+
+
+def steps_no_llm(source: str) -> list[tuple[str, list[str]]]:
+    """Every step that needs neither Groq nor new human data, so a fresh clone reproduces the dev results."""
+    if source != "synthetic":
+        raise SystemExit("--no-llm rebuilds the saved synthetic development results; human data needs the real run")
+    return [
+        ("build baseline index", [PY, "-m", "app.rag.index"]),
+        ("build Fix C index", [PY, "-m", "app.rag.index", "--context-headers"]),
+        ("unit tests", [PY, "-m", "pytest", "-q"]),
+        ("retrieval diagnostic (dev questions)", [PY, "scripts/retrieval_diagnostic.py"]),
+        ("fix diagnostic (44 questions)", [PY, "scripts/fix_diagnostic.py"]),
+        ("Fix C investigation", [PY, "scripts/fixc_investigation.py"]),
+        ("retrieval experiment (hybrid, reranker)", [PY, "scripts/retrieval_experiment.py"]),
+        ("soft vs hard v1 filter", [PY, "scripts/version_filter_experiment.py", "--source", source]),
+        ("answer and chunk checks", [PY, "scripts/answer_and_chunk_checks.py"]),
+        ("style stats", [PY, "scripts/style_stats.py"]),
+        ("phase 3 report from saved units", [PY, "-m", "pipeline.run_phase3", "--source", source, "--report-only"]),
+        ("phase 6 report from saved rows", [PY, "-m", "pipeline.run_tests", "--source", source, "--cached-only"]),
+    ]
 
 
 def steps(source: str) -> list[tuple[str, list[str]]]:
@@ -65,8 +95,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", choices=["human", "synthetic"], required=True)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--no-llm", action="store_true",
+                    help="rebuild the saved synthetic dev results only: no Groq calls, no API key")
     args = ap.parse_args()
-    for name, cmd in steps(args.source):
+    plan = steps_no_llm(args.source) if args.no_llm else steps(args.source)
+    for name, cmd in plan:
         print(f"==> {name}: {' '.join(cmd[1:])}", flush=True)
         if not args.dry_run:
             subprocess.run(cmd, cwd=ROOT, check=True)   # stop at the first failing step
@@ -74,7 +107,11 @@ def main() -> None:
         return
     run_dir = ROOT / "results" / f"run_{date.today().isoformat()}"
     out = run_dir / f"main_table_{args.source}.md"
-    out.write_text(main_table(args.source, run_dir), encoding="utf-8")
+    table = main_table(args.source, run_dir)
+    if args.no_llm:
+        table += "\nSkipped with --no-llm (results already saved in the repo):\n" + "".join(
+            f"- {n}: {why}\n" for n, why in SKIPPED_NO_LLM.items())
+    out.write_text(table, encoding="utf-8")
     print(out.read_text(encoding="utf-8"))
 
 

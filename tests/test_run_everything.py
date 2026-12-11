@@ -29,3 +29,34 @@ def test_main_table_from_reports(tmp_path):
 def test_main_table_human_has_no_banner_and_handles_missing(tmp_path):
     t = rx.main_table("human", tmp_path)
     assert "SYNTHETIC" not in t and "No reports found." in t
+
+
+def test_no_llm_steps_never_call_the_llm_and_say_what_they_skip():
+    plan = rx.steps_no_llm("synthetic")
+    cmds = [" ".join(c) for _, c in plan]
+    assert any("run_phase3" in c and "--report-only" in c for c in cmds)
+    assert any("run_tests" in c and "--cached-only" in c for c in cmds)
+    # the LLM steps of the full plan are exactly the skipped ones, and none of them is in the no-LLM plan
+    skipped = set(rx.SKIPPED_NO_LLM)
+    assert skipped <= {n for n, _ in rx.steps("synthetic")}
+    assert not any(c.endswith("pipeline.discover propose --source synthetic") or "pipeline.testgen" in c for c in cmds)
+    import pytest
+    with pytest.raises(SystemExit):
+        rx.steps_no_llm("human")
+
+
+def test_cached_only_refuses_to_call_the_llm(tmp_path, monkeypatch):
+    import pytest
+    import pipeline.run_tests as rt
+    monkeypatch.setattr(rt, "ROOT", tmp_path)
+    (tmp_path / "regression_tests" / "synthetic").mkdir(parents=True)
+    (tmp_path / "regression_tests" / "synthetic" / "tests_v1.yaml").write_text(
+        "tests:\n- id: t_1\n  question: q?\n  answer_must_contain_code: true\n")
+    monkeypatch.setattr("sys.argv", ["run_tests", "--source", "synthetic", "--cached-only"])
+
+    class Chunk:
+        id = "p.md#000"
+    import app.rag.pipeline as ap
+    monkeypatch.setattr(ap, "retrieve_for", lambda q, cfg: [Chunk()])
+    with pytest.raises(SystemExit, match="cached-only"):
+        rt.main()
