@@ -14,6 +14,7 @@ def test_question_file_is_well_formed():
     assert len(qs) >= 60
     assert len({q["id"] for q in qs}) == len(qs)
     assert all(q["version_hint"] in {"neutral", "v1", "v2"} and q["scope"] in {"in", "out"} for q in qs)
+    assert all(q["source"] == "generated" for q in qs)   # neutral provenance label (2026-12-11)
 
 
 def diagnostic_dev():
