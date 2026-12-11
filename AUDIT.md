@@ -155,7 +155,7 @@ Reviewer: a separate sub-agent that did not write the code; read-only, no Groq c
 | Dashboard (themes, counts over time, pass rate before/after) | done (synthetic) | `app/ui/dashboard.py`, `dashboard_data.py`; `tests/test_dashboard.py` |
 | `GET /themes`, `GET /tests/report` | **not done** | Found in Audit 1; still open |
 | `scripts/run_everything.py` reproduces all numbers | partial | Exists and is tested; not yet run end to end on human data |
-| CI with GitHub Actions running pytest | partial | `.github/workflows/ci.yml`; not yet seen running on GitHub (push pending) |
+| CI with GitHub Actions running pytest | partial | `.github/workflows/ci.yml`; pushed, but the run result on GitHub has not been checked from here (no `gh`) |
 | Done when: fresh clone + `docker compose up` + `run_everything.py` reproduces the main table | **not done** | Docker untested; no human main table yet |
 
 ### Cross-cutting (§1, §13)
@@ -165,7 +165,7 @@ Reviewer: a separate sub-agent that did not write the code; read-only, no Groq c
 | Synthetic data labelled, path-named, never in gold/headline | done | Every synthetic output has "synthetic" in its path; RESULTS_LOG rows marked; independent review 2 confirmed |
 | Every number points to a file + run date | done | RESULTS_LOG, PROGRESS, STUDY rows cite files; review 2 verified the numbers |
 | Independent review before calling a phase done | done | Review 2 below (Phase 4 tooling, 5, 6 changes); Phase 6 run results came after it and were not reviewed |
-| Push at the end of every phase | **not done** | Needs Rishita's sign-in; local main is a fast-forward of origin/main |
+| Push at the end of every phase | done (updated 2026-12-11) | `origin/main` received pushes on 2026-12-08, 2026-12-09 and 2026-12-11 (force-push after removing `drafts/` from history) |
 | STUDY section per phase | done | STUDY.md Phases 0–7 (Phase 4 = tooling) |
 
 ## Independent review 2: Phase 4 tooling, retrieval experiment, Phase 5/6 changes (2026-12-09)

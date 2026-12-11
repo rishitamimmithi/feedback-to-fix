@@ -11,7 +11,7 @@ Phase 3 â€” Decompose + classify (started 2026-12-08). Rishita's instruction: bu
 - **Docker â€” UNTESTED:** `Dockerfile`, `.dockerignore` and `docker-compose.yml` (db = Postgres 17, api, ui, dashboard) are written and `docker compose config` validates them, but **no image has been built or run**: Docker Desktop was not available. Rishita will set up Docker Desktop later.
 - **Dashboard:** `streamlit run app/ui/dashboard.py`: top problem themes, feedback per day, pass rate per config per run. Synthetic data only behind a banner.
 - **`scripts/run_everything.py --source human|synthetic`** reruns every step and writes `results/run_<date>/main_table_<source>.md`.
-- **CI:** `.github/workflows/ci.yml` runs pytest and the retrieval-only regression checks (no API key) on every push. Not yet run on GitHub: first push pending.
+- **CI:** `.github/workflows/ci.yml` runs pytest and the retrieval-only regression checks (no API key) on every push. Pushed (first push 2026-12-08, history rewritten and force-pushed 2026-12-11); the CI result on GitHub has not been checked from here (`gh` isn't installed): see the repo's Actions tab.
 
 **Done when** (CLAUDE.md): a fresh clone + `docker compose up` + `run_everything.py` reproduces the main table. Blocked on Docker Desktop and on human data.
 
@@ -173,7 +173,7 @@ Every step that was skipped, blocked or simplified, with the reason (CLAUDE.md Â
 | 2026-12-08 | Answer checks in Phase 6 run **only for baseline and fix_abc** (fix_a_hard, added 2026-12-11, also retrieval-only) | Free-plan budget; A-hard is not the default fix | Per-fix effects on answers are not measured separately |
 | 2026-12-08 | Fix B's "0 orphan lead-ins" is **true by construction** | The fix attaches exactly that code | Use "code retrieved" as its measure instead |
 | 2026-12-08 | **Docker untested**; Postgres live test skipped | Docker Desktop not set up (Rishita: later) | Phase 7 done criterion not met |
-| 2026-12-08 | **No GitHub push yet;** CI never ran on GitHub | Needs Rishita's GitHub sign-in | CI status unknown |
+| 2026-12-08 | **CI result on GitHub not checked** (pushes done 2026-12-08/09 and 2026-12-11) | `gh` isn't installed in this shell and the repo is private | CI status unknown until Rishita looks at the Actions tab |
 | 2026-12-08 | Groq free-plan limit: **200,000 tokens/day** for gpt-oss-20b (Groq's 429 message, `results/llm_calls.jsonl` 2026-12-08T17:41:36Z). Our own token sum (~318k/24 h) doesn't match Groq's count; cause unknown | Discovered when the run stalled | About 200 Phase 3 calls per day at most; Phase 3 + 5 + 6 on synthetic data need ~2 days |
 | 2026-12-08 | Kubeflow Trainer: only 3 overview pages in the corpus | Full docs are on a separate site | Trainer questions are under-covered |
 | 2026-12-08 | Fix C relevance was **judged without a human check** (6 cases) | No human check yet | "3 of 6 relevant" is unverified by Rishita |
@@ -199,7 +199,7 @@ Every step that was skipped, blocked or simplified, with the reason (CLAUDE.md Â
 - **Decided (Rishita, 2026-12-11):** friends rate on Rishita's laptop, in person.
 - Automated end-to-end checks must use a separate `DATABASE_URL` so they never write `source=human` rows into the real DB.
 - **Docker: UNTESTED.** The compose file validates, but no image has been built. The Postgres live test is skipped until a server exists (`TEST_POSTGRES_URL`).
-- **GitHub push pending:** this shell has no GitHub login; Rishita signs in via Git Credential Manager.
+- **GitHub:** pushing works from this shell (Git Credential Manager). `drafts/` was removed from all history and force-pushed on 2026-12-11 (Rishita's decision).
 - Kubeflow Trainer: only 3 overview pages; its full docs are on trainer.kubeflow.org (limitation).
 
 ## Results so far
