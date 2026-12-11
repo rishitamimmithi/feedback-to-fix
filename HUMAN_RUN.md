@@ -4,6 +4,26 @@ Follow this in order on the day(s) you collect human feedback. Every command run
 with the venv (`.venv/bin/python ...`; shortened to `python` below). Commands marked **(Groq)** spend
 the free-plan token budget; everything else is local.
 
+## The short version (2026-12-11)
+
+Each stage below is one command; `python scripts/finalize.py --list` prints all of it. The days further down explain
+each step and what to check. Stages stop at the first failing command; exit code 2 means the Groq limit (run the same
+stage again later, it resumes).
+
+```
+python scripts/finalize.py prepare [--purge] [--reviewed fb_0007,...]
+    # export -> anonymise -> committable copy -> safety check -> (delete synthetic, only with --purge) -> Phase 3 -> split
+python scripts/label_units.py --source human          # YOU: label every unit, dev first (blind)
+python scripts/finalize.py dev                        # dev numbers; read the checks in Day 3 below, freeze the prompts (commit)
+python scripts/finalize.py heldout                    # held-out evaluation ONCE (logged), then the README table is filled
+python scripts/finalize.py discover                   # Phase 5 proposals
+#   YOU: set accept|reject for every proposal in results/run_<date>/phase5_proposals_human.yaml
+python scripts/finalize.py tests                      # apply decisions, Phase 6, human-only proof, full suite, README table
+```
+After a `--reclassify`, add `--units-file units_human_v1_classifyv2.jsonl` to every stage. The README table is filled by
+`scripts/fill_readme_tables.py` from the human result files only (it refuses synthetic input and shows "pending human run"
+for anything missing). `finalize.py` never pushes or posts; deleting synthetic data needs your explicit `--purge`.
+
 **Budget facts** (from `results/llm_calls.jsonl`, all successful gpt-oss-20b calls up to 2026-12-09):
 the free plan allows 200,000 tokens/day, refilled continuously at about 8,300 tokens/hour (NOTES.md).
 Mean tokens per call: RAG answer 1,059 · decompose 1,078 · classify zero-shot 916 · classify few-shot
