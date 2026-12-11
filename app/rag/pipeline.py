@@ -68,6 +68,7 @@ def retrieve_for(question: str, config: RagConfig = BASELINE, collection=None, e
 
 
 def ask(question: str, config: RagConfig = BASELINE) -> dict:
+    """Retrieve with the given configuration, then generate the answer."""
     chunks = retrieve_for(question, config)
     return {
         "answer": generate_answer(question, chunks),

@@ -13,6 +13,7 @@ PROCESSED = ROOT / "data" / "processed"
 
 
 def units_path(source: str, units_file: str | None = None, root: Path | None = None) -> Path:
+    """Path of a saved units file; refuses a file from another source."""
     path = (root or ROOT) / "data" / "processed" / (units_file or f"units_{source}_v1.jsonl")
     if not path.name.startswith(f"units_{source}_"):
         raise SystemExit(f"{path.name} is not a {source} units file")
@@ -20,6 +21,7 @@ def units_path(source: str, units_file: str | None = None, root: Path | None = N
 
 
 def load_units(source: str, units_file: str | None = None, root: Path | None = None) -> list[dict]:
+    """Load the saved Phase 3 records of a source."""
     path = units_path(source, units_file, root)
     return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
 

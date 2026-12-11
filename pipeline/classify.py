@@ -26,6 +26,7 @@ class Labels(BaseModel):
 
 
 def system_prompt(tax: dict, setup: str) -> str:
+    """Classifier prompt with the taxonomy filled in (and examples for few-shot)."""
     text = (PROMPT_DIR / "classify_system.txt").read_text(encoding="utf-8").strip()
     text = text.replace("{taxonomy}", render_for_prompt(tax))
     if setup == "few_shot":
@@ -35,6 +36,7 @@ def system_prompt(tax: dict, setup: str) -> str:
 
 
 def build_messages(question: str, answer: str, units: list[dict], tax: dict, setup: str) -> list[dict]:
+    """Numbered units plus question and answer, for the classifier."""
     numbered = "\n".join(f"{i}. [{u['polarity']}] {u['text']}" for i, u in enumerate(units, 1))
     user = (f"QUESTION: {question}\n\nCHATBOT ANSWER (cut): {answer[:ANSWER_CHARS]}\n\n"
             f"UNITS TO LABEL:\n{numbered}")
@@ -54,6 +56,7 @@ def make_check(n_units: int, allowed: list[str]) -> Callable[[Labels], None]:
 
 def classify(question: str, answer: str, units: list[dict], tax: dict, setup: str,
              chat_fn: Callable) -> StructuredResult[Labels]:
+    """Label each unit of one feedback item, validated and retried."""
     if not units:
         return StructuredResult(Labels(labels=[]), 0, [])
     return call_structured(build_messages(question, answer, units, tax, setup), Labels, chat_fn,

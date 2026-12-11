@@ -17,12 +17,14 @@ SYNTHETIC_DIR = ROOT / "data" / "feedback" / "synthetic"
 
 
 def read_jsonl(path: Path) -> list[FeedbackItem]:
+    """Read validated feedback items from a JSONL file."""
     check_not_quarantined(str(path))
     with open(path, encoding="utf-8") as f:
         return [FeedbackItem.model_validate_json(line) for line in f if line.strip()]
 
 
 def write_jsonl(path: Path, items: list[FeedbackItem]) -> None:
+    """Write feedback items to a JSONL file, creating the folder."""
     check_not_quarantined(str(path))
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
@@ -48,4 +50,5 @@ def load_human() -> list[FeedbackItem]:
 
 
 def load_synthetic() -> list[FeedbackItem]:
+    """All synthetic feedback items (development data only)."""
     return load_feedback(sorted(SYNTHETIC_DIR.glob("*.jsonl")), "synthetic")

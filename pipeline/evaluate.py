@@ -26,6 +26,7 @@ PRAISE = "praise"
 
 
 def accuracy(pairs) -> float | None:
+    """Share of (gold, predicted) pairs that agree."""
     return sum(g == p for g, p in pairs) / len(pairs) if pairs else None
 
 
@@ -38,6 +39,7 @@ def kappa(pairs) -> float | None:
 
 
 def majority_accuracy(pairs, label: str) -> float | None:
+    """Accuracy of always guessing the given label."""
     return sum(g == label for g, _ in pairs) / len(pairs) if pairs else None
 
 
@@ -213,6 +215,7 @@ def join_rows(records: list[dict], gold_units: dict, setup: str, assignment: dic
 
 
 def run(source: str, side: str, final: bool, n_boot: int = 2000, units_file: str | None = None) -> dict:
+    """Evaluate one side (dev or held-out) against the gold labels; held-out needs final=True and is logged."""
     from app.taxonomy import label_ids, load_taxonomy
     from pipeline.gold import gold_path, load_gold
     from pipeline.split import load_assignment, near_duplicates_across_sides, questions_on_both_sides

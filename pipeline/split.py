@@ -35,20 +35,24 @@ please so hi hey hello thanks thank just ok okay""".split())   # politeness/fill
 
 
 def content_words(question: str) -> frozenset[str]:
+    """The question's words without stopwords, used to match near-duplicate questions."""
     words = re.findall(r"[a-z0-9]+", normalize(question))
     content = frozenset(w for w in words if w not in STOPWORDS)
     return content or frozenset(words)
 
 
 def canonical(question: str) -> str:
+    """A question's identity for the split: its sorted content words."""
     return " ".join(sorted(content_words(question)))
 
 
 def jaccard(a: frozenset, b: frozenset) -> float:
+    """Word-set overlap between two questions, 0 to 1."""
     return len(a & b) / len(a | b) if a | b else 1.0
 
 
 def hash_side(key: str, held_out_fraction: float = HELD_OUT_FRACTION) -> str:
+    """Deterministic dev / heldout side from a hash of the key."""
     digest = hashlib.sha256(key.encode("utf-8")).hexdigest()
     return "heldout" if int(digest[:12], 16) / 16**12 < held_out_fraction else "dev"
 
@@ -106,6 +110,7 @@ def split_by_question(rows: list[dict], assignment: dict[str, str] | None = None
 
 
 def side_for(question: str, assignment: dict[str, str]) -> str:
+    """The side a question was assigned to; raises if it isn't in the split."""
     key = canonical(question)
     if key not in assignment:
         raise KeyError(f"question not in the split: {question!r}. Run `python -m pipeline.split` first.")
@@ -132,10 +137,12 @@ def near_duplicates_across_sides(split: dict[str, list[dict]], threshold: float 
 
 
 def split_path(source: str) -> Path:
+    """Where the frozen split of a source is stored."""
     return ROOT / "data" / "gold" / f"split_{source}.json"
 
 
 def load_assignment(source: str) -> dict[str, str] | None:
+    """The saved split, or None if it hasn't been made."""
     p = split_path(source)
     return json.loads(p.read_text(encoding="utf-8"))["assignment"] if p.exists() else None
 

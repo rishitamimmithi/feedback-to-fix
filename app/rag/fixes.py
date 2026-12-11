@@ -41,11 +41,13 @@ def drop_v1_unless_asked(results: list[RetrievedChunk], question: str, k: int) -
 
 
 def next_chunk_id(chunk_id: str) -> str:
+    """Id of the chunk that follows this one on the same page."""
     path, num = chunk_id.rsplit("#", 1)
     return f"{path}#{int(num) + 1:03d}"
 
 
 def is_lead_in(chunk: RetrievedChunk) -> bool:
+    """True for a prose chunk ending in ':' that introduces a code block."""
     return chunk.metadata["kind"] == "prose" and chunk.text.rstrip().endswith(":")
 
 

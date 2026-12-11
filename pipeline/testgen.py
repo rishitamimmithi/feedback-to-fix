@@ -87,6 +87,7 @@ def select_questions(groups: dict[str, dict], n: int | None) -> list[str]:
 
 
 def build_messages(question: str, group: dict, folder_list: list[str]) -> list[dict]:
+    """Chat messages asking the LLM for one regression test from a question's problems."""
     item = group["item"]
     problems = "\n".join(f"- [{p['label']}] {p['text']}" for p in group["problems"])
     user = (f"QUESTION: {question}\n\nCHATBOT ANSWER (cut):\n{item.answer[:800]}\n\n"
@@ -118,6 +119,7 @@ def validity_problems(spec: TestSpec, question: str, pages: list[dict]) -> list[
 
 
 def load_cache(path: Path) -> dict[str, dict]:
+    """Saved generated tests by question (so reruns cost nothing)."""
     if not path.exists():
         return {}
     rows = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
@@ -125,12 +127,14 @@ def load_cache(path: Path) -> dict[str, dict]:
 
 
 def append_cache(path: Path, row: dict) -> None:
+    """Append one generated test to the cache file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as f:
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
 def generate(source: str, chat_fn: Callable, max_questions: int | None = None, units_file: str | None = None) -> dict:
+    """Generate (or reuse cached) regression tests for the questions with problems."""
     from app.feedback.load import load_human, load_synthetic
     items = {i.id: i for i in (load_synthetic() if source == "synthetic" else load_human())}
     from pipeline.units import load_units, variant

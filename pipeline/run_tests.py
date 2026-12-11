@@ -24,6 +24,7 @@ ANSWER_KEYS = ("answer_must_contain_code", "answer_must_contain", "answer_must_n
 
 
 def path_of(chunk_id: str) -> str:
+    """The page path of a chunk id."""
     return chunk_id.split("#", 1)[0]
 
 
@@ -41,6 +42,7 @@ def check_retrieval(test: dict, chunk_ids: list[str]) -> list[str]:
 
 
 def check_answer(test: dict, answer: str) -> list[str]:
+    """Deterministic answer checks; returns the failed ones."""
     fails = []
     if test.get("answer_must_contain_code") and not has_code_block(answer):
         fails.append("no code block in answer")
@@ -52,10 +54,12 @@ def check_answer(test: dict, answer: str) -> list[str]:
 
 
 def has_answer_checks(test: dict) -> bool:
+    """True if the test checks the answer text."""
     return any(test.get(k) for k in ANSWER_KEYS)
 
 
 def has_retrieval_checks(test: dict) -> bool:
+    """True if the test checks which pages are retrieved."""
     return bool(test.get("must_retrieve_from") or test.get("must_not_retrieve_from"))
 
 
@@ -105,6 +109,7 @@ def flips(rows: list[dict], before: str, after: str, key: str = "status") -> lis
 
 
 def summarise(rows: list[dict], tests: list[dict], source: str) -> dict:
+    """Pass/fail counts per configuration and the tests that flipped."""
     def count(cfg: str, key: str) -> dict:
         rs = [r for r in rows if r["config"] == cfg and r[key] != "not_run"]
         return {"run": len(rs), "pass": sum(r[key] == "pass" for r in rs), "fail": sum(r[key] == "fail" for r in rs)}

@@ -36,6 +36,7 @@ class GeneratedFeedback(BaseModel):
 
 
 def load_personas() -> dict:
+    """The feedback personas (how different users phrase complaints)."""
     return yaml.safe_load((PROMPT_DIR / "synthetic_personas.yaml").read_text(encoding="utf-8"))
 
 
@@ -46,6 +47,7 @@ def assign_personas(question_ids: list[str], personas: list[str], per_answer: in
 
 
 def build_messages(answer_row: dict, persona_name: str, persona: dict) -> list[dict]:
+    """Chat messages asking the LLM to write feedback in one persona's voice."""
     system = (PROMPT_DIR / "synthetic_feedback_system.txt").read_text(encoding="utf-8").strip()
     examples = "\n".join(f'- "{e}"' for e in persona["examples"])
     sources = "\n".join(f"- {c['id']} (docs version: {c['version']}, {c['kind']}): {c['text'][:EXCERPT_CHARS]}"
@@ -80,6 +82,7 @@ def generate_one(messages: list[dict], chat_fn: Callable, temperature: float, ma
 
 
 def to_item(n: int, answer_row: dict, persona_name: str, fb: GeneratedFeedback, temperature: float) -> FeedbackItem:
+    """Wrap generated feedback as a FeedbackItem labelled source=synthetic."""
     return FeedbackItem(
         id=f"syn_{n:04d}", source="synthetic", question=answer_row["question"], answer=answer_row["answer"],
         chunk_ids=[c["id"] for c in answer_row["chunks"]], rag_version=answer_row["rag_version"],

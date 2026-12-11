@@ -26,6 +26,7 @@ GOLD_DIR = ROOT / "data" / "gold"
 
 def gold_path(source: str) -> Path:
     # "synthetic" in the path for synthetic gold, so purge_synthetic.py finds it
+    """Gold label file for a source ('synthetic' appears in the path so purge finds it)."""
     return GOLD_DIR / f"labels_{source}.jsonl"
 
 
@@ -50,6 +51,7 @@ def load_gold(path: Path) -> tuple[dict[str, dict], dict[str, dict]]:
 
 
 def append_row(path: Path, row: dict) -> None:
+    """Append one label row (written immediately so nothing is lost)."""
     check_not_quarantined(str(path))
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     with open(path, "a", encoding="utf-8") as f:
@@ -96,6 +98,7 @@ def item_done(entry: dict, gold_units: dict, gold_items: dict) -> bool:
 
 
 def progress(queue: list[dict], gold_units: dict, gold_items: dict) -> dict:
+    """How many queued units are labelled."""
     total = sum(len(e["units"]) for e in queue)
     done = sum(u["unit_id"] in gold_units for e in queue for u in e["units"])
     return {"units_done": done, "units_total": total,  # items with no units count once done

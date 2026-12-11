@@ -61,6 +61,7 @@ def estimate_tokens(messages: list[dict], expected_output: int = 700) -> int:
 
 def default_limiter() -> RateLimiter:
     # 80% of the measured free-plan limits; override in .env if the plan changes.
+    """A limiter at 80% of the measured free-plan limits; override in .env."""
     return RateLimiter(rpm=int(os.getenv("LLM_RPM", "24")), tpm=int(os.getenv("LLM_TPM", "6400")),
                        daily_reserve=int(os.getenv("LLM_DAILY_RESERVE", "100")))
 

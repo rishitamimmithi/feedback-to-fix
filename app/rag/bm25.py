@@ -68,6 +68,7 @@ class BM25Index:
 
 
 def index_from_collection(collection) -> BM25Index:
+    """Build a keyword (BM25) index from every chunk in a Chroma collection."""
     data = collection.get(include=["documents", "metadatas"])
     return BM25Index.build(data["ids"], data["documents"], data["metadatas"])
 

@@ -11,6 +11,7 @@ SYNTHETIC_BANNER = "SYNTHETIC — not a headline result"
 
 
 def read_jsonl(path: Path) -> list[dict]:
+    """Read a JSONL result file; an empty list if it doesn't exist."""
     check_not_quarantined(str(path))
     if not path.exists():
         return []

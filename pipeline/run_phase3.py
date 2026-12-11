@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def output_path(source: str) -> Path:
+    """Where the Phase 3 units for a source are saved."""
     return ROOT / "data" / "processed" / f"units_{source}_v1.jsonl"
 
 
@@ -40,6 +41,7 @@ VERSION_FIELDS = ("decompose_prompt", "classify_prompt", "taxonomy_version", "mo
 
 
 def run_meta(tax: dict, model: str | None, source: str) -> dict:
+    """Prompt versions, taxonomy version and model recorded with a run."""
     return {"decompose_prompt": dec.prompt_version(source), "classify_prompt": cls.PROMPT_VERSION,
             "taxonomy_version": tax["version"], "model": model}
 
@@ -112,10 +114,12 @@ def reclassify_record(record: dict, item, tax: dict, chat_fn, model: str | None 
 
 
 def reclassified_path(source: str) -> Path:
+    """Where a re-classification with the current classifier prompt is saved."""
     return output_path(source).with_name(f"units_{source}_v1_classify{cls.PROMPT_VERSION}.jsonl")
 
 
 def attempt_stats(records: list[dict], step: str) -> dict:
+    """How many calls needed a retry or failed, for one step."""
     called = [r["attempts"][step] for r in records if step in r["attempts"] and r["attempts"][step] > 0]
     failed = sum(1 for r in records if step in r["attempts"] and r["attempts"][step] > 0
                  and r["errors"][step] and len(r["errors"][step]) == r["attempts"][step])
@@ -130,6 +134,7 @@ def error_kinds(records: list[dict]) -> dict:
 
 
 def build_report(records: list[dict], source: str) -> dict:
+    """The Phase 3 report: counts, invalid-JSON rates, label distribution."""
     excluded = sorted(r["feedback_id"] for r in records if source == "synthetic" and r["feedback_id"] in CONTAMINATED_SYNTHETIC)
     records = [r for r in records if r["feedback_id"] not in excluded]
     stamps = sorted(r["processed_at"] for r in records if r.get("processed_at"))
@@ -208,6 +213,7 @@ def main() -> None:
 
 
 def reclassify_main(source: str) -> None:
+    """Re-run only the classifier on saved units, keeping the decomposition."""
     from app.config import get_llm_model
     src = output_path(source)
     if not src.exists():

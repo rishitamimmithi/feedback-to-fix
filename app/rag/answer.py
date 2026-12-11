@@ -13,10 +13,12 @@ NO_CONTEXT_ANSWER = "I could not find anything relevant in the documentation."
 
 def load_system_prompt() -> str:
     # Prompts live in prompts/vN/ (not in code) so each experiment can say exactly which prompt it used.
+    """The answer prompt, read from prompts/ so each experiment can name its version."""
     return (PROMPT_DIR / "rag_answer_system.txt").read_text(encoding="utf-8").strip()
 
 
 def build_messages(question: str, chunks: list[RetrievedChunk]) -> list[dict]:
+    """System prompt plus the retrieved chunks and the question."""
     context = "\n\n".join(f"[{c.id}]\n{c.text}" for c in chunks)
     return [
         {"role": "system", "content": load_system_prompt()},

@@ -14,6 +14,7 @@ class QuarantinedDataError(RuntimeError):
 
 
 def check_not_quarantined(path_or_url: str) -> None:
+    """Raise if a path or URL belongs to test-only data that must never be read as real data."""
     for marker in QUARANTINE_MARKERS:
         if marker.lower() in str(path_or_url).lower():
             raise QuarantinedDataError(

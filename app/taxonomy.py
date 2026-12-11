@@ -10,6 +10,7 @@ TAXONOMY_PATH = Path(__file__).resolve().parents[1] / "taxonomy.yaml"
 
 @lru_cache(maxsize=4)
 def load_taxonomy(path: Path = TAXONOMY_PATH) -> dict:
+    """Load taxonomy.yaml and check ids are unique and 'other' exists."""
     tax = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     ids = [label["id"] for label in tax["labels"]]
     if len(ids) != len(set(ids)) or "other" not in ids:
@@ -18,6 +19,7 @@ def load_taxonomy(path: Path = TAXONOMY_PATH) -> dict:
 
 
 def label_ids(tax: dict) -> list[str]:
+    """All label ids of a taxonomy."""
     return [label["id"] for label in tax["labels"]]
 
 

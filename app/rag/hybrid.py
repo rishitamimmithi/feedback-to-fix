@@ -20,6 +20,7 @@ RERANK_REVISION = "233902d25c440f23af6f7d6e94d2946bac0bee0a"  # pinned for repro
 
 @lru_cache(maxsize=1)
 def get_reranker():
+    """Load the cross-encoder reranker (slow, so only when used)."""
     from sentence_transformers import CrossEncoder
     model = CrossEncoder(RERANK_MODEL, revision=RERANK_REVISION)
     return lambda pairs: [float(s) for s in model.predict(pairs)]
@@ -31,6 +32,7 @@ def candidates(question: str, collection, embedder, bm25: BM25Index, n: int = CA
 
 
 def hybrid_retrieve(question: str, collection, embedder, bm25: BM25Index, k: int = TOP_K) -> list[RetrievedChunk]:
+    """Dense and keyword search fused by reciprocal rank."""
     dense, sparse = candidates(question, collection, embedder, bm25)
     return rrf_fuse([dense, sparse], k=k)
 
@@ -47,6 +49,7 @@ def rerank(question: str, chunks: list[RetrievedChunk], score_pairs, k: int = TO
 
 def hybrid_rerank_retrieve(question: str, collection, embedder, bm25: BM25Index, score_pairs=None,
                            k: int = TOP_K) -> list[RetrievedChunk]:
+    """Hybrid candidates re-scored by a cross-encoder."""
     dense, sparse = candidates(question, collection, embedder, bm25)
     pool = rrf_fuse([dense, sparse], k=len(dense) + len(sparse))   # union, deduplicated
     return rerank(question, pool, score_pairs or get_reranker(), k=k)

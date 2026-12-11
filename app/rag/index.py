@@ -21,6 +21,7 @@ BATCH = 256
 
 
 def get_client(path: Path = CHROMA_DIR):
+    """Open the persistent Chroma store."""
     return chromadb.PersistentClient(path=str(path))
 
 

@@ -14,6 +14,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
 def utcnow() -> datetime:
+    """Current time in UTC, used as the default for created_at columns."""
     return datetime.now(timezone.utc)
 
 

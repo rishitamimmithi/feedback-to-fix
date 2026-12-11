@@ -87,6 +87,7 @@ class ClusterName(BaseModel):
 
 
 def naming_messages(cluster: dict, tax: dict) -> list[dict]:
+    """Chat messages asking the LLM to name one cluster of units."""
     system = PROMPT.read_text(encoding="utf-8").replace("{taxonomy}", render_for_prompt(tax))
     units = "\n".join(f"- {m['unit_id']}: {m['text']}" for m in cluster["members"][:SAMPLE_FOR_NAMING])
     return [{"role": "system", "content": system},
@@ -94,6 +95,7 @@ def naming_messages(cluster: dict, tax: dict) -> list[dict]:
 
 
 def name_cluster(cluster: dict, tax: dict, chat_fn: Callable) -> StructuredResult[ClusterName]:
+    """Ask the LLM for a name and criterion for one cluster."""
     shown = {m["unit_id"] for m in cluster["members"][:SAMPLE_FOR_NAMING]}
     allowed = set(label_ids(tax))
 
@@ -106,6 +108,7 @@ def name_cluster(cluster: dict, tax: dict, chat_fn: Callable) -> StructuredResul
 
 
 def build_proposals(clusters: list[dict], noise: list[dict], names: list, source: str, tax: dict) -> dict:
+    """The proposals file: one entry per cluster, decision 'pending' until a human decides."""
     proposals = []
     for i, (c, n) in enumerate(zip(clusters, names), 1):
         texts = {m["unit_id"]: m["text"] for m in c["members"]}
@@ -160,6 +163,7 @@ def apply_decisions(proposals_doc: dict, tax: dict, today: str) -> dict:
 # ---------- CLI ----------
 
 def propose(source: str, chat_fn: Callable, units_file: str | None = None) -> Path:
+    """Cluster the unclassified units, name the clusters, write the proposals file."""
     from app.rag.embed import get_embedder
     from app.taxonomy import load_taxonomy
     from pipeline.units import load_units, variant
@@ -180,6 +184,7 @@ def propose(source: str, chat_fn: Callable, units_file: str | None = None) -> Pa
 
 
 def apply(path: Path) -> None:
+    """Write the accepted proposals into a new taxonomy version."""
     tax = yaml.safe_load(TAXONOMY_PATH.read_text(encoding="utf-8"))
     new = apply_decisions(yaml.safe_load(Path(path).read_text(encoding="utf-8")), tax, date.today().isoformat())
     if new is tax:

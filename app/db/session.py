@@ -17,6 +17,7 @@ def normalize_postgres_url(url: str) -> str:
 
 
 def make_engine(url: str):
+    """Create the SQLAlchemy engine for SQLite or Postgres; refuses quarantined test databases."""
     check_not_quarantined(url)  # never open test-only DBs like e2e_smoke_NOT_HUMAN.db
     if url.startswith("sqlite"):
         # SQLite + FastAPI: requests run in different threads, so allow sharing the connection.
@@ -53,4 +54,5 @@ def add_missing_columns(engine) -> None:
 
 
 def make_session_factory(engine):
+    """Session factory that keeps objects readable after commit."""
     return sessionmaker(bind=engine, expire_on_commit=False)

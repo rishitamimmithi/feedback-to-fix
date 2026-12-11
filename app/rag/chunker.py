@@ -145,4 +145,5 @@ def chunk_page(page: dict, max_chars: int = MAX_CHARS, context_headers: bool = F
 
 
 def chunk_pages(pages: list[dict], max_chars: int = MAX_CHARS, context_headers: bool = False) -> list[Chunk]:
+    """Chunk every page of the snapshot."""
     return [c for page in pages for c in chunk_page(page, max_chars, context_headers)]

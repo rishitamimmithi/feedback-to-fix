@@ -42,6 +42,7 @@ def describe_error(exc: Exception) -> str:
 
 
 def error_kind(message: str) -> str:
+    """Classify an error message as unparseable, schema or rule."""
     kind = message.split(":", 1)[0]
     return kind if kind in ("unparseable", "schema", "rule") else "unknown"
 

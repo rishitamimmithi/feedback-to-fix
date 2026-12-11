@@ -17,6 +17,7 @@ PROMPT_VERSIONS = {"human": "v3", "synthetic": "v2"}
 
 
 def prompt_version(source: str) -> str:
+    """Prompt version for a data source: human feedback uses v3, synthetic v2."""
     return PROMPT_VERSIONS[source]
 ANSWER_CHARS = 1200  # enough context to compare with a corrected answer, small enough for the free-plan TPM
 
@@ -36,6 +37,7 @@ def has_content(item: FeedbackItem) -> bool:
 
 
 def build_messages(item: FeedbackItem) -> list[dict]:
+    """Chat messages asking the LLM to split one feedback item into atomic units."""
     edited = (item.edited_answer or "").strip()
     user = (f"QUESTION: {item.question}\n\n"
             f"CHATBOT ANSWER (may be cut):\n{item.answer[:ANSWER_CHARS]}\n\n"
@@ -48,6 +50,7 @@ def build_messages(item: FeedbackItem) -> list[dict]:
 
 
 def decompose(item: FeedbackItem, chat_fn: Callable) -> StructuredResult[Decomposition]:
+    """Split one feedback item into atomic units, validated and retried."""
     if not has_content(item):
         return StructuredResult(Decomposition(units=[]), 0, [])
     return call_structured(build_messages(item), Decomposition, chat_fn, purpose="decompose")

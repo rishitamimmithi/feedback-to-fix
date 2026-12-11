@@ -30,6 +30,7 @@ def _session_factory():
 
 
 def get_db():
+    """One database session per request, closed afterwards."""
     session = _session_factory()()
     try:
         yield session
@@ -44,6 +45,7 @@ def get_results_root() -> Path:
 
 def get_rag() -> Callable[[str], dict]:
     # Imported lazily: loading the embedding model is slow and not needed for /feedback or tests.
+    """The RAG entry point, imported lazily and replaceable in tests."""
     from app.rag.pipeline import ask
     return ask
 
@@ -97,11 +99,13 @@ class StatsResponse(BaseModel):
 
 @app.get("/health")
 def health() -> dict:
+    """Liveness check for Docker and CI."""
     return {"status": "ok"}
 
 
 @app.post("/ask", response_model=AskResponse)
 def ask(req: AskRequest, db=Depends(get_db), rag=Depends(get_rag)):
+    """Answer a question with the RAG and store the answer so feedback can refer to it."""
     result = rag(req.question)
     chunks = result["chunks"]
     row = Answer(question=req.question, answer=result["answer"], chunk_ids=[c.id for c in chunks],
@@ -117,6 +121,7 @@ def ask(req: AskRequest, db=Depends(get_db), rag=Depends(get_rag)):
 
 @app.post("/feedback", response_model=FeedbackResponse, status_code=201)
 def feedback(req: FeedbackRequest, db=Depends(get_db)):
+    """Store one piece of feedback for an answer; refused (422) without the rater's consent."""
     if db.get(Answer, req.answer_id) is None:
         raise HTTPException(status_code=404, detail=f"answer {req.answer_id} not found")
     if not req.consent:
