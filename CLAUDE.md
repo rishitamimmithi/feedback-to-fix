@@ -217,7 +217,7 @@ RAG architecture and failure modes, chunking, embeddings and vector search, stru
 ---
 
 ## 11. Current status
-Phase 2 built (2026-12-08); waiting for ≥100 human feedback items before Phase 2 is done. Next: Phase 3, after Rishita says "next".
+Phases 0–7 built; Phases 3, 5, 6 run on synthetic data only (development results); Phase 4 tooling built and untested on real labels. Waiting for ≥100 consented human feedback items, then the human run in HUMAN_RUN.md (`scripts/finalize.py`). See FINAL_STATUS.md.
 
 ---
 
