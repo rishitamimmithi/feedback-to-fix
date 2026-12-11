@@ -24,6 +24,7 @@ class FeedbackItem(BaseModel):
     created_at: str
     # Human only
     rater: str | None = None
+    consent: bool | None = None              # rater agreed to the consent note (None: synthetic)
     # Synthetic only: how it was generated, so runs can be reproduced and compared
     question_id: str | None = None
     generator_model: str | None = None

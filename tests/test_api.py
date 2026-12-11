@@ -59,29 +59,40 @@ def test_ask_rejects_too_short_question(client):
 def test_feedback_is_stored_as_human(client, session_factory):
     answer_id = client.post("/ask", json={"question": "How do I compile?"}).json()["answer_id"]
     r = client.post("/feedback", json={"answer_id": answer_id, "rating": -1,
-                                       "comment": "wrong version, shows v1 code", "edited_answer": ""})
+                                       "comment": "wrong version, shows v1 code", "edited_answer": "",
+                                       "consent": True})
     assert r.status_code == 201
     with session_factory() as s:
         fb = s.scalars(select(Feedback)).one()
-        assert (fb.answer_id, fb.rating, fb.source) == (answer_id, -1, "human")
+        assert (fb.answer_id, fb.rating, fb.source, fb.consent) == (answer_id, -1, "human", True)
         assert fb.comment == "wrong version, shows v1 code"
         assert fb.edited_answer is None  # empty string from the UI becomes NULL
 
 
 def test_feedback_for_unknown_answer_is_404(client):
-    assert client.post("/feedback", json={"answer_id": 999, "rating": 1}).status_code == 404
+    assert client.post("/feedback", json={"answer_id": 999, "rating": 1, "consent": True}).status_code == 404
+
+
+def test_feedback_without_consent_is_refused_and_not_stored(client, session_factory):
+    answer_id = client.post("/ask", json={"question": "How do I compile?"}).json()["answer_id"]
+    for body in ({}, {"consent": False}):
+        r = client.post("/feedback", json={"answer_id": answer_id, "rating": -1, "comment": "c", **body})
+        assert r.status_code == 422 and "consent" in r.text
+    with session_factory() as s:
+        assert s.scalars(select(Feedback)).all() == []
 
 
 @pytest.mark.parametrize("bad", [{"rating": 2}, {"rating": 1, "source": "llm"}])
 def test_feedback_rejects_invalid_values(client, bad):
     answer_id = client.post("/ask", json={"question": "How do I compile?"}).json()["answer_id"]
-    assert client.post("/feedback", json={"answer_id": answer_id, **bad}).status_code == 422
+    assert client.post("/feedback", json={"answer_id": answer_id, "consent": True, **bad}).status_code == 422
 
 
 def test_stats_counts_human_feedback_and_raters(client):
     a = client.post("/ask", json={"question": "How do I compile?"}).json()["answer_id"]
-    client.post("/feedback", json={"answer_id": a, "rating": 1, "rater": " rish "})
-    client.post("/feedback", json={"answer_id": a, "rating": -1, "comment": "old v1 code", "rater": "friend1"})
-    assert client.post("/feedback", json={"answer_id": a, "rating": 0, "comment": "meh", "source": "synthetic"}).status_code == 422
+    client.post("/feedback", json={"answer_id": a, "rating": 1, "rater": " rish ", "consent": True})
+    client.post("/feedback", json={"answer_id": a, "rating": -1, "comment": "old v1 code", "rater": "friend1", "consent": True})
+    assert client.post("/feedback", json={"answer_id": a, "rating": 0, "comment": "meh", "source": "synthetic",
+                                          "consent": True}).status_code == 422
     assert client.get("/stats").json() == {"answers": 1, "human_feedback": 2,
                                            "human_feedback_with_comment": 1, "human_raters": 2}

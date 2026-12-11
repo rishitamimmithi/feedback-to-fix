@@ -30,7 +30,7 @@ def export_human(session) -> list[FeedbackItem]:
             id=f"fb_{fb.id:04d}", source="human", question=ans.question, answer=ans.answer,
             chunk_ids=ans.chunk_ids, rag_version=ans.rag_version, answer_model=ans.model,
             rating=fb.rating, comment=fb.comment, edited_answer=fb.edited_answer,
-            created_at=fb.created_at.isoformat(), rater=fb.rater,
+            created_at=fb.created_at.isoformat(), rater=fb.rater, consent=fb.consent,
         )
         for fb, ans in rows
     ]

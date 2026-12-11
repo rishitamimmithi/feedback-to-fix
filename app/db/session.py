@@ -1,6 +1,6 @@
 """Create the database engine and sessions."""
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -38,6 +38,18 @@ def make_engine(url: str):
 def init_db(engine) -> None:
     """Create the tables if they don't exist yet (no migrations tool needed at this size)."""
     Base.metadata.create_all(engine)
+    add_missing_columns(engine)
+
+
+def add_missing_columns(engine) -> None:
+    """Columns added after a DB was created (create_all never alters existing tables).
+
+    feedback.consent (2026-12-11): old rows get FALSE, so they can never be shared by mistake.
+    """
+    columns = {c["name"] for c in inspect(engine).get_columns("feedback")}
+    if "consent" not in columns:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE feedback ADD COLUMN consent BOOLEAN NOT NULL DEFAULT FALSE"))
 
 
 def make_session_factory(engine):

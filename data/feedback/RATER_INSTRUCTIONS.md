@@ -1,17 +1,18 @@
-# Instructions for raters (send this to friends as-is)
+# Instructions for raters (show this to friends before they start)
 
 Thanks for helping! This is a research prototype of a chatbot that answers questions about the Kubeflow documentation. We want honest feedback on its answers.
 
 **Before you start (consent):**
 - This is a student research project. Taking part is voluntary, and you can stop at any time.
 - Your comments are processed by an AI model through an external service (Groq's API), which splits them into separate points and sorts them into problem types.
-- Your nickname is replaced by a code (rater_01, rater_02, ...) before any analysis. Please don't put personal details (email, phone number, real names) in your comments.
-- Results are published in a public GitHub repository as numbers and charts. Rishita will ask you before publishing any of your comments word for word.
+- Your nickname is replaced by a code (rater_01, rater_02, ...) before any analysis. The list linking nicknames to codes stays only on Rishita's laptop. Please don't put personal details (email, phone number, real names) in your comments.
+- With your nickname replaced by the code, your feedback (question, answer, rating, comments, corrected answer) is stored in Rishita's private GitHub repository, so the results can be reproduced. Comments with possible personal details are left out until Rishita has checked them.
+- Results are published as numbers and charts. Rishita will ask you before publishing any of your comments word for word, and before making the repository public.
 - If you want your feedback deleted, tell Rishita your nickname.
 
-By rating answers you agree to this.
+In the app, tick **"I have read the consent note and agree"** in the sidebar; feedback is only saved after that.
 
-1. Open the page (Rishita will give you the link or her laptop).
+1. You rate on Rishita's laptop, with her in the room; the app is already open.
 2. In the sidebar, type a **nickname** (not your real name). Use the same one every time.
 3. Ask a question: type your own, or press **🎲 Suggest a question**.
 4. Read the answer (and the sources if you like), then:

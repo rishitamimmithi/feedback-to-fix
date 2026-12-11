@@ -43,7 +43,8 @@ def load_feedback(paths: list[Path], expected_source: str) -> list[FeedbackItem]
 
 
 def load_human() -> list[FeedbackItem]:
-    return load_feedback(sorted(HUMAN_DIR.glob("*.jsonl")), "human")
+    """Human items whose rater agreed to the consent note; nothing else is analysed or sent to an LLM."""
+    return [i for i in load_feedback(sorted(HUMAN_DIR.glob("*.jsonl")), "human") if i.consent is True]
 
 
 def load_synthetic() -> list[FeedbackItem]:

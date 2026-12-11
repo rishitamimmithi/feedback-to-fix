@@ -19,9 +19,18 @@ from app.ui import client  # noqa: E402
 RATINGS = {"👍 Helpful": 1, "😐 Neutral": 0, "👎 Not helpful": -1}
 TARGET = 100  # Phase 2 goal: human feedback items
 QUESTIONS_FILE = ROOT / "data" / "questions" / "questions_v1.jsonl"
+INSTRUCTIONS_FILE = ROOT / "data" / "feedback" / "RATER_INSTRUCTIONS.md"
 
 
 @st.cache_data
+def consent_note() -> str:
+    """The consent section of the rater instructions, shown in the app so the two never differ."""
+    text = INSTRUCTIONS_FILE.read_text(encoding="utf-8")
+    start = text.index("**Before you start (consent):**")
+    end = text.index("In the app, tick")
+    return text[start:end].strip()
+
+
 def suggested_questions() -> list[str]:
     return [json.loads(line)["question"] for line in QUESTIONS_FILE.read_text(encoding="utf-8").splitlines()]
 
@@ -32,6 +41,9 @@ st.caption("Research prototype. Answers can be wrong. Your rating and comments a
 
 with st.sidebar:
     st.text_input("Your nickname (optional, no real names)", key="rater", max_chars=40)
+    with st.expander("Consent note (please read)"):
+        st.markdown(consent_note())
+    st.checkbox("I have read the consent note and agree", key="consent")
     stats = client.get_stats()
     if stats:
         st.metric("Human feedback collected", f"{stats['human_feedback']} / {TARGET}")
@@ -65,8 +77,11 @@ if result:
             label = st.radio("Rating", list(RATINGS), horizontal=True)
             comment = st.text_area("What was wrong or right? (optional)")
             edited = st.text_area("Corrected answer (optional)")
-            if st.form_submit_button("Send feedback"):
+            submitted = st.form_submit_button("Send feedback")
+            if submitted and not st.session_state.get("consent"):
+                st.error("Please read the consent note in the sidebar and tick the box first. Nothing was saved.")
+            elif submitted:
                 saved = client.post_feedback(result["answer_id"], RATINGS[label], comment, edited,
-                                             st.session_state.get("rater", ""))
+                                             st.session_state.get("rater", ""), consent=True)
                 st.session_state["saved_feedback_id"] = saved["feedback_id"]
                 st.rerun()

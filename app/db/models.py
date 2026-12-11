@@ -9,7 +9,7 @@ The same models work on SQLite now and Postgres in Phase 7: only DATABASE_URL ch
 
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, CheckConstraint, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, Boolean, CheckConstraint, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -51,5 +51,8 @@ class Feedback(Base):
     edited_answer: Mapped[str | None] = mapped_column(Text)
     source: Mapped[str] = mapped_column(String(20), default="human")  # human | synthetic (CLAUDE.md rule)
     rater: Mapped[str | None] = mapped_column(String(40))  # optional nickname, never a real name; counts distinct raters
+    # The rater ticked the consent box (data/feedback/RATER_INSTRUCTIONS.md). Only consented items may be
+    # committed, anonymised (scripts/anonymise_feedback.py --share). False for rows from before 2026-12-11.
+    consent: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
 
     answer: Mapped[Answer] = relationship(back_populates="feedback")

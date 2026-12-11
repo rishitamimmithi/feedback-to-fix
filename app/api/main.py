@@ -71,6 +71,8 @@ class FeedbackRequest(BaseModel):
     # The API only ever stores human feedback; synthetic items live in data/feedback/synthetic/ files.
     source: Literal["human"] = "human"
     rater: str | None = Field(default=None, max_length=40)
+    # Human feedback is stored only with the rater's consent (ticked in the UI; RATER_INSTRUCTIONS.md)
+    consent: bool = False
 
 
 class FeedbackResponse(BaseModel):
@@ -110,9 +112,11 @@ def ask(req: AskRequest, db=Depends(get_db), rag=Depends(get_rag)):
 def feedback(req: FeedbackRequest, db=Depends(get_db)):
     if db.get(Answer, req.answer_id) is None:
         raise HTTPException(status_code=404, detail=f"answer {req.answer_id} not found")
+    if not req.consent:
+        raise HTTPException(status_code=422, detail="feedback is stored only after the rater agrees to the consent note")
     # Empty strings from the UI mean "no comment"; store NULL so later phases can count real comments.
     row = Feedback(answer_id=req.answer_id, rating=req.rating, source=req.source,
-                   rater=(req.rater or "").strip() or None,
+                   rater=(req.rater or "").strip() or None, consent=req.consent,
                    comment=(req.comment or "").strip() or None,
                    edited_answer=(req.edited_answer or "").strip() or None)
     db.add(row)

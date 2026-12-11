@@ -12,8 +12,8 @@ def setup(monkeypatch, stats=FAKE_STATS):
     sent = {}
     monkeypatch.setattr(client, "post_ask", lambda q: {**FAKE_ASK, "asked": q})
 
-    def fake_feedback(answer_id, rating, comment, edited, rater=""):
-        sent.update(answer_id=answer_id, rating=rating, comment=comment, rater=rater)
+    def fake_feedback(answer_id, rating, comment, edited, rater="", consent=False):
+        sent.update(answer_id=answer_id, rating=rating, comment=comment, rater=rater, consent=consent)
         return {"feedback_id": 42}
     monkeypatch.setattr(client, "post_feedback", fake_feedback)
     monkeypatch.setattr(client, "get_stats", lambda: stats)
@@ -24,6 +24,7 @@ def test_ask_then_rate_flow(monkeypatch):
     sent = setup(monkeypatch)
     at = AppTest.from_file("../app/ui/app.py").run()
     at.sidebar.text_input[0].input("rish")
+    at.sidebar.checkbox[0].check()
     at.text_input(key="question").input("How do I compile a pipeline?")
     at.button[1].click().run()      # button[0] = suggest, button[1] = Ask
     assert "compiler.Compiler" in at.markdown[0].value
@@ -32,9 +33,29 @@ def test_ask_then_rate_flow(monkeypatch):
     at.text_area[0].input("shows v1 code")
     at.button[2].click().run()      # form submit
 
-    assert sent == {"answer_id": 7, "rating": -1, "comment": "shows v1 code", "rater": "rish"}
+    assert sent == {"answer_id": 7, "rating": -1, "comment": "shows v1 code", "rater": "rish", "consent": True}
     assert "Feedback #42 saved" in at.success[0].value
     assert len(at.radio) == 0       # form is hidden after sending, so the same answer isn't rated twice by accident
+
+
+def test_feedback_is_not_sent_without_consent(monkeypatch):
+    sent = setup(monkeypatch)
+    at = AppTest.from_file("../app/ui/app.py").run()
+    at.text_input(key="question").input("How do I compile a pipeline?")
+    at.button[1].click().run()
+    at.text_area[0].input("shows v1 code")
+    at.button[2].click().run()
+    assert sent == {} and "consent" in at.error[0].value and len(at.radio) == 1   # form still open
+    at.sidebar.checkbox[0].check().run()
+    at.button[2].click().run()
+    assert sent["consent"] is True and "Feedback #42 saved" in at.success[0].value
+
+
+def test_app_shows_the_same_consent_note_as_the_rater_instructions(monkeypatch):
+    setup(monkeypatch)
+    at = AppTest.from_file("../app/ui/app.py").run()
+    shown = " ".join(m.value for m in at.sidebar.expander[0].markdown)
+    assert "private GitHub repository" in shown and "rater_01" in shown
 
 
 def test_suggest_button_fills_a_question(monkeypatch):
