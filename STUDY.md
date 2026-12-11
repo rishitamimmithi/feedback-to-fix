@@ -528,3 +528,43 @@ Run `docker compose up --build`, then start a second throwaway `postgres:17` con
 
 ### What I researched this phase, what we adopted, and why
 - **"Your AI Product Needs Evals" (Husain, 2024):** Level-1 assertion tests are cheap enough to run on every change, are built from observed failures, and the pass rate is a product decision. **Adopted:** CI runs the retrieval-only regression checks on every push, and the dashboard tracks pass rate per config instead of gating on 100%.
+
+### Update 2026-12-11: Docker, CI and reproducing results without Groq
+- **Docker, tested:** `docker compose build` and `up` work (both indexes are built inside the image), the four services answer, an ask + feedback round trip stores a consented row in Postgres, and a fresh clone of GitHub's `main` comes up. Listing the image contents is what showed `.dockerignore` had no rules for gold labels, drafts or `.claude/`.
+- **CI, checked through the GitHub API** (using the credential git already holds, never printed): every finished run on `main` is green; the run with the Postgres service shows 227 passed, 1 skipped (locally, without Postgres, 225 passed, 3 skipped: the two live Postgres tests ran in CI).
+- **`run_everything.py --source synthetic --no-llm`:** rebuilds every saved development result from files in the repo with no Groq call. Phase 3 only rewrites its report from saved units (`--report-only`); Phase 6 reads saved rows (`run_tests --cached-only`, which fails instead of calling the LLM). It prints which steps it skipped and why (discovery naming, test generation).
+
+**Interview Q. How do you make an LLM pipeline's results reproducible when the API call itself isn't?**
+- Save every LLM output (units, proposals, generated tests, answers) as data and make the later steps read it, so numbers are recomputed from saved outputs, not from new calls. Give each step a mode that refuses to call the model (`--report-only`, `--cached-only`) so reproduction can't silently spend money or change a number.
+
+## Phase 8 — Held-out + write-up (preparation done 2026-12-11; NOT run: needs human data)
+
+### What was built, file by file
+- **`scripts/fill_readme_tables.py`**: builds the README's headline table from the newest human result files (held-out evaluation, Phase 3/5/6 reports, the held-out access log), between two markers. Anything missing is "pending human run"; any input that isn't human data makes it refuse. Every row names its file and run date.
+- **`scripts/finalize.py`**: the whole human run as stages (`prepare`, `dev`, `heldout`, `discover`, `tests`), each a tested list of commands. It stops where only the author can act (labelling, accept/reject), refuses stages whose inputs aren't ready (no gold labels, undecided proposals), and deletes synthetic data only with an explicit `--purge`.
+- **README**: question, architecture, how to run, the headline table (placeholders), development and synthetic results, limitations, relation to docs-agent. `FINAL_STATUS.md` lists what is done and what waits.
+
+### How data flows
+```
+human feedback -> finalize prepare (export, anonymise, share copy, Phase 3, split) -> [you label] -> finalize dev
+ -> [freeze prompts] -> finalize heldout (evaluate once, logged) -> fill_readme_tables -> README
+ -> finalize discover -> [you decide] -> finalize tests -> fill_readme_tables -> README
+```
+
+### Most important functions to read
+1. `build()` in `scripts/fill_readme_tables.py`: how every table cell comes from a file, and why synthetic input is refused.
+2. `plan()` and `preflight()` in `scripts/finalize.py`: the order of the run and the conditions that stop it.
+
+### Interview questions, with model answers
+
+**Q1. Why generate the results table by script instead of writing the numbers into the README?**
+- A typed number can drift from the file it came from, or be a development number copied into a headline table. The script reads the final files, shows the source and date beside each value, and the test checks that a filled row points at an existing file.
+
+**Q2. How do you keep the held-out set honest in a project this small?**
+- The split is frozen by question before labelling, the majority-class baseline is chosen on dev, held-out is evaluated once with `--final`, and every look is appended to an access log that the README reports. If anything changes after looking, the README says so.
+
+### Practice task for later
+Add a row to the headline table for the per-label recall of `retrieval.outdated_version` (the hypothesis from the synthetic discovery run), including the test that checks it against a hand-computed value.
+
+### What I researched this phase, what we adopted, and why
+- **docs-agent's own source (commit 4a04560):** read its chunker and embedding code; **adopted** as evidence that its chunk structure matches our baseline (0/243 code chunks with a heading path, 191/205 lead-ins followed by a separate code chunk) and **did not adopt** any claim about its ranking, which needs Milvus and an embeddings service we haven't run.

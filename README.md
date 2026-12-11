@@ -2,7 +2,7 @@
 
 Turning messy user feedback on a RAG documentation assistant into atomic problems, new problem categories and deterministic regression tests, then fixing the RAG and showing which tests flip.
 
-> **Status (2026-12-08): work in progress.** The pipeline is built end to end, but **no headline result exists yet**: the human feedback set (≥100 items) hasn't been collected. Every number below is a **development result** or is marked **SYNTHETIC — not a headline result**.
+> **Status (2026-12-11): built end to end, waiting for human data.** No headline result exists yet: the human feedback set (≥100 items) hasn't been collected, so the headline table below says "pending human run". Every other number is a **development result** or is marked **SYNTHETIC — not a headline result**. What is done and what isn't: [`FINAL_STATUS.md`](FINAL_STATUS.md).
 
 ## The question
 
@@ -41,7 +41,9 @@ flowchart LR
 | Test generation / runner | `pipeline/testgen.py`, `pipeline/run_tests.py` |
 | Rate limiting, structured output | `app/ratelimit.py`, `app/structured.py` |
 
-## Setup
+## How to run
+
+### Setup
 
 Python 3.11, Linux/WSL. A free Groq API key is needed for anything that calls the LLM.
 
@@ -65,18 +67,45 @@ Run the app (two terminals):
 # API: GET /themes?source=human|synthetic and GET /tests/report?source=... read the same result files
 ```
 
-Reproduce everything (LLM steps are resumable and stop cleanly at the free-plan limit):
+### Reproduce the development results (no Groq call, no API key)
 
 ```bash
-.venv/bin/python scripts/run_everything.py --source synthetic   # development run
-.venv/bin/python scripts/run_everything.py --source human       # the real numbers, once human data exists
+.venv/bin/python scripts/run_everything.py --source synthetic --no-llm
 ```
+
+Rebuilds the indexes and every saved development result from the files in the repo, then writes `results/run_<date>/main_table_synthetic.md` and says which steps it skipped (they need Groq). Without `--no-llm`, the same script re-runs the LLM steps (resumable; they stop cleanly at the free-plan limit).
+
+### The human run (after collecting feedback)
+
+```bash
+.venv/bin/python scripts/finalize.py --list     # every stage, with the steps only you can do
+```
+
+`prepare` → label with `scripts/label_units.py` → `dev` → `heldout` (once) → `discover` → decide the proposals → `tests`. The README table above is then filled by `scripts/fill_readme_tables.py` from the human result files. Details and checks: [`HUMAN_RUN.md`](HUMAN_RUN.md).
 
 Docker: `docker compose up --build` starts Postgres, the API, the UI and the dashboard. Tested 2026-12-11: images build, the four services start on Postgres, and a fresh clone works (see Limitations for what is still unverified).
 
 ## Results so far
 
 **No headline result yet.** Classifier agreement with human labels, decomposition quality and accepted discovered categories all need the human gold set.
+
+### Headline results (human data)
+
+<!-- HUMAN_RESULTS:START -->
+_Filled by `scripts/fill_readme_tables.py` on 2026-12-11 from the files named in each row; do not edit by hand._
+
+| Result | Value | Source (file, run date) |
+|---|---|---|
+| Held-out problem-label accuracy / κ | pending human run | — |
+| Majority-class baseline | pending human run | — |
+| Accuracy minus baseline | pending human run | — |
+| Praise agreement (reported separately) | pending human run | — |
+| Decomposition precision / recall | pending human run | — |
+| Feedback items → atomic units (Phase 3) | pending human run | — |
+| Discovery: new categories proposed / accepted | pending human run | — |
+| Regression tests: generated / failing on baseline / fixed by A+B+C | pending human run | — |
+| Held-out set looked at (times) | pending human run | — |
+<!-- HUMAN_RESULTS:END -->
 
 ### Development results (no feedback involved)
 
@@ -102,12 +131,30 @@ Effect of each fix on retrieval, 44 different version-neutral questions, top-5, 
 - Regression tests from synthetic feedback: 6 valid tests. Full tests passed: baseline 1/6, A+B+C 2/6 (one flip, t_025; one answer per config, so it may be variance). Retrieval checks: 4/6 for every config (`results/run_2026-12-11/phase6_synthetic_report.json`; answers generated 2026-12-09).
 - **Soft vs hard version filter** (retrieval only, 2026-12-11): dropping v1 chunks (A-hard) passes 6/6 regression retrieval checks against soft Fix A's 4/6, but finds the answer page for 0 of 8 questions answered only by legacy-path pages (soft Fix A: 7/8; two of the eight are v2 content stored under the legacy path). A rule fixed before the run kept soft Fix A as the default (`results/run_2026-12-11/version_filter_experiment_synthetic.json`).
 
+### Soft vs hard version filter (development result, retrieval only)
+
+Fix A lowers v1-legacy scores by 0.10; **A-hard** drops v1 chunks outright (`results/run_2026-12-11/version_filter_experiment_synthetic.json`). The rule for choosing between them was written before the run (NOTES.md):
+
+| 44 neutral questions, plus probes and tests | baseline | Fix A (soft) | A-hard |
+|---|---|---|---|
+| v1 page ranked first | 15/44 | 4/44 | 1/44 |
+| a code chunk in the top 5 | 15/44 | 16/44 | 15/44 |
+| answer page found for the 8 "legacy-only" probe questions | 8/8 | 7/8 | 0/8 |
+| regression retrieval checks passed (6 tests from synthetic feedback — **SYNTHETIC — not a headline result**) | 4/6 | 4/6 | 6/6 |
+
+A-hard fixes the version mix and the two tests soft A fails, but cannot return an answer that exists only on a legacy-path page (2 of the 8 probes are v2 content stored under that path). Soft Fix A stays the default. Small n, LLM-written questions, no relevance labels.
+
+### docs-agent's own chunker (development result, chunk structure only)
+
+Run on our docs snapshot (81 of 103 pages parsed; commit 4a04560; `results/run_2026-12-11/docsagent_chunker_check.json`): **0 of 243 code chunks start with their heading path, and 191 of 205 lead-in chunks are directly followed by a separate code chunk.** This is the same structure that causes the bugs in our baseline. It says nothing about ranking: docs-agent's retrieval needs Milvus and an embeddings service, which we haven't run.
+
 The full, dated list of every result is in [`results/RESULTS_LOG.md`](results/RESULTS_LOG.md).
 
 ## Limitations
 
 - **No human data yet.** 0 of the planned ≥100 human feedback items. Without them there is no accuracy, κ or decomposition-quality number, and the Phase 4 gold-set evaluation hasn't started.
 - **Synthetic data.** Phases 3, 5 and 6 have only run on LLM-written feedback, which is longer and more polished than real feedback. It's used for development only, never for headline numbers, and `scripts/purge_synthetic.py` removes it and everything computed from it before final results.
+- **One labeller, friends as raters.** The gold labels will come from one person, and the raters are friends of the author, so agreement numbers carry labeller bias and the feedback is not a sample of real docs users.
 - **Small samples.** Retrieval results use 20 and 44 questions. Differences of a few questions are within noise; no confidence intervals are reported yet.
 - **LLM-written dev questions.** The 20 diagnostic and 70 collection questions were LLM-written from page titles, and their scope and version labels are unverified. Relevance in the Fix C investigation was judged without a human check.
 - **Naive RAG by design.** The baseline is deliberately simple (heading-based chunks, MiniLM, top-5, no reranking) so that known bugs exist. Its numbers say nothing about a production RAG, and MiniLM only reads the first ~256 tokens of long code chunks.
@@ -119,7 +166,7 @@ The full, dated list of every result is in [`results/RESULTS_LOG.md`](results/RE
 
 ## How this could help Kubeflow docs-agent
 
-The retrieval bugs reproduced here (old v1 pages ranking first, lead-ins without code, context-free code chunks) match open docs-agent issues. The fixes are small and measurable without an LLM, and the deterministic regression checks could run in docs-agent's CI. These are hints from a separate, simpler RAG over the same docs; they need reproducing on docs-agent itself.
+The retrieval bugs reproduced here (old v1 pages ranking first, lead-ins without code, context-free code chunks) match open docs-agent issues. docs-agent's own chunker has the same chunk structure (above), so the premise holds there; the ranking effect still needs a run on its Milvus + embeddings stack (a step-by-step plan is kept as a local draft). The fixes are small and measurable without an LLM, and the deterministic regression checks could run in docs-agent's CI. One caution from our data: dropping v1 pages entirely loses answers that only exist there, so version handling needs page-level version metadata or a fallback, not just a path filter. These are hints from a separate, simpler RAG over the same docs, not claims about docs-agent's ranking.
 
 ## Data and licence
 
