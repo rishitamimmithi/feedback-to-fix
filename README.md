@@ -62,6 +62,7 @@ Run the app (two terminals):
 .venv/bin/uvicorn app.api.main:app --port 8000
 .venv/bin/streamlit run app/ui/app.py          # ask, rate, comment
 .venv/bin/streamlit run app/ui/dashboard.py    # themes, trend, test pass rates
+# API: GET /themes?source=human|synthetic and GET /tests/report?source=... read the same result files
 ```
 
 Reproduce everything (LLM steps are resumable and stop cleanly at the free-plan limit):
@@ -97,7 +98,9 @@ Effect of each fix on retrieval, 44 different version-neutral questions, top-5, 
 
 - 140 synthetic feedback items from `qwen/qwen3.8-27b` (a different model family from the classifier). In the main run, 134/134 outputs were valid JSON on the first try (`results/run_2026-12-08/synthetic_generation.json`, run 2026-12-08). The other 6 items came from a pilot with no saved report, so their validity is UNVERIFIED.
 - Synthetic comments are long: median 172 characters (`results/run_2026-12-08/style_stats_synthetic.json`). One more reason they can't stand in for real users.
-- Decompose + classify on synthetic data: in progress (67/140 items on 2026-12-08); results will be logged in `results/RESULTS_LOG.md` with this label.
+- Decompose + classify on synthetic data: stopped at 69/140 items by design, to keep the free-plan budget for human data. On the 65 reported items: 168 units, 0/65 invalid JSON on the first try at every step, zero- vs few-shot agreement 76.2% (κ = 0.706, a stability check, not accuracy) (`results/run_2026-12-09/phase3_synthetic_report.json`).
+- Regression tests from synthetic feedback: 6 valid tests. Full tests passed: baseline 1/6, A+B+C 2/6 (one flip, t_025; one answer per config, so it may be variance). Retrieval checks: 4/6 for every config (`results/run_2026-12-11/phase6_synthetic_report.json`; answers generated 2026-12-09).
+- **Soft vs hard version filter** (retrieval only, 2026-12-11): dropping v1 chunks (A-hard) passes 6/6 regression retrieval checks against soft Fix A's 4/6, but finds the answer page for 0 of 8 questions answered only by legacy-path pages (soft Fix A: 7/8; two of the eight are v2 content stored under the legacy path). A rule fixed before the run kept soft Fix A as the default (`results/run_2026-12-11/version_filter_experiment_synthetic.json`).
 
 The full, dated list of every result is in [`results/RESULTS_LOG.md`](results/RESULTS_LOG.md).
 
@@ -109,10 +112,10 @@ The full, dated list of every result is in [`results/RESULTS_LOG.md`](results/RE
 - **LLM-written dev questions.** The 20 diagnostic and 70 collection questions were LLM-written from page titles, and their scope and version labels are unverified. Relevance in the Fix C investigation was judged without a human check.
 - **Naive RAG by design.** The baseline is deliberately simple (heading-based chunks, MiniLM, top-5, no reranking) so that known bugs exist. Its numbers say nothing about a production RAG, and MiniLM only reads the first ~256 tokens of long code chunks.
 - **One classifier model.** Only `openai/gpt-oss-20b` classifies; a second model wasn't affordable on the free plan.
-- **Untested Docker.** The Docker files validate but no image has been built or run; the Postgres live test is skipped. CI hasn't run on GitHub yet.
+- **Untested Docker.** The Docker files validate but no image has been built or run, and the Postgres live test (including the consent-column migration) is skipped: Docker Desktop's WSL integration isn't enabled yet. CI is pushed but its result on GitHub hasn't been checked.
 - **Free-plan budget.** Groq's free plan allows gpt-oss-20b 200,000 tokens per day (Groq's 429 message, 2026-12-08, local call log), about 200 pipeline calls. Our own token count over 24 h (~318k) didn't match Groq's, for reasons not yet understood, and a full synthetic run of Phases 3, 5 and 6 needs about two days.
 - **Partial corpus.** Kubeflow Trainer is represented by 3 overview pages only; its full docs live on a separate site.
-- **Missing endpoints.** `GET /themes` and `GET /tests/report` from the original plan aren't built; the dashboard reads result files directly.
+- **Consent.** Human feedback is stored only after the rater ticks the consent box, and only a consented, pseudonymised copy may be committed. The checks are code (API, loader, pre-push hook), but whether raters read the note can't be verified.
 
 ## How this could help Kubeflow docs-agent
 

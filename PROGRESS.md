@@ -4,7 +4,7 @@ This file is updated at the start (plan) and end (checkpoint) of every phase.
 
 ## Current phase
 Phase 2 — Collect feedback: **BUILT 2026-12-08, waiting for human feedback** (done criterion: ≥100 human items, currently 0)
-Phase 3 — Decompose + classify (started 2026-12-08). Rishita's instruction: build Phases 3, 5, 6, 7 on **synthetic data for development only**; Phase 4 skipped until ≥100 human items.
+Phase 3 — Decompose + classify (started 2026-12-08). **2026-12-11:** all non-human work done except Docker (needs WSL integration) and checking CI on GitHub; see AUDIT.md Audit 3. Rishita's instruction: build Phases 3, 5, 6, 7 on **synthetic data for development only**; Phase 4 skipped until ≥100 human items.
 
 ## Phase 7 plan (written 2026-12-08)
 - **Postgres:** `psycopg[binary]` approved by Rishita (2026-12-08). `postgresql://` URLs use the psycopg 3 driver; the schema is checked to compile for Postgres; a live round-trip test runs only when `TEST_POSTGRES_URL` is set. Local development without Docker keeps SQLite.
@@ -172,12 +172,11 @@ Every step that was skipped, blocked or simplified, with the reason (CLAUDE.md �
 | 2026-12-08 | Dev questions (20 diagnostic + 70 `questions_v1`) **LLM-written**; scope/version labels unverified | No human questions yet | Retrieval and fix numbers are dev results |
 | 2026-12-08 | Answer checks in Phase 6 run **only for baseline and fix_abc** (fix_a_hard, added 2026-12-11, also retrieval-only) | Free-plan budget; A-hard is not the default fix | Per-fix effects on answers are not measured separately |
 | 2026-12-08 | Fix B's "0 orphan lead-ins" is **true by construction** | The fix attaches exactly that code | Use "code retrieved" as its measure instead |
-| 2026-12-08 | **Docker untested**; Postgres live test skipped | Docker Desktop not set up (Rishita: later) | Phase 7 done criterion not met |
+| 2026-12-08 | **Docker untested**; Postgres live test skipped, including the `feedback.consent` migration (`ALTER TABLE`, tested on SQLite only) | Docker Desktop is installed but its WSL integration is off for this distro (checked 2026-12-11) | Phase 7 done criterion not met |
 | 2026-12-08 | **CI result on GitHub not checked** (pushes done 2026-12-08/09 and 2026-12-11) | `gh` isn't installed in this shell and the repo is private | CI status unknown until Rishita looks at the Actions tab |
 | 2026-12-08 | Groq free-plan limit: **200,000 tokens/day** for gpt-oss-20b (Groq's 429 message, `results/llm_calls.jsonl` 2026-12-08T17:41:36Z). Our own token sum (~318k/24 h) doesn't match Groq's count; cause unknown | Discovered when the run stalled | About 200 Phase 3 calls per day at most; Phase 3 + 5 + 6 on synthetic data need ~2 days |
 | 2026-12-08 | Kubeflow Trainer: only 3 overview pages in the corpus | Full docs are on a separate site | Trainer questions are under-covered |
 | 2026-12-08 | Fix C relevance was **judged without a human check** (6 cases) | No human check yet | "3 of 6 relevant" is unverified by Rishita |
-| 2026-12-08 | `GET /themes` and `GET /tests/report` (CLAUDE.md §4B) **not built** | The dashboard reads result files directly instead | API is missing two listed endpoints (AUDIT.md) |
 | 2026-12-08 | Phase 1 done criterion checked **by automation** (Streamlit AppTest + live API), not by Rishita in a browser | Done autonomously | Rishita should try it once herself |
 | 2026-12-08 | **Only one classifier model** (gpt-oss-20b); §5 asks for two if free tiers allow | Free-plan token limit | Model comparison missing |
 | 2026-12-08 | Phase 3 runner does **not retry failed items** (`units: null`) on resume | Not needed so far (0 failures in 67 items) | A failed item stays failed until the file is rebuilt |
@@ -185,6 +184,8 @@ Every step that was skipped, blocked or simplified, with the reason (CLAUDE.md �
 | 2026-12-08 | Two weak tests flagged by the review **left as they are**: `test_answer_calls_llm_with_purpose`, `test_no_overlap_with_diagnostic_dev_set` (exact match only) | Low risk; time spent on higher-severity fixes | See AUDIT.md |
 | 2026-12-09 | Phase 6 tests generated for **8 of 29** questions with problem units (`--max-questions 8`, chosen to cover every problem label) | Save the Groq budget for the human run | Fewer tests; flips are anecdotal, not rates |
 | 2026-12-09 | Phase 5 run on all 69 items, **including** the 4 items excluded from the Phase 3 report | Their units are valid development data for discovery; the exclusion is about evaluating decomposition | Discovery numbers use 69 items, the Phase 3 report 65 |
+| 2026-12-11 | Fix A-hard compared on **retrieval only** (no answers generated) | It isn't the default fix; free-plan budget | Its effect on answers is unknown |
+| 2026-12-11 | Probe set has **8 questions, LLM-written**; 2 of them are v2 content on a legacy-path page | Written quickly before the run to keep the rule honest | "0/8 vs 7/8" is a small-n development result |
 | 2026-12-08 | Taxonomy v1 has **9 labels**, below the suggested 10–15 | Kept small so discovery has room; changing it needs Rishita | Discovery may propose more labels |
 
 ## Open bugs / questions
@@ -236,3 +237,4 @@ Phase 4 (gold set, human agreement) is **skipped until ≥100 human feedback ite
 | 2026-12-08 | 0→1 | New rules: checkpoints go to STUDY.md; human-style commits with no AI trailers (history rewritten locally, attribution turned off in user settings). Model fixed to openai/gpt-oss-20b. |
 | 2026-12-08 | 1 | Research (5 sources incl. Rishita's own docs-agent issues), naive chunker, Chroma index, retrieval, cited answers, API, DB, UI, LLM log, retrieval diagnostic. 35 tests pass. Found an invented-command failure caused by tiny lead-in chunks; drafted a docs-agent comment. |
 | 2026-12-08 | 2 | Quarantine guard, free-plan limiter, #342 draft checklist (Rishita's requests). Research (2 papers read). Questions, UI for raters, export + loader, synthetic generator (140 items), style stats. Fixed rater priming in the UI tip; caught my own curly-apostrophe analysis bug; repaired PROGRESS.md tables corrupted by an over-broad text replace. Waiting for human feedback. |
+| 2026-12-11 | 6, 7 + decisions | Rishita's decisions applied: `drafts/` removed from all history and force-pushed; prompt v3 for human feedback; Fix A-hard compared with soft Fix A (rule fixed first; soft A stays default); consent per feedback row + committable anonymised copy; raters on her laptop. Built `GET /themes`, `GET /tests/report`. Independent review 3 (10 findings: 6 fixed, 4 documented). Audit 3. |

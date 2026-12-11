@@ -193,3 +193,45 @@ that the parameter exists. The behaviour it stands for is tested through `load_u
 medians −3.78 / −1.57; 0.56); Phase 3 report (65 items, 168 units, 2.58/item, 0/65 invalid on all steps, 76.2%, κ 0.706, 50 `other`,
 40 low-confidence); Phase 5 (85 → 3 + 35 noise; p02 31 units / 17 questions / 22 `other`; p03 9 of 15 from 3 questions); HUMAN_RUN
 token means and arithmetic; every HUMAN_RUN command and flag exists; held-out guard, dev-chosen baseline, blinding.
+
+## Independent review 3: everything after review 2, incl. the Phase 6 results (2026-12-11)
+
+Reviewer: a separate sub-agent that did not write the code. Scope: `dccae2c..71471b2` (Phase 6 run and report, prompt v3 per source, Fix A-hard and its experiment, consent + anonymised sharing, docs). It changed no files and made no LLM calls; it re-ran the A vs A-hard experiment and the retrieval-only regression checks (output to the scratchpad). pytest at review time: 214 passed, 2 skipped.
+
+| # | Severity | Finding | Status | Fix / evidence |
+|---|---|---|---|---|
+| 1 | high | Pre-push hook checked the shared file **on disk**, not the commits pushed: a bad version committed earlier (or fixed only on disk) passed | fixed | Hook walks every commit touching `data/feedback/human_anonymised/` and verifies each committed version (`scripts/check_before_push.sh`); tests `test_pre_push_checks_history_not_the_file_on_disk` (bad in history, fixed on disk, deleted on disk) |
+| 2 | medium | Hook passed vacuously: tracked file deleted on disk; other files in the folder unchecked; no nickname check without `rater_map.json` | fixed | Deleted-on-disk is covered by checking commits; only `feedback.jsonl` and `reviewed_by_hand.json` allowed; missing map → refuse. Test `test_pre_push_blocks_other_files_in_the_shared_folder_and_a_missing_map` |
+| 3 | medium | Consent tick and nickname carried over to the next rater on the shared laptop | fixed | Changing the nickname clears the tick; "Next rater" button clears both (`app/ui/app.py`); test `test_consent_does_not_carry_over_to_the_next_rater` |
+| 4 | medium | Hand-review exemptions keyed by DB id, never expire: a reused id could share an unchecked item | fixed | Stored as id → hash of the item's text; stale checks dropped on `--share`; unknown ids refused. Tests `test_a_hand_check_never_covers_a_different_item_with_the_same_id`, `test_share_keeps_only_hand_checks_that_still_match…`, hook test with an edited item |
+| 5 | low-med | A-hard rule was fixed first (file times confirm), but criterion 4 decides it by construction; outcome predictable | documented | Caveat added to RESULTS_LOG, STUDY Phase 6 update |
+| 6 | low | p01, p02 are v2 content on a legacy-path page, not "v1-only" | fixed (labels) | `answer_content` field in the probe file; RESULTS_LOG, RESEARCH, NOTES wording. Probe test now checks the "key term in no current page" claim |
+| 7 | low | A-hard's short contexts come from filtering a fixed 20-candidate pool | documented | RESULTS_LOG, RESEARCH wording. Pool size not changed (Fix A's parameters were fixed in advance) |
+| 8 | low | 12-11 report reused 12-09 answers without saying so; retrieval flips listed answer reasons | fixed | Rows now carry `generated_at` and `retrieval_fails`; report has `answers_generated_on`; `retrieval_reasons()` for old rows; test `test_retrieval_flips_list_only_retrieval_reasons_even_for_old_cached_rows` |
+| 9 | low | Baseline top-5 order not reproducible on score ties (summaries identical) | documented | RESULTS_LOG caveat; no metric depends on tie order |
+| 10 | low | `/stats` counted unconsented rows; cache decorator moved to the wrong function; STUDY silent on A-hard/consent; Postgres migration untested | fixed / gap | `/stats` filters on consent (test); decorator back on `suggested_questions`; STUDY updates for Phases 6 and 7; Postgres path logged in PROGRESS gaps (needs Docker) |
+
+**Weak tests the reviewer named:** the old nickname hook test (replaced by history-based hook tests that include a nickname inside the text, with a rater map present); the SQLite-only migration test (Postgres path is a logged gap); the probe test (now checks the grep claim); no consent-reset test (added).
+
+**Claims the reviewer confirmed as matching:** 44 neutral questions: baseline 15/44, 70/220, 15/44; Fix A 4/44, 24/220, 16/44; A-hard 1/44, 5/215, 15/44, 2 short; probe 8/8, 7/8, 0/8; regression retrieval 4/6, 4/6, 6/6 (won t_002, t_013); Phase 6 12-09 = 12-11 for the existing configs (retrieval 4/6 each; full baseline 1/6, A+B+C 2/6, flip t_025); every synthetic-derived file labelled; no AI trailers or attribution; `drafts/` absent from every ref.
+
+## Audit 3: changes since Audit 2 (2026-12-11)
+
+CLAUDE.md read again line by line; only requirements whose status changed, plus everything still open.
+
+| Requirement (CLAUDE.md) | Status | Evidence / note |
+|---|---|---|
+| §4B `GET /themes`, `GET /tests/report` | **done** (was not done) | `app/api/main.py`; `tests/test_api.py::test_themes_…`, `test_tests_report_…`; checked on the real synthetic files |
+| §4H fix loop: which tests flip and why | done (synthetic) | `results/run_2026-12-11/phase6_synthetic_report.json`, incl. experimental `fix_a_hard` (retrieval only) |
+| §5 evaluation design: grouped split, praise separate, problem-only headline + majority baseline | done (tooling; re-approved 2026-12-11) | `pipeline/split.py`, `pipeline/evaluate.py`; leakage tests in `tests/test_split_evaluate.py`, `tests/test_evaluate_full.py` |
+| §5 prompts logged in `prompts/vN/`; v3 for human run | done | `pipeline/decompose.py::PROMPT_VERSIONS` (human → v3, synthetic → v2); test `test_human_feedback_gets_the_clean_v3_prompt…` |
+| §1 push at the end of each block, never `.env`/DBs/nickname maps | done | Pushes 2026-12-11; hook extended to shared human feedback |
+| Drafts out of the repo (Rishita, 2026-12-11) | done | `drafts/` removed from all history with `git filter-branch`, force-pushed (`bfab5cb`); backup bundle kept locally outside the repo |
+| Human feedback committed only anonymised, with consent | done (tooling) | API/UI/loader/`--share`/hook; no human data yet |
+| §13 rule 4 independent review | done | Review 3 above |
+| Phase 2 done: ≥100 human items | **not done** | 0/100 (needs raters) |
+| Phase 4 done: first real agreement number | **not done** | Needs human data |
+| Second classifier model | **not done** | Comparison needs gold labels; free-plan budget |
+| Phase 7 done: `docker compose up` reproduces the table | **not done** | Docker Desktop installed but its WSL integration is off (`docker info`: "could not be found in this WSL 2 distro"); needs Rishita |
+| CI seen passing on GitHub | **not checked** | `gh` not installed; repo private |
+| Phase 8 held-out + write-up | not started | Needs human data |

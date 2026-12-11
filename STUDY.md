@@ -472,7 +472,17 @@ Add a `must_retrieve_page` check (an exact page path, not a prefix) to the test 
 - **SPADE (Shankar et al., 2024; abstract only):** generated assertions need filtering to avoid false failures. **Adopted:** the validity filter that rejects tests built on paths or strings that don't exist.
 - **Our own findings:** heading context made code findable (15/44 → 23/44), and its effect on v1 results is a topic-mismatch penalty, not a version effect (files above).
 
-## Phase 7 — Productionise (built 2026-12-08; Docker UNTESTED, CI not yet run on GitHub)
+### Update 2026-12-11: soft vs hard version filter (Fix A-hard)
+- **What was built:** `drop_v1_unless_asked()` in `app/rag/fixes.py` removes every v1-legacy chunk (from the same 20 candidates) unless the question asks about v1. It is a separate config, `fix_a_hard`, not a change to Fix A. `scripts/version_filter_experiment.py` compares baseline, Fix A and A-hard with no LLM on three sets: the 44 neutral questions, 8 "probe" questions whose answer exists only on legacy-path pages (`data/questions/v1_only_probe.jsonl`), and the regression tests' retrieval checks.
+- **The rule was written before the run** (NOTES.md): A-hard becomes the default only if it wins on version mix *and* doesn't lose code, regression tests or probe answers.
+- **Result** (`results/run_2026-12-11/version_filter_experiment_synthetic.json`): A-hard put a v1 page first on 1/44 (Fix A 4/44) and passed 6/6 regression retrieval checks (Fix A 4/6), but found 0/8 probe answers (Fix A 7/8) and retrieved code on 15/44 (Fix A 16/44). **Soft Fix A stays the default.**
+- **What the review taught me:** criterion 4 was decided by construction (a hard filter can never find a legacy-only answer), so "fixed beforehand" didn't make the outcome uncertain; and 2 of the 8 probes are v2 content stored under the legacy path, which is a second argument against filtering by path.
+
+**Interview Q. Why not just drop all old-version docs?**
+- Because some answers only exist there, and here even some *current* content lives under the legacy path. A hard filter trades "old pages first" for "no answer at all". I measured that cost with a probe set written before the run: 0/8 answers found, against 7/8 with a soft penalty.
+- The better fix is version metadata per page or section, or a fallback: allow v1 when no current chunk is good enough.
+
+## Phase 7 — Productionise (built 2026-12-08; Docker UNTESTED; CI pushed, result on GitHub not checked)
 
 ### What was built, file by file
 - **Postgres** (`app/db/session.py`): `postgresql://` URLs are rewritten to the psycopg 3 driver (`psycopg[binary]`, approved by Rishita). Tests check the driver and that the schema compiles for Postgres; a live round-trip test runs only when `TEST_POSTGRES_URL` is set. Local development keeps SQLite.
@@ -503,6 +513,15 @@ run_everything.py ─> every phase in order ─> results/run_<date>/main_table_<
 - Keys live only in `.env`, which is gitignored and excluded from the Docker image; the key is passed at runtime.
 - A pre-push hook scans tracked files and the current tree for `.env`, databases, human feedback, nickname maps and key-like strings, and blocks the push.
 - Before the first push I also scanned the full history, because a file deleted later is still in old commits.
+
+### Update 2026-12-11: endpoints, consent and push checks
+- **`GET /themes` and `GET /tests/report`** (`app/api/main.py`): read the Phase 3 units file and the latest Phase 6 report, like the dashboard; 404 until a source has output, and synthetic responses carry the "SYNTHETIC — not a headline result" status.
+- **Consent per feedback row** (`feedback.consent`): the API returns 422 without it, the UI shows the consent section of `RATER_INSTRUCTIONS.md` with a tick box that clears when the nickname changes or "Next rater" is pressed (raters share one laptop), `load_human()` analyses only consented rows, and `/stats` counts only them. An existing DB gets the column via a one-off `ALTER TABLE` (old rows = no consent).
+- **Committable copy** (`scripts/anonymise_feedback.py --share`): consented + pseudonymised + no unchecked personal detail (including a known nickname inside the text). A hand check is stored as id + hash of the item's text, so it lapses if the id is reused or the text changes.
+- **Pre-push hook** now checks **every committed version** of the shared folder, not the file on disk (independent review 3 showed that a bad version in history, or a tracked file deleted on disk, used to pass), blocks unexpected files there, and refuses if the private rater map is missing.
+
+**Interview Q. Why check history in a pre-push hook, not just the current file?**
+- A push sends commits, not the working tree. If an earlier commit holds a bad version and a later one fixes it, the bad version is still published. So the hook walks every commit that touched the folder, the same way the key scan walks all history.
 
 ### Practice task for later
 Once Docker Desktop works: run `docker compose up --build`, set `TEST_POSTGRES_URL=postgresql://f2f:f2f_local_only@localhost:5432/feedback` (after exposing port 5432), run `pytest tests/test_postgres.py`, and write down every problem you hit.
