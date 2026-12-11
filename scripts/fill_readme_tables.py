@@ -6,7 +6,7 @@ Run:  python scripts/fill_readme_tables.py                       # rewrite the b
 
 Reads (newest file of each kind under results/run_*/): phase4_human_heldout*.json, phase3_human_report.json,
 phase5_proposals_human*.yaml, phase6_human_report.json, and results/heldout_access_log.jsonl.
-Anything missing is shown as "pending human run". Refuses any input that isn't from human data, so a synthetic
+Anything missing is shown as "pending human run". Refuses any input whose "source" is not exactly "human", so a synthetic
 number can't end up in the headline table. Every row names its file and date (CLAUDE.md §13 rule 1).
 """
 
@@ -38,7 +38,7 @@ def load(path: Path | None):
 
 
 def refuse_non_human(doc: dict | None, path: Path | None) -> None:
-    if doc and (doc.get("source") not in (None, "human") or "SYNTHETIC" in str(doc.get("status", ""))):
+    if doc and (doc.get("source") != "human" or "SYNTHETIC" in str(doc.get("status", ""))):
         raise SystemExit(f"{path}: not human data (source={doc.get('source')!r}, status={doc.get('status')!r}); refusing")
 
 
@@ -67,12 +67,13 @@ def classifier_rows(heldout: dict | None, path: Path | None, setup: str, root: P
     c = h["ci95_question_bootstrap"]
     src = f"{where(path, root)} ({heldout['report_date']}, {setup.replace('_', '-')})"
     small = " **small sample (n < 100)**" if h.get("small_sample") else ""
-    base = h["majority_baseline"]
+    base = h["majority_baseline"] or {"label": "n/a", "accuracy": None}
     praise = s["praise"]
+    kappa_text = "n/a" if h["cohen_kappa"] is None else h["cohen_kappa"]
     dec = heldout.get("decomposition", {})
     return [
         ("Held-out problem-label accuracy / κ",
-         f"{pct(h['accuracy'])} ({ci(c['accuracy'])}) / κ = {h['cohen_kappa']} ({ci(c['cohen_kappa'], False)}); "
+         f"{pct(h['accuracy'])} ({ci(c['accuracy'])}) / κ = {kappa_text} ({ci(c['cohen_kappa'], False)}); "
          f"n = {h['n']} units from {h['questions']} questions{small}", src),
         ("Majority-class baseline", f"{pct(base['accuracy'])} (always `{base['label']}`, chosen on dev; "
                                     f"{ci(c['majority_baseline_accuracy'])})", src),
@@ -122,10 +123,12 @@ def build(root: Path, setup: str, today: str) -> str:
     for p, d in docs.items():
         refuse_non_human(d, p)
     heldout, p3, p5, p6 = (docs[p] for p in (heldout_path, p3_path, p5_path, p6_path))
+    if heldout and heldout.get("side") != "heldout":
+        raise SystemExit(f"{heldout_path}: side is {heldout.get('side')!r}, not 'heldout'; refusing")
     rows = classifier_rows(heldout, heldout_path, setup, root)
     rows.append(("Feedback items → atomic units (Phase 3)",
                  f"{p3['items']} → {p3['units']}; invalid JSON on first try (decompose) "
-                 f"{p3['json_validity']['decompose']['invalid_first_try_rate']:.1%}" if p3 else PENDING,
+                 f"{pct(p3['json_validity']['decompose']['invalid_first_try_rate'])}" if p3 else PENDING,
                  f"{where(p3_path, root)} ({p3_path.parent.name.removeprefix('run_')})" if p3 else "—"))
     rows += [discovery_row(p5, p5_path, root), tests_row(p6, p6_path, root)]
     log = root / "results" / "heldout_access_log.jsonl"

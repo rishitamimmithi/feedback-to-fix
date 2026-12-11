@@ -52,7 +52,7 @@ def write_other_reports(root: Path):
     d.mkdir(parents=True, exist_ok=True)
     (d / "phase3_human_report.json").write_text(json.dumps({
         "source": "human", "items": 100, "units": 250, "json_validity": {"decompose": {"invalid_first_try_rate": 0.01}}}))
-    (d / "phase5_proposals_human.yaml").write_text(yaml.safe_dump({"created": "2026-12-20", "proposals": [
+    (d / "phase5_proposals_human.yaml").write_text(yaml.safe_dump({"source": "human", "created": "2026-12-20", "proposals": [
         {"decision": "accept"}, {"decision": "reject"}, {"decision": "reject"}]}))
     (d / "phase6_human_report.json").write_text(json.dumps({
         "source": "human", "date": "2026-12-21", "tests": 12,
@@ -116,3 +116,28 @@ def test_every_filled_row_in_the_real_readme_points_at_an_existing_file():
             files = re.findall(r"`([^`]+)`", source)
             assert files and all((root / f).exists() for f in files), (name, source)
             assert "SYNTHETIC" not in value and "synthetic" not in source, name
+
+
+def test_edge_values_from_the_real_writers_do_not_crash_the_table():
+    heldout = {"report_date": "2026-12-22", "setups": {"few_shot": {
+        "headline_problem_labels": {"n": 0, "accuracy": None, "cohen_kappa": None, "majority_baseline": None, "questions": 0,
+                                    "small_sample": True,
+                                    "ci95_question_bootstrap": {"accuracy": None, "cohen_kappa": None, "majority_baseline_accuracy": None,
+                                                                "accuracy_minus_baseline": None}},
+        "praise": {"gold_praise": 0, "predicted_praise": 0, "recall": None, "precision": None}}}}
+    rows = frt.classifier_rows(heldout, Path("/x/results/run_2026-12-22/phase4_human_heldout.json"), "few_shot", Path("/x"))
+    assert all(isinstance(c, str) for r in rows for c in r) and "κ = n/a" in rows[0][1]
+
+
+def test_a_file_without_a_source_or_with_the_wrong_side_is_refused(tmp_path, monkeypatch):
+    run_real_heldout_evaluation(tmp_path, monkeypatch)
+    f = next((tmp_path / "results").glob("run_*/phase4_human_heldout.json"))
+    doc = json.loads(f.read_text())
+    del doc["source"]
+    f.write_text(json.dumps(doc))
+    with pytest.raises(SystemExit, match="not human data"):
+        frt.build(tmp_path, "few_shot", "2026-12-22")
+    doc.update(source="human", side="dev")
+    f.write_text(json.dumps(doc))
+    with pytest.raises(SystemExit, match="not 'heldout'"):
+        frt.build(tmp_path, "few_shot", "2026-12-22")

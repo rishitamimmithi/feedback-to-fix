@@ -15,7 +15,8 @@ python scripts/finalize.py prepare [--purge] [--reviewed fb_0007,...]
     # export -> anonymise -> committable copy -> safety check -> (delete synthetic, only with --purge) -> Phase 3 -> split
 python scripts/label_units.py --source human          # YOU: label every unit, dev first (blind)
 python scripts/finalize.py dev                        # dev numbers; read the checks in Day 3 below, freeze the prompts (commit)
-python scripts/finalize.py heldout                    # held-out evaluation ONCE (logged), then the README table is filled
+python scripts/finalize.py heldout                    # held-out evaluation ONCE (logged; a second run is refused)
+python scripts/finalize.py readme                     # fill the README table (safe to repeat)
 python scripts/finalize.py discover                   # Phase 5 proposals
 #   YOU: set accept|reject for every proposal in results/run_<date>/phase5_proposals_human.yaml
 python scripts/finalize.py tests                      # apply decisions, Phase 6, human-only proof, full suite, README table
@@ -23,6 +24,11 @@ python scripts/finalize.py tests                      # apply decisions, Phase 6
 After a `--reclassify`, add `--units-file units_human_v1_classifyv2.jsonl` to every stage. The README table is filled by
 `scripts/fill_readme_tables.py` from the human result files only (it refuses synthetic input and shows "pending human run"
 for anything missing). `finalize.py` never pushes or posts; deleting synthetic data needs your explicit `--purge`.
+
+Notes: (1) `--purge` also deletes the synthetic result files the README's development sections cite, so edit those
+sections afterwards, and it reports leftover mentions (ids in PROGRESS/RESULTS_LOG/STUDY) as exit 1: fix them, then re-run
+`prepare` without `--purge`. (2) Choose the classifier setup on dev; `readme --setup` must not be picked after seeing held-out.
+(3) `run_tests` reuses saved answers by test id: if you regenerate tests with the same ids, delete the old answer rows first.
 
 **Budget facts** (from `results/llm_calls.jsonl`, all successful gpt-oss-20b calls up to 2026-12-09):
 the free plan allows 200,000 tokens/day, refilled continuously at about 8,300 tokens/hour (NOTES.md).

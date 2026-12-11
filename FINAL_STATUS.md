@@ -34,7 +34,7 @@ All come from real runs; each is in `results/RESULTS_LOG.md` with file and date.
 
 - Retrieval, 44 neutral dev questions (development): baseline ranks a v1 page first for 15; soft Fix A for 4; A-hard for 1.
 - Regression tests generated from synthetic feedback (SYNTHETIC): 6 tests; full tests passing 1/6 on the baseline and 2/6 with Fixes A+B+C (one flip, t_025). Retrieval-only checks: 4/6 baseline and soft Fix A, 6/6 A-hard.
-- docs-agent's chunker on our snapshot (development, chunk structure only): 0 of 243 code chunks start with their heading path; 191 of 205 lead-in chunks are followed by a separate code chunk.
+- docs-agent's chunker on our snapshot (development, chunk structure only): 0 of 243 code chunks start with their section path string; 191 of 205 lead-in chunks are followed by a separate code chunk.
 - Test suite: 243 passed, 3 skipped locally on 2026-12-11 (two need a live Postgres, one is the human-only-results check that only runs after the synthetic data is purged); CI on GitHub is green for every run on `main`, with the Postgres tests running there.
 
 ## 4. Your next steps

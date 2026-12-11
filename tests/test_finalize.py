@@ -32,9 +32,10 @@ def test_purge_deletes_data_so_it_only_appears_when_asked_for():
 
 def test_heldout_is_final_and_followed_by_the_readme_fill_and_never_in_dev():
     assert "--side dev" in text("dev")[0] and "--final" not in text("dev")[0]
-    held = text("heldout")
-    assert "--side heldout --final" in held[0] and "fill_readme_tables" in held[-1]
-    assert sum("heldout" in c for stage in fin.STAGES for c in text(stage)) == 1
+    assert len(text("heldout")) == 1 and "--side heldout --final" in text("heldout")[0]
+    assert "fill_readme_tables" in text("readme")[0]
+    # --final (the only way to read held-out) appears in exactly one stage
+    assert [st for st in fin.STAGES if any("--final" in c for c in text(st))] == ["heldout"]
 
 
 def test_tests_stage_ends_with_the_human_only_proof_the_suite_and_the_table():
@@ -56,7 +57,7 @@ def test_every_stage_names_the_steps_only_the_human_can_do():
     assert set(fin.AFTER) == set(fin.STAGES)
 
 
-def test_commands_exist_and_use_real_flags():
+def test_the_scripts_and_modules_named_in_the_plan_exist():
     # every script/module the plan names must exist, so the checklist can't drift from the code
     root = Path(__file__).parents[1]
     for stage in fin.STAGES:
@@ -89,3 +90,36 @@ def test_tests_stage_refuses_to_start_while_a_proposal_is_undecided(tmp_path, mo
                                                {"proposal_id": "p02", "decision": "reject"}]}))
     assert fin.preflight("tests") is None
     assert "results/run_2026-12-20/phase5_proposals_human.yaml" in text("tests")[0]
+
+
+def test_a_second_heldout_look_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setattr(fin, "ROOT", tmp_path)
+    import pipeline.gold as gold
+    (tmp_path / "gold.jsonl").write_text("{}\n")
+    monkeypatch.setattr(gold, "gold_path", lambda source: tmp_path / "gold.jsonl")
+    assert fin.preflight("heldout") is None
+    (tmp_path / "results").mkdir()
+    (tmp_path / "results" / "heldout_access_log.jsonl").write_text('{"ts": "x"}\n')
+    assert "already looked at" in fin.preflight("heldout")
+
+
+def run_main(monkeypatch, argv, returncode, only=None):
+    import subprocess, sys
+    monkeypatch.setattr(sys, "argv", ["finalize.py"] + argv)
+    monkeypatch.setattr(fin, "preflight", lambda stage: None)
+    monkeypatch.setattr(subprocess, "run", lambda cmd, cwd=None: subprocess.CompletedProcess(
+        cmd, returncode if only is None or only in " ".join(cmd) else 0))
+    with pytest.raises(SystemExit) as e:
+        fin.main()
+    return e.value.code
+
+
+def test_groq_limit_exit_code_2_is_passed_on_and_other_failures_too(monkeypatch, capsys):
+    assert run_main(monkeypatch, ["discover"], 2) == 2
+    assert "Groq limit" in capsys.readouterr().out
+    assert run_main(monkeypatch, ["discover"], 7) == 7
+
+
+def test_purge_leftovers_stop_the_stage_with_instructions(monkeypatch, capsys):
+    assert run_main(monkeypatch, ["prepare", "--purge"], 1, only="purge_synthetic") == 1
+    assert "WITHOUT --purge" in capsys.readouterr().out

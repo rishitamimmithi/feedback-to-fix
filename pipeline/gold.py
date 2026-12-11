@@ -98,7 +98,7 @@ def item_done(entry: dict, gold_units: dict, gold_items: dict) -> bool:
 
 
 def progress(queue: list[dict], gold_units: dict, gold_items: dict) -> dict:
-    """How many queued units are labelled."""
+    """How many queued units and items are labelled."""
     total = sum(len(e["units"]) for e in queue)
     done = sum(u["unit_id"] in gold_units for e in queue for u in e["units"])
     return {"units_done": done, "units_total": total,  # items with no units count once done

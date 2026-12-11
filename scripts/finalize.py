@@ -4,13 +4,14 @@
     python scripts/finalize.py prepare [--purge]            # export, anonymise, share copy, (purge), Phase 3, split
     #   YOU: label the units:  python scripts/label_units.py --source human
     python scripts/finalize.py dev                          # dev evaluation (both setups) + what to check
-    python scripts/finalize.py heldout                      # frozen prompts: held-out evaluation, ONCE, then README table
+    python scripts/finalize.py heldout                      # frozen prompts: held-out evaluation, ONCE (refuses a second time)
+    python scripts/finalize.py readme                       # fill the README table (safe to repeat)
     python scripts/finalize.py discover                     # Phase 5 proposals
     #   YOU: set accept/reject in results/run_<date>/phase5_proposals_human.yaml
     python scripts/finalize.py tests                        # apply decisions, Phase 6 tests, final checks, README table
 
 Options: --units-file F (after a --reclassify, pass the same file to every stage), --dry-run (print only).
-Stops at the first failing command (exit 2 = Groq limit: run the same stage again later, it resumes).
+Stops at the first failing command. Exit code 2 is passed on: it means the Groq limit, run the same stage again later (it resumes).
 Purging synthetic data deletes files, so it only runs with an explicit --purge. Nothing here pushes or posts.
 """
 
@@ -23,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PY = sys.executable
 MIN_ITEMS = 100   # Phase 2 done criterion (CLAUDE.md §8)
 
-STAGES = ("prepare", "dev", "heldout", "discover", "tests")
+STAGES = ("prepare", "dev", "heldout", "readme", "discover", "tests")
 
 AFTER = {
     "prepare": "YOU: read the 'left out' lines above; for flags you checked by hand re-run with --reviewed fb_0007,...\n"
@@ -32,7 +33,8 @@ AFTER = {
     "dev": "YOU: read the dev numbers and the checks listed in HUMAN_RUN.md (Day 3, step 4). Choose the setup; if you\n"
            "     change the classifier prompt, run --reclassify and pass --units-file to every later stage. Then FREEZE\n"
            "     the prompts (commit) before `heldout`: held-out is looked at once.",
-    "heldout": "Held-out looked at; the README table now shows it. Do not re-run to improve it.",
+    "heldout": "Held-out looked at (logged). Do not re-run to improve it. Now run the `readme` stage.",
+    "readme": "README table rewritten from the human result files; check it, then commit.",
     "discover": "YOU: open results/run_<date>/phase5_proposals_human.yaml and set decision: accept|reject for every proposal\n"
                 "     (accept needs label_id_if_accepted). Then run the `tests` stage.",
     "tests": "Done. Skim the human result JSONs you will commit (numbers and ids, not comments), then run the pre-push\n"
@@ -69,8 +71,9 @@ def plan(stage: str, units_file: str | None = None, purge: bool = False,
     if stage == "dev":
         return [("dev evaluation (as often as you like)", m + ["pipeline.evaluate", "--source", "human", "--side", "dev"] + u)]
     if stage == "heldout":
-        return [("held-out evaluation, ONCE (logged)", m + ["pipeline.evaluate", "--source", "human", "--side", "heldout", "--final"] + u),
-                ("fill the README table from the human result files", [PY, "scripts/fill_readme_tables.py"])]
+        return [("held-out evaluation, ONCE (logged)", m + ["pipeline.evaluate", "--source", "human", "--side", "heldout", "--final"] + u)]
+    if stage == "readme":
+        return [("fill the README table from the human result files", [PY, "scripts/fill_readme_tables.py"])]
     if stage == "discover":
         return [("Phase 5: propose new categories (Groq)", m + ["pipeline.discover", "propose", "--source", "human"] + u)]
     if stage == "tests":
@@ -106,6 +109,11 @@ def preflight(stage: str) -> str | None:
                    if p["decision"] not in ("accept", "reject")]
         if pending:
             return f"{found.name}: set decision to accept or reject for {', '.join(pending)}"
+    if stage == "heldout":
+        log = ROOT / "results" / "heldout_access_log.jsonl"
+        if log.exists() and log.read_text().strip():
+            return ("held-out was already looked at (results/heldout_access_log.jsonl). Looking again to improve the "
+                    "number is tuning on the test set")
     if stage in ("dev", "heldout"):
         from pipeline.gold import gold_path
         if not gold_path("human").exists():
@@ -135,8 +143,17 @@ def main() -> None:
             sys.exit(f"stop: {problem}")
     for name, cmd in plan(args.stage, args.units_file, args.purge, args.reviewed):
         print(f"==> {name}: {' '.join(cmd)}", flush=True)
-        if not args.dry_run:
-            subprocess.run(cmd, cwd=ROOT, check=True)
+        if args.dry_run:
+            continue
+        rc = subprocess.run(cmd, cwd=ROOT).returncode
+        if rc == 1 and "purge_synthetic.py" in " ".join(cmd):
+            # the purge reports leftovers that need a human look (ids quoted in docs); the files are already deleted
+            print("purge: manual review needed (see above). Fix those mentions, then run `prepare` again WITHOUT --purge.")
+            sys.exit(1)
+        if rc == 2:
+            print("Groq limit reached: run the same stage again later; finished work is kept.")
+        if rc:
+            sys.exit(rc)
     print(f"\n{AFTER[args.stage]}")
 
 

@@ -235,3 +235,25 @@ CLAUDE.md read again line by line; only requirements whose status changed, plus 
 | Phase 7 done: fresh clone + `docker compose up` + `run_everything.py` reproduces the table | **partial** | Fresh clone + `docker compose up` verified 2026-12-11; `run_everything.py` not run in Docker (Groq budget; no human data for the real table) |
 | CI seen passing on GitHub | **not checked** | `gh` not installed; repo private |
 | Phase 8 held-out + write-up | not started | Needs human data |
+
+## Independent review 4 (2026-12-11): everything after review 3 (`697ca37..HEAD`)
+
+Reviewer: a separate sub-agent that did not write the code. It ran the related tests and checked flags with `--help`. No Groq call.
+
+| # | Finding | Handled |
+|---|---|---|
+| 1 | `finalize.py` turned exit code 2 (Groq limit) into a crash although the docs said to re-run | Fixed: exit codes are passed on, with a message; test added |
+| 2 | `prepare --purge` aborted after deleting, because the purge exits 1 when docs still mention synthetic ids; the purge also removes result files the README cites | Fixed: the stage stops with a clear instruction (re-run without `--purge`); HUMAN_RUN notes both effects; test added |
+| 3 | A second held-out look was possible by re-running `heldout` after the README fill crashed | Fixed: the README fill is its own stage (`readme`, repeatable); `heldout` refuses when the access log has entries; test added |
+| 4 | `fill_readme_tables.py` crashed on real edge values (no problem units, no decompose calls, κ undefined) | Fixed and tested |
+| 5 | Source check allowed a missing `source` key; side not checked | Fixed: `source` must be exactly `human`, the phase 4 file must have `side == heldout`; tests added |
+| 6 | Key names vs the real writers | No mismatch (reviewer checked by hand against the real writers; Phase 3/5/6 keys are still covered only by hand-built fixtures). Note: `--setup` must be chosen on dev, now said in HUMAN_RUN |
+| 7 | "0/243 code chunks with heading path" depends on how a prefix is detected | Wording tightened in README and FINAL_STATUS (exact section-path string; other formats undetected) |
+| 8 | A test named "use real flags" only checked file existence; brittle "heldout" count | Renamed and rewritten; flags were checked by hand with `--help` (all exist) |
+| 9 | Two inaccurate docstrings | Fixed |
+| 10 | README numbers vs result files | All match (reviewer) |
+| 11 | `run_tests` reuses saved answers by test id | Noted in HUMAN_RUN |
+
+Side effect: the reviewer ran `scripts/export_feedback.py --help`, which has no argparse and ran a real export; it rewrote the gitignored `data/feedback/human/feedback.jsonl` as an empty file. The database holds 0 human rows, so nothing was lost. (Improvement left open: give that script a `--help`.)
+
+Not re-run by the reviewer, so UNVERIFIED by them (verified by me from the GitHub API / local run): CI counts and the local test counts. Local suite after these fixes: 248 passed, 3 skipped.

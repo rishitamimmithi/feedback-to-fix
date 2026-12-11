@@ -81,7 +81,7 @@ Rebuilds the indexes and every saved development result from the files in the re
 .venv/bin/python scripts/finalize.py --list     # every stage, with the steps only you can do
 ```
 
-`prepare` → label with `scripts/label_units.py` → `dev` → `heldout` (once) → `discover` → decide the proposals → `tests`. The README table above is then filled by `scripts/fill_readme_tables.py` from the human result files. Details and checks: [`HUMAN_RUN.md`](HUMAN_RUN.md).
+`prepare` → label with `scripts/label_units.py` → `dev` → `heldout` (once) → `readme` → `discover` → decide the proposals → `tests`. The README table above is then filled by `scripts/fill_readme_tables.py` from the human result files. Details and checks: [`HUMAN_RUN.md`](HUMAN_RUN.md).
 
 Docker: `docker compose up --build` starts Postgres, the API, the UI and the dashboard. Tested 2026-12-11: images build, the four services start on Postgres, and a fresh clone works (see Limitations for what is still unverified).
 
@@ -146,7 +146,7 @@ A-hard fixes the version mix and the two tests soft A fails, but cannot return a
 
 ### docs-agent's own chunker (development result, chunk structure only)
 
-Run on our docs snapshot (81 of 103 pages parsed; commit 4a04560; `results/run_2026-12-11/docsagent_chunker_check.json`): **0 of 243 code chunks start with their heading path, and 191 of 205 lead-in chunks are directly followed by a separate code chunk.** This is the same structure that causes the bugs in our baseline. It says nothing about ranking: docs-agent's retrieval needs Milvus and an embeddings service, which we haven't run.
+Run on our docs snapshot (81 of 103 pages parsed; commit 4a04560; `results/run_2026-12-11/docsagent_chunker_check.json`): **0 of 243 code chunks start with their section path string, and 191 of 205 lead-in chunks are directly followed by a separate code chunk.** This is the same structure that causes the bugs in our baseline. Caveat: "start with" means the chunk text begins with the exact section-path string; a prefix in another format would not be detected. It says nothing about ranking: docs-agent's retrieval needs Milvus and an embeddings service, which we haven't run.
 
 The full, dated list of every result is in [`results/RESULTS_LOG.md`](results/RESULTS_LOG.md).
 
