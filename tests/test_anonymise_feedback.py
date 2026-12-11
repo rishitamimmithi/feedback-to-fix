@@ -1,3 +1,4 @@
+import json
 import importlib.util
 import subprocess
 from pathlib import Path
@@ -66,22 +67,31 @@ def test_only_consented_pseudonymised_unflagged_items_are_shared():
     items = [item(1, "rater_01", "uses v1 code"), item(2, "rater_02", "fine", consent=False),
              item(3, "Priya", "fine"), item(4, "rater_01", "mail me at a.b@example.com"),
              item(5, "rater_03", "priya here, wrong flag"), item(6, None, "see https://kubeflow.org")]
-    keep, left_out = anon.shareable(items, ["priya"], reviewed=set())
+    keep, left_out = anon.shareable(items, ["priya"], reviewed={})
     assert [i.id for i in keep] == ["fb_0001"]
     assert left_out == {"fb_0002": ["no consent"], "fb_0003": ["rater not pseudonymised"],
                         "fb_0004": ["possible personal detail, not checked by hand"],
                         "fb_0005": ["possible personal detail, not checked by hand"],   # nickname inside the text
                         "fb_0006": ["possible personal detail, not checked by hand"]}
     # a docs link Rishita checked by hand may be shared; consent can't be overridden that way
-    keep2, _ = anon.shareable(items, ["priya"], reviewed={"fb_0006", "fb_0002"})
+    checked = {"fb_0006": anon.item_hash(items[5]), "fb_0002": anon.item_hash(items[1])}
+    keep2, _ = anon.shareable(items, ["priya"], reviewed=checked)
     assert [i.id for i in keep2] == ["fb_0001", "fb_0006"]
+
+
+def test_a_hand_check_never_covers_a_different_item_with_the_same_id():
+    checked = item(6, None, "see https://kubeflow.org")
+    reused_id = item(6, None, "mail me at a.b@example.com")       # e.g. after a DB reset
+    reviewed = {"fb_0006": anon.item_hash(checked)}
+    assert [i.id for i in anon.shareable([checked], [], reviewed)[0]] == ["fb_0006"]
+    assert anon.shareable([reused_id], [], reviewed)[0] == []
 
 
 def test_verify_shared_reports_every_bad_row():
     ok = [item(1, "rater_01", "uses v1 code")]
-    assert anon.verify_shared(ok, ["priya"], set()) == []
+    assert anon.verify_shared(ok, ["priya"], {}) == []
     bad = ok + [item(2, "sam", "x"), item(3, "rater_02", "x", consent=None)]
-    assert anon.verify_shared(bad, ["priya"], set()) == ["fb_0002: rater not pseudonymised", "fb_0003: no consent"]
+    assert anon.verify_shared(bad, ["priya"], {}) == ["fb_0002: rater not pseudonymised", "fb_0003: no consent"]
 
 
 def test_analysis_loads_only_consented_human_items(tmp_path, monkeypatch):
@@ -93,28 +103,104 @@ def test_analysis_loads_only_consented_human_items(tmp_path, monkeypatch):
     assert [i.id for i in load.load_human()] == ["fb_0001"]
 
 
-def test_pre_push_check_blocks_a_shared_file_with_a_real_nickname(tmp_path):
+def _hook_repo(tmp_path, with_map=True):
+    import os
+    import sys
     repo = tmp_path / "repo"
-    shared = repo / "data" / "feedback" / "human_anonymised"
-    shared.mkdir(parents=True)
+    (repo / "data" / "feedback" / "human_anonymised").mkdir(parents=True)
     (repo / "scripts").mkdir()
     for name in ("anonymise_feedback.py", "check_before_push.sh"):
         (repo / "scripts" / name).write_text((ROOT / "scripts" / name).read_text())
     (repo / "app").symlink_to(ROOT / "app")
-    hook = repo / "scripts" / "check_before_push.sh"
-    import os
-    import sys
-    env = {**os.environ, "PUSH_CHECK_PYTHON": sys.executable}
+    if with_map:   # the private map exists only on Rishita's laptop
+        (repo / "data" / "feedback" / "human").mkdir()
+        (repo / "data" / "feedback" / "human" / "rater_map.json").write_text('{"priya": "rater_01"}')
     subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
-    for items, expected in (([item(1, "rater_01", "uses v1 code")], 0), ([item(1, "Priya", "uses v1 code")], 1)):
-        (shared / "feedback.jsonl").write_text("".join(i.model_dump_json() + "\n" for i in items))
-        subprocess.run(["git", "add", "-f", "data/feedback/human_anonymised/feedback.jsonl"], cwd=repo, check=True)
-        r = subprocess.run(["bash", str(hook)], cwd=repo, capture_output=True, text=True, env=env)
-        assert r.returncode == expected, r.stderr
-    assert "rater not pseudonymised" in r.stderr
+    for k, v in (("user.email", "t@example.com"), ("user.name", "t")):
+        subprocess.run(["git", "config", k, v], cwd=repo, check=True)
+    env = {**os.environ, "PUSH_CHECK_PYTHON": sys.executable}
+
+    def commit(name, items=None, text=None):
+        path = repo / "data" / "feedback" / "human_anonymised" / name
+        path.write_text(text if text is not None else "".join(i.model_dump_json() + "\n" for i in items))
+        subprocess.run(["git", "add", "-f", str(path)], cwd=repo, check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "x"], cwd=repo, check=True)
+        return path
+
+    def hook():
+        return subprocess.run(["bash", "scripts/check_before_push.sh"], cwd=repo, capture_output=True, text=True, env=env)
+    return commit, hook
+
+
+GOOD = [item(1, "rater_01", "uses v1 code")]
+
+
+def test_pre_push_passes_a_clean_shared_copy(tmp_path):
+    commit, hook = _hook_repo(tmp_path)
+    commit("feedback.jsonl", GOOD)
+    assert hook().returncode == 0
+
+
+def test_pre_push_blocks_a_nickname_in_the_rater_field_or_in_the_text(tmp_path):
+    for i, bad in enumerate(([item(1, "Priya", "uses v1 code")], [item(1, "rater_01", "Priya here: uses v1 code")])):
+        commit, hook = _hook_repo(tmp_path / str(i))
+        commit("feedback.jsonl", bad)
+        r = hook()
+        assert r.returncode == 1 and "may not be shared" in r.stderr
+
+
+def test_pre_push_checks_history_not_the_file_on_disk(tmp_path):
+    # review 3, finding 1: a bad version committed earlier is still in what gets pushed
+    commit, hook = _hook_repo(tmp_path)
+    path = commit("feedback.jsonl", [item(1, "rater_01", "x", consent=False)])
+    commit("feedback.jsonl", GOOD)                                   # HEAD is clean now
+    assert hook().returncode == 1
+    commit2, hook2 = _hook_repo(tmp_path / "b")
+    path = commit2("feedback.jsonl", [item(1, "rater_01", "x", consent=False)])
+    path.write_text(GOOD[0].model_dump_json() + "\n")                # fixed on disk, not committed
+    assert hook2().returncode == 1
+    path.unlink()                                                    # deleted on disk, still tracked
+    assert hook2().returncode == 1
+
+
+def test_pre_push_blocks_other_files_in_the_shared_folder_and_a_missing_map(tmp_path):
+    commit, hook = _hook_repo(tmp_path)
+    commit("other.jsonl", text="anything")
+    assert hook().returncode == 1 and "unexpected file" in hook().stderr
+    commit2, hook2 = _hook_repo(tmp_path / "nomap", with_map=False)
+    commit2("feedback.jsonl", GOOD)
+    r = hook2()
+    assert r.returncode == 1 and "rater_map.json is missing" in r.stderr
+
+
+def test_pre_push_accepts_a_hand_checked_item_only_while_its_text_is_unchanged(tmp_path):
+    commit, hook = _hook_repo(tmp_path)
+    link = item(2, "rater_01", "see https://kubeflow.org")
+    commit("reviewed_by_hand.json", text=json.dumps({"fb_0002": anon.item_hash(link)}))
+    commit("feedback.jsonl", [link])
+    assert hook().returncode == 0
+    commit2, hook2 = _hook_repo(tmp_path / "b")
+    commit2("reviewed_by_hand.json", text=json.dumps({"fb_0002": anon.item_hash(link)}))
+    commit2("feedback.jsonl", [item(2, "rater_01", "mail a.b@example.com")])
+    assert hook2().returncode == 1
 
 
 def test_shared_copy_is_not_gitignored_but_the_raw_export_is():
     assert subprocess.run(["git", "check-ignore", "-q", "data/feedback/human_anonymised/feedback.jsonl"],
                           cwd=ROOT).returncode == 1
     assert subprocess.run(["git", "check-ignore", "-q", "data/feedback/human/feedback.jsonl"], cwd=ROOT).returncode == 0
+
+
+def test_share_keeps_only_hand_checks_that_still_match_and_refuses_unknown_ids(tmp_path, monkeypatch):
+    import pytest
+    monkeypatch.setattr(anon, "SHARED_DIR", tmp_path)
+    monkeypatch.setattr(anon, "SHARED", tmp_path / "feedback.jsonl")
+    monkeypatch.setattr(anon, "REVIEWED", tmp_path / "reviewed_by_hand.json")
+    old = item(2, "rater_01", "see https://kubeflow.org")
+    (tmp_path / "reviewed_by_hand.json").write_text(json.dumps({"fb_0002": anon.item_hash(old), "fb_0009": "x"}))
+    edited = item(2, "rater_01", "see https://kubeflow.org and mail a.b@example.com")
+    anon.share([GOOD[0], edited], {}, "")
+    assert json.loads((tmp_path / "reviewed_by_hand.json").read_text()) == {}      # stale + vanished checks dropped
+    assert [json.loads(l)["id"] for l in (tmp_path / "feedback.jsonl").read_text().splitlines()] == ["fb_0001"]
+    with pytest.raises(SystemExit, match="not in the export"):
+        anon.share([GOOD[0]], {}, "fb_0042")

@@ -37,8 +37,8 @@ Plan on **3–4 days** from collection to final numbers. Don't run two Groq-heav
    .venv/bin/uvicorn app.api.main:app --port 8000
    .venv/bin/streamlit run app/ui/app.py
    ```
-2. Open http://localhost:8501 for each rater. Before they start, untick the consent box and clear the
-   nickname from the last rater (reload the page).
+2. Open http://localhost:8501. Between raters press **Next rater** in the sidebar (clears nickname and
+   consent tick). Changing the nickname also clears the tick.
 3. Raters follow the instructions. Watch the "Human feedback collected N / 100" counter in the sidebar.
    **Target: ≥ 100 feedback items, most with a comment** (comments are what gets decomposed).
 4. Each answer is a Groq call. If the API starts answering slowly or with errors, the budget is
@@ -58,8 +58,10 @@ python scripts/anonymise_feedback.py --share      # committable copy: consented 
   holds a personal detail (then export + anonymise again). Links to docs or `@decorator` mentions are fine.
 - Re-run `anonymise_feedback.py` after **every** export (the export writes nicknames back).
 - `--share` leaves out (and lists) items without consent and items with a CHECK BY HAND flag. After
-  checking a flagged item, include it with `--share --reviewed fb_0007,fb_0012` (only ids are saved).
-  Then `git add data/feedback/human_anonymised/` and commit; the pre-push hook re-checks the file.
+  checking a flagged item, include it with `--share --reviewed fb_0007,fb_0012` (saved as id + a hash of the
+  item's text, so the check lapses if the item changes). Then `git add data/feedback/human_anonymised/` and
+  commit. The pre-push hook re-checks **every committed version** of that folder, and refuses if the rater map
+  is missing, so push from your laptop. A bad version already committed must be removed from history.
 - Analysis (`load_human`) uses only consented items, because the consent note covers sending comments to Groq.
 - `data/feedback/human/rater_map.json` must never leave your laptop (gitignored and blocked by the
   pre-push hook).

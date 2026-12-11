@@ -9,12 +9,24 @@ if [ -n "$bad$keys" ]; then
   echo "$bad" "$keys" >&2
   exit 1
 fi
-# Anonymised human feedback may be committed (Rishita, 2026-12-11), but only consented items with pseudonyms
-if git ls-files --error-unmatch data/feedback/human_anonymised/feedback.jsonl >/dev/null 2>&1; then
-  py="${PUSH_CHECK_PYTHON:-.venv/bin/python}"; [ -x "$py" ] || py=python3   # override used by the tests
-  if ! "$py" scripts/anonymise_feedback.py --verify-shared; then
-    echo "push blocked: data/feedback/human_anonymised/feedback.jsonl has items that may not be shared" >&2
+# Anonymised human feedback may be committed (Rishita, 2026-12-11), but only consented items with pseudonyms.
+# Check every COMMITTED version of the shared folder (what a push sends), not the file on disk.
+shared=data/feedback/human_anonymised
+py="${PUSH_CHECK_PYTHON:-.venv/bin/python}"; [ -x "$py" ] || py=python3   # override used by the tests
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+for c in $(git rev-list --all -- "$shared"); do
+  for f in $(git ls-tree -r --name-only "$c" -- "$shared"); do
+    case "$f" in
+      "$shared/feedback.jsonl"|"$shared/reviewed_by_hand.json") ;;
+      *) echo "push blocked: unexpected file $f in commit $c (only feedback.jsonl and reviewed_by_hand.json)" >&2; exit 1 ;;
+    esac
+  done
+  git cat-file -e "$c:$shared/feedback.jsonl" 2>/dev/null || continue
+  git show "$c:$shared/feedback.jsonl" > "$tmp/feedback.jsonl"
+  git show "$c:$shared/reviewed_by_hand.json" > "$tmp/reviewed.json" 2>/dev/null || echo '{}' > "$tmp/reviewed.json"
+  if ! "$py" scripts/anonymise_feedback.py --verify-file "$tmp/feedback.jsonl" --reviewed-file "$tmp/reviewed.json"; then
+    echo "push blocked: $shared/feedback.jsonl in commit $c has items that may not be shared" >&2
     exit 1
   fi
-fi
+done
 echo "pre-push check: no .env, databases, human feedback or text derived from it, nickname maps or keys tracked"
