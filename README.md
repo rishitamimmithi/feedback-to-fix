@@ -72,7 +72,7 @@ Reproduce everything (LLM steps are resumable and stop cleanly at the free-plan 
 .venv/bin/python scripts/run_everything.py --source human       # the real numbers, once human data exists
 ```
 
-Docker: `docker compose up --build` starts Postgres, the API, the UI and the dashboard. **Untested so far** (see Limitations).
+Docker: `docker compose up --build` starts Postgres, the API, the UI and the dashboard. Tested 2026-12-11: images build, the four services start on Postgres, and a fresh clone works (see Limitations for what is still unverified).
 
 ## Results so far
 
@@ -112,7 +112,7 @@ The full, dated list of every result is in [`results/RESULTS_LOG.md`](results/RE
 - **LLM-written dev questions.** The 20 diagnostic and 70 collection questions were LLM-written from page titles, and their scope and version labels are unverified. Relevance in the Fix C investigation was judged without a human check.
 - **Naive RAG by design.** The baseline is deliberately simple (heading-based chunks, MiniLM, top-5, no reranking) so that known bugs exist. Its numbers say nothing about a production RAG, and MiniLM only reads the first ~256 tokens of long code chunks.
 - **One classifier model.** Only `openai/gpt-oss-20b` classifies; a second model wasn't affordable on the free plan.
-- **Untested Docker.** The Docker files validate but no image has been built or run, and the Postgres live test (including the consent-column migration) is skipped: Docker Desktop's WSL integration isn't enabled yet. CI is pushed but its result on GitHub hasn't been checked.
+- **Docker partly verified.** On 2026-12-11 the images built, `docker compose up` started Postgres, the API, the UI and the dashboard (also from a fresh clone of GitHub's `main`), an ask + feedback round trip stored a consented row in Postgres, and the live Postgres tests passed. **Not done:** `run_everything.py` was not run end to end inside Docker (it would spend the Groq budget and the human main table needs human data), and the CI result on GitHub (now including a Postgres service) hasn't been checked.
 - **Free-plan budget.** Groq's free plan allows gpt-oss-20b 200,000 tokens per day (Groq's 429 message, 2026-12-08, local call log), about 200 pipeline calls. Our own token count over 24 h (~318k) didn't match Groq's, for reasons not yet understood, and a full synthetic run of Phases 3, 5 and 6 needs about two days.
 - **Partial corpus.** Kubeflow Trainer is represented by 3 overview pages only; its full docs live on a separate site.
 - **Consent.** Human feedback is stored only after the rater ticks the consent box, and only a consented, pseudonymised copy may be committed. The checks are code (API, loader, pre-push hook), but whether raters read the note can't be verified.

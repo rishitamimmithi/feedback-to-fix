@@ -482,11 +482,11 @@ Add a `must_retrieve_page` check (an exact page path, not a prefix) to the test 
 - Because some answers only exist there, and here even some *current* content lives under the legacy path. A hard filter trades "old pages first" for "no answer at all". I measured that cost with a probe set written before the run: 0/8 answers found, against 7/8 with a soft penalty.
 - The better fix is version metadata per page or section, or a fallback: allow v1 when no current chunk is good enough.
 
-## Phase 7 — Productionise (built 2026-12-08; Docker UNTESTED; CI pushed, result on GitHub not checked)
+## Phase 7 — Productionise (built 2026-12-08; Docker tested 2026-12-11; CI pushed, result on GitHub not checked)
 
 ### What was built, file by file
 - **Postgres** (`app/db/session.py`): `postgresql://` URLs are rewritten to the psycopg 3 driver (`psycopg[binary]`, approved by Rishita). Tests check the driver and that the schema compiles for Postgres; a live round-trip test runs only when `TEST_POSTGRES_URL` is set. Local development keeps SQLite.
-- **`Dockerfile`, `.dockerignore`, `docker-compose.yml`**: Postgres 17, the API, the ask/feedback UI and the dashboard. The image installs CPU-only torch and builds both indexes. **Untested**: Docker Desktop wasn't available. `.env` and human feedback are excluded from the image.
+- **`Dockerfile`, `.dockerignore`, `docker-compose.yml`**: Postgres 17, the API, the ask/feedback UI and the dashboard. The image installs CPU-only torch and builds both indexes. **Tested 2026-12-11**: build, `compose up`, an ask + feedback round trip on Postgres, and a fresh clone all worked. `.env`, human feedback, gold labels, drafts and `.claude/` are excluded from the image (the first version of `.dockerignore` missed the gold labels and human-derived outputs; found while checking the image contents).
 - **Dashboard** (`app/ui/dashboard.py` + `dashboard_data.py`): top problem themes, feedback per day, regression pass rate per config per run. It reads result files only; synthetic data appears only behind a warning banner.
 - **`scripts/run_everything.py --source human|synthetic`**: runs every step in order (indexes, tests, diagnostic, Phase 3, 5, 6) and writes `main_table_<source>.md`.
 - **CI** (`.github/workflows/ci.yml`): installs CPU torch, runs pytest, builds the indexes and runs the retrieval-only regression checks on every push, with no API key.
@@ -524,7 +524,7 @@ run_everything.py ─> every phase in order ─> results/run_<date>/main_table_<
 - A push sends commits, not the working tree. If an earlier commit holds a bad version and a later one fixes it, the bad version is still published. So the hook walks every commit that touched the folder, the same way the key scan walks all history.
 
 ### Practice task for later
-Once Docker Desktop works: run `docker compose up --build`, set `TEST_POSTGRES_URL=postgresql://f2f:f2f_local_only@localhost:5432/feedback` (after exposing port 5432), run `pytest tests/test_postgres.py`, and write down every problem you hit.
+Run `docker compose up --build`, then start a second throwaway `postgres:17` container on port 55432 and run `TEST_POSTGRES_URL=postgresql://t:t@127.0.0.1:55432/t pytest tests/test_postgres.py` (never against the compose database: the live test drops tables). Then try `docker compose exec api python -m pytest tests/test_postgres.py` and explain why the two live tests are skipped there.
 
 ### What I researched this phase, what we adopted, and why
 - **"Your AI Product Needs Evals" (Husain, 2024):** Level-1 assertion tests are cheap enough to run on every change, are built from observed failures, and the pass rate is a product decision. **Adopted:** CI runs the retrieval-only regression checks on every push, and the dashboard tracks pass rate per config instead of gating on 100%.

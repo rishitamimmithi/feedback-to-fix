@@ -151,7 +151,7 @@ Reviewer: a separate sub-agent that did not write the code; read-only, no Groq c
 
 | Requirement | Status | Evidence / note |
 |---|---|---|
-| Postgres via docker-compose | partial | `docker-compose.yml`, psycopg (approved); **Docker UNTESTED** (Docker Desktop not set up) |
+| Postgres via docker-compose | **done (2026-12-11)** | Was partial/untested at Audit 2. Build, `compose up`, ask + feedback on Postgres, fresh clone, live Postgres tests: PROGRESS.md Phase 7 plan |
 | Dashboard (themes, counts over time, pass rate before/after) | done (synthetic) | `app/ui/dashboard.py`, `dashboard_data.py`; `tests/test_dashboard.py` |
 | `GET /themes`, `GET /tests/report` | **not done** | Found in Audit 1; still open |
 | `scripts/run_everything.py` reproduces all numbers | partial | Exists and is tested; not yet run end to end on human data |
@@ -232,6 +232,6 @@ CLAUDE.md read again line by line; only requirements whose status changed, plus 
 | Phase 2 done: ≥100 human items | **not done** | 0/100 (needs raters) |
 | Phase 4 done: first real agreement number | **not done** | Needs human data |
 | Second classifier model | **not done** | Comparison needs gold labels; free-plan budget |
-| Phase 7 done: `docker compose up` reproduces the table | **not done** | Docker Desktop installed but its WSL integration is off (`docker info`: "could not be found in this WSL 2 distro"); needs Rishita |
+| Phase 7 done: fresh clone + `docker compose up` + `run_everything.py` reproduces the table | **partial** | Fresh clone + `docker compose up` verified 2026-12-11; `run_everything.py` not run in Docker (Groq budget; no human data for the real table) |
 | CI seen passing on GitHub | **not checked** | `gh` not installed; repo private |
 | Phase 8 held-out + write-up | not started | Needs human data |

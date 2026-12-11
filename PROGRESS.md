@@ -8,12 +8,12 @@ Phase 3 — Decompose + classify (started 2026-12-08). **2026-12-11:** all non-h
 
 ## Phase 7 plan (written 2026-12-08)
 - **Postgres:** `psycopg[binary]` approved by Rishita (2026-12-08). `postgresql://` URLs use the psycopg 3 driver; the schema is checked to compile for Postgres; a live round-trip test runs only when `TEST_POSTGRES_URL` is set. Local development without Docker keeps SQLite.
-- **Docker — UNTESTED:** `Dockerfile`, `.dockerignore` and `docker-compose.yml` (db = Postgres 17, api, ui, dashboard) are written and `docker compose config` validates them, but **no image has been built or run**: Docker Desktop was not available. Rishita will set up Docker Desktop later.
+- **Docker — TESTED 2026-12-11** (Docker 29.9.3, WSL 2): `docker compose build` succeeded (both indexes built inside the image), `docker compose up` started db (Postgres 17, healthy), api, ui and dashboard; `/health`, `/stats`, `/themes` answered; `/ask` → `/feedback` without consent returned 422, with consent stored a row (`consent = t`) in Postgres; a fresh clone of `main` with a dummy `.env` also came up. The image holds no `.env`, drafts, gold labels or human data (checked; `.dockerignore` extended). Test data removed with `down -v`. **Not verified:** `run_everything.py` inside Docker, CI on GitHub.
 - **Dashboard:** `streamlit run app/ui/dashboard.py`: top problem themes, feedback per day, pass rate per config per run. Synthetic data only behind a banner.
 - **`scripts/run_everything.py --source human|synthetic`** reruns every step and writes `results/run_<date>/main_table_<source>.md`.
 - **CI:** `.github/workflows/ci.yml` runs pytest and the retrieval-only regression checks (no API key) on every push. Pushed (first push 2026-12-08, history rewritten and force-pushed 2026-12-11); the CI result on GitHub has not been checked from here (`gh` isn't installed): see the repo's Actions tab.
 
-**Done when** (CLAUDE.md): a fresh clone + `docker compose up` + `run_everything.py` reproduces the main table. Blocked on Docker Desktop and on human data.
+**Done when** (CLAUDE.md): a fresh clone + `docker compose up` + `run_everything.py` reproduces the main table. Docker part verified 2026-12-11; still blocked on human data (and Groq budget for a full re-run).
 
 ## Phase 6 plan (written 2026-12-08)
 **Fixes** (designed from docs-agent issues *before* seeing any generated test; parameters fixed in advance, not tuned on the tests):
@@ -145,7 +145,7 @@ Phase 3 — Decompose + classify (started 2026-12-08). **2026-12-11:** all non-h
 - **Phase 6 (synthetic): run 2026-12-09.** 8 of 29 questions → 6 valid tests, 2 rejected. Full tests baseline 1/6 pass, Fix A+B+C 2/6; 1 flip (t_025); no retrieval flips (`results/run_2026-12-09/phase6_synthetic_report.json`). SYNTHETIC — not a headline result. Phase 7: built; Docker untested.
 - **Phase 4 tooling: BUILT 2026-12-09, waiting for human data** (no gold labels exist yet). Labelling helper `scripts/label_units.py` (blind, keyboard, resumable, records invalid units + missed points); split `python -m pipeline.split`; evaluation `python -m pipeline.evaluate` (problem-only accuracy/κ, per-label P/R/F1, confusion matrix, dev-chosen majority baseline, praise separate, question-level bootstrap CIs, decomposition P/R, `--final` guard + access log for held-out). Tested on hand-made fixtures only. Supporting: `--reclassify` in Phase 3, gold labels tied to unit text, `scripts/anonymise_feedback.py`, consent section in the rater instructions. Runbook: `HUMAN_RUN.md`.
 - **Retrieval experiment (2026-12-09, no LLM):** hybrid BM25 + dense and a cross-encoder reranker compared with baseline and Fix A+B+C on the 44 questions (`results/run_2026-12-09/retrieval_experiment.json`). Not adopted: the reranker lowered code retrieval (RESEARCH.md).
-- **Docker files: UNTESTED** (Docker Desktop not set up yet; Rishita will do it later).
+- **Docker:** tested 2026-12-11 (see Phase 7 plan above).
 - **Phase 2 human collection (Rishita + friends): 0 / 100.** Steps:
   1. `.venv/bin/uvicorn app.api.main:app --port 8000` and `.venv/bin/streamlit run app/ui/app.py`
   2. Send friends `data/feedback/RATER_INSTRUCTIONS.md`
@@ -172,7 +172,7 @@ Every step that was skipped, blocked or simplified, with the reason (CLAUDE.md �
 | 2026-12-08 | Dev questions (20 diagnostic + 70 `questions_v1`) **LLM-written**; scope/version labels unverified | No human questions yet | Retrieval and fix numbers are dev results |
 | 2026-12-08 | Answer checks in Phase 6 run **only for baseline and fix_abc** (fix_a_hard, added 2026-12-11, also retrieval-only) | Free-plan budget; A-hard is not the default fix | Per-fix effects on answers are not measured separately |
 | 2026-12-08 | Fix B's "0 orphan lead-ins" is **true by construction** | The fix attaches exactly that code | Use "code retrieved" as its measure instead |
-| 2026-12-08 | **Docker untested**; Postgres live test skipped, including the `feedback.consent` migration (`ALTER TABLE`, tested on SQLite only) | Docker Desktop is installed but its WSL integration is off for this distro (checked 2026-12-11) | Phase 7 done criterion not met |
+| 2026-12-11 | **`run_everything.py` not run inside Docker**; CI Postgres service unverified on GitHub | Re-running Phase 3/5/6 would spend the Groq budget (the synthetic Phase 3 resume would call the LLM for the 71 unfinished items) and the human table needs human data | Phase 7 done criterion ("reproduces the main table") not yet shown |
 | 2026-12-08 | **CI result on GitHub not checked** (pushes done 2026-12-08/09 and 2026-12-11) | `gh` isn't installed in this shell and the repo is private | CI status unknown until Rishita looks at the Actions tab |
 | 2026-12-08 | Groq free-plan limit: **200,000 tokens/day** for gpt-oss-20b (Groq's 429 message, `results/llm_calls.jsonl` 2026-12-08T17:41:36Z). Our own token sum (~318k/24 h) doesn't match Groq's count; cause unknown | Discovered when the run stalled | About 200 Phase 3 calls per day at most; Phase 3 + 5 + 6 on synthetic data need ~2 days |
 | 2026-12-08 | Kubeflow Trainer: only 3 overview pages in the corpus | Full docs are on a separate site | Trainer questions are under-covered |
@@ -199,7 +199,7 @@ Every step that was skipped, blocked or simplified, with the reason (CLAUDE.md �
 - **Decided (Rishita, 2026-12-11):** human feedback is committed only anonymised (rater_01...) and with consent: `data/feedback/human_anonymised/feedback.jsonl`, written by `anonymise_feedback.py --share`, checked by the pre-push hook. The API refuses feedback without the consent tick.
 - **Decided (Rishita, 2026-12-11):** friends rate on Rishita's laptop, in person.
 - Automated end-to-end checks must use a separate `DATABASE_URL` so they never write `source=human` rows into the real DB.
-- **Docker: UNTESTED.** The compose file validates, but no image has been built. The Postgres live test is skipped until a server exists (`TEST_POSTGRES_URL`).
+- **Docker:** works (2026-12-11). The Postgres live tests need `TEST_POSTGRES_URL` (CI now provides a Postgres service; unverified until the Actions tab shows a run).
 - **GitHub:** pushing works from this shell (Git Credential Manager). `drafts/` was removed from all history and force-pushed on 2026-12-11 (Rishita's decision).
 - Kubeflow Trainer: only 3 overview pages; its full docs are on trainer.kubeflow.org (limitation).
 
