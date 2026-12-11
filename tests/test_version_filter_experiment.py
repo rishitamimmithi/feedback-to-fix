@@ -27,6 +27,12 @@ def test_probe_questions_really_need_v1_pages():
         assert p["source"] == "generated"
         for page in p["expected_pages"]:
             assert page.startswith("pipelines/legacy-v1/") and (ROOT / "data" / "docs_snapshot" / page).exists()
+        # the stated evidence: the key term appears in no page outside legacy-v1
+        term = p["v1_only_evidence"].split("'")[1].lower()
+        current = [f for f in (ROOT / "data" / "docs_snapshot").rglob("*.md")
+                   if "legacy-v1" not in str(f) and term in f.read_text(encoding="utf-8", errors="ignore").lower()]
+        assert current == [], (p["id"], current)
+        assert p["answer_content"] in {"v1 only"} or p["answer_content"].startswith("v2 section inside a legacy-path page")
 
 
 def test_probe_hit_checks_the_page_not_the_folder():
