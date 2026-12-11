@@ -1,7 +1,8 @@
+import pytest
 import chromadb
 
 from app.rag.chunker import Chunk, chunk_page
-from app.rag.fixes import asks_about_v1, attach_lead_in_code, version_aware_rerank
+from app.rag.fixes import asks_about_v1, attach_lead_in_code, drop_v1_unless_asked, version_aware_rerank
 from app.rag.index import build_index
 from app.rag.pipeline import CONFIGS, RagConfig, retrieve_for
 from app.rag.retrieve import RetrievedChunk
@@ -23,6 +24,16 @@ def test_fix_a_demotes_v1_unless_asked():
     assert [r.id for r in version_aware_rerank(results, "compile a pipeline", k=2)] == ["p.md#002", "p.md#001"]
     assert version_aware_rerank(results, "compile a pipeline", k=3)[1].score == 0.70
     assert [r.id for r in version_aware_rerank(results, "compile in kfp v1", k=2)] == ["p.md#001", "p.md#002"]
+
+
+def test_fix_a_hard_drops_v1_unless_asked():
+    results = [rc(1, 0.95, "v1-legacy"), rc(2, 0.60), rc(3, 0.50, "v1-legacy"), rc(4, 0.40)]
+    # soft Fix A keeps a strong v1 chunk first (0.95 - 0.10 > 0.60); the hard filter never does
+    assert version_aware_rerank(results, "compile a pipeline", k=2)[0].id == "p.md#001"
+    assert [r.id for r in drop_v1_unless_asked(results, "compile a pipeline", k=5)] == ["p.md#002", "p.md#004"]
+    assert [r.id for r in drop_v1_unless_asked(results, "compile in kfp v1", k=2)] == ["p.md#001", "p.md#002"]
+    only_v1 = [rc(1, 0.9, "v1-legacy")]
+    assert drop_v1_unless_asked(only_v1, "how do I use graph_component?", k=5) == []   # the known cost
 
 
 def make_lead_in_collection(tmp_path):
@@ -62,6 +73,7 @@ def test_fix_c_headers_on_every_chunk_including_code():
 def test_configs_and_versions():
     assert CONFIGS["baseline"].rag_version == "docs_v0+prompt_v1+k5"
     assert CONFIGS["fix_abc"].rag_version == "docs_v1_ctx+prompt_v1+k5+fixABC"
+    assert CONFIGS["fix_a_hard"].rag_version == "docs_v0+prompt_v1+k5+fixAhard"
 
 
 def test_retrieve_for_with_fixes(tmp_path):
@@ -73,3 +85,8 @@ def test_retrieve_for_with_fixes(tmp_path):
     base = retrieve_for("compile pipeline", RagConfig("b"), collection=col, embedder=fake_embedder)
     fixed = retrieve_for("compile pipeline", RagConfig("a", version_aware=True), collection=col, embedder=fake_embedder)
     assert base[0].id == "old.md#000" and fixed[0].id == "new.md#000"
+    hard = retrieve_for("compile pipeline", CONFIGS["fix_a_hard"], collection=col, embedder=fake_embedder)
+    assert [c.id for c in hard] == ["new.md#000"]
+    with pytest.raises(ValueError):
+        retrieve_for("compile pipeline", RagConfig("x", version_aware=True, drop_v1=True), collection=col,
+                     embedder=fake_embedder)

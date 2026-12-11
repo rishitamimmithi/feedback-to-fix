@@ -28,6 +28,18 @@ def version_aware_rerank(results: list[RetrievedChunk], question: str, k: int,
     return sorted(adjusted, key=lambda r: r.score, reverse=True)[:k]
 
 
+def drop_v1_unless_asked(results: list[RetrievedChunk], question: str, k: int) -> list[RetrievedChunk]:
+    """Fix A-hard: remove v1-legacy chunks for questions that don't ask about v1, then keep the top k.
+
+    Stricter than Fix A: a v1 chunk can never win, however good its score. The cost is that a topic
+    documented only in v1 pages has no answer unless the question says "v1" (measured by
+    scripts/version_filter_experiment.py on data/questions/v1_only_probe.jsonl).
+    """
+    if asks_about_v1(question):
+        return results[:k]
+    return [r for r in results if r.metadata["version"] != "v1-legacy"][:k]
+
+
 def next_chunk_id(chunk_id: str) -> str:
     path, num = chunk_id.rsplit("#", 1)
     return f"{path}#{int(num) + 1:03d}"
