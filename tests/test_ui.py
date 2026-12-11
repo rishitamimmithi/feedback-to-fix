@@ -23,7 +23,7 @@ def setup(monkeypatch, stats=FAKE_STATS):
 def test_ask_then_rate_flow(monkeypatch):
     sent = setup(monkeypatch)
     at = AppTest.from_file("../app/ui/app.py").run()
-    at.sidebar.text_input[0].input("rish")
+    at.sidebar.text_input[0].input("rish").run()
     at.sidebar.checkbox[0].check()
     at.text_input(key="question").input("How do I compile a pipeline?")
     at.button[1].click().run()      # button[0] = suggest, button[1] = Ask
@@ -49,6 +49,22 @@ def test_feedback_is_not_sent_without_consent(monkeypatch):
     at.sidebar.checkbox[0].check().run()
     at.button[2].click().run()
     assert sent["consent"] is True and "Feedback #42 saved" in at.success[0].value
+
+
+def test_consent_does_not_carry_over_to_the_next_rater(monkeypatch):
+    sent = setup(monkeypatch)
+    at = AppTest.from_file("../app/ui/app.py").run()
+    at.sidebar.text_input[0].input("rish").run()
+    at.sidebar.checkbox[0].check().run()
+    at.sidebar.text_input[0].input("sam").run()          # a different person types a nickname
+    assert at.sidebar.checkbox[0].value is False
+    at.sidebar.checkbox[0].check().run()
+    at.button(key="next_rater").click().run()             # explicit hand-over
+    assert at.sidebar.checkbox[0].value is False and at.sidebar.text_input[0].value == ""
+    at.text_input(key="question").input("How do I compile a pipeline?")
+    at.button[1].click().run()
+    at.button[2].click().run()
+    assert sent == {} and "consent" in at.error[0].value
 
 
 def test_app_shows_the_same_consent_note_as_the_rater_instructions(monkeypatch):

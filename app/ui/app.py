@@ -22,7 +22,6 @@ QUESTIONS_FILE = ROOT / "data" / "questions" / "questions_v1.jsonl"
 INSTRUCTIONS_FILE = ROOT / "data" / "feedback" / "RATER_INSTRUCTIONS.md"
 
 
-@st.cache_data
 def consent_note() -> str:
     """The consent section of the rater instructions, shown in the app so the two never differ."""
     text = INSTRUCTIONS_FILE.read_text(encoding="utf-8")
@@ -31,8 +30,21 @@ def consent_note() -> str:
     return text[start:end].strip()
 
 
+@st.cache_data
 def suggested_questions() -> list[str]:
     return [json.loads(line)["question"] for line in QUESTIONS_FILE.read_text(encoding="utf-8").splitlines()]
+
+
+def nickname_changed() -> None:
+    # Raters share one laptop: a tick belongs to the person who gave it, not to the next nickname.
+    st.session_state["consent"] = False
+
+
+def next_rater() -> None:
+    for key in ("rater", "consent"):
+        st.session_state[key] = "" if key == "rater" else False
+    for key in ("result", "saved_feedback_id", "question"):
+        st.session_state.pop(key, None)
 
 
 st.set_page_config(page_title="Kubeflow Docs Assistant")
@@ -40,10 +52,11 @@ st.title("Kubeflow Docs Assistant")
 st.caption("Research prototype. Answers can be wrong. Your rating and comments are stored to study how to fix it.")
 
 with st.sidebar:
-    st.text_input("Your nickname (optional, no real names)", key="rater", max_chars=40)
+    st.text_input("Your nickname (optional, no real names)", key="rater", max_chars=40, on_change=nickname_changed)
     with st.expander("Consent note (please read)"):
         st.markdown(consent_note())
     st.checkbox("I have read the consent note and agree", key="consent")
+    st.button("Next rater (clears nickname and consent)", key="next_rater", on_click=next_rater)
     stats = client.get_stats()
     if stats:
         st.metric("Human feedback collected", f"{stats['human_feedback']} / {TARGET}")
