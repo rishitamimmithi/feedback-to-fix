@@ -51,3 +51,14 @@ def test_answer_only_test_is_not_run_on_retrieval_only_configs():
     assert row["status"] == "not_run" and row["retrieval_status"] == "not_run"
     rep = rt.summarise([row], [t], "synthetic")
     assert rep["per_config"]["fix_b"]["full_tests"]["run"] == 0 and rep["status"] == "SYNTHETIC — not a headline result"
+
+
+def test_retrieval_flips_list_only_retrieval_reasons_even_for_old_cached_rows():
+    from pipeline.run_tests import flips
+    old_style = [{"test": "t1", "config": "baseline", "retrieval_status": "fail", "status": "fail",
+                  "fails": ["retrieved 4 chunk(s) from pipelines/legacy-v1/", "no code block in answer"]},
+                 {"test": "t1", "config": "fix_a_hard", "retrieval_status": "pass", "status": "not_run", "fails": [],
+                  "retrieval_fails": []}]
+    f = flips(old_style, "baseline", "fix_a_hard", "retrieval_status")
+    assert f == [{"test": "t1", "from": "fail", "to": "pass",
+                  "before_fails": ["retrieved 4 chunk(s) from pipelines/legacy-v1/"], "after_fails": []}]

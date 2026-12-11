@@ -65,6 +65,7 @@ def run_one(test: dict, config_name: str, retrieve_fn, answer_fn) -> dict:
     ids = [c.id for c in chunks]
     r_fails = check_retrieval(test, ids)
     row = {"test": test["id"], "config": config_name, "chunk_ids": ids, "answer": None,
+           "generated_at": date.today().isoformat(), "retrieval_fails": r_fails,
            # retrieval verdict alone: comparable across ALL configs
            "retrieval_status": ("fail" if r_fails else "pass") if has_retrieval_checks(test) else "not_run"}
     fails = list(r_fails)
@@ -79,6 +80,13 @@ def run_one(test: dict, config_name: str, retrieve_fn, answer_fn) -> dict:
     return row
 
 
+def retrieval_reasons(row: dict) -> list[str]:
+    """Retrieval failure reasons only. Rows cached before 2026-12-11 mix them with answer reasons in `fails`."""
+    if "retrieval_fails" in row:
+        return row["retrieval_fails"]
+    return [f for f in row["fails"] if f.startswith(("nothing retrieved from", "retrieved "))]
+
+
 def flips(rows: list[dict], before: str, after: str, key: str = "status") -> list[dict]:
     """Tests whose verdict (`status` = full test, or `retrieval_status`) differs between two configs.
 
@@ -90,8 +98,9 @@ def flips(rows: list[dict], before: str, after: str, key: str = "status") -> lis
     for test in sorted({r["test"] for r in rows}):
         b, a = by.get((test, before)), by.get((test, after))
         if b and a and "not_run" not in (b[key], a[key]) and b[key] != a[key]:
-            out.append({"test": test, "from": b[key], "to": a[key], "before_fails": b["fails"],
-                        "after_fails": a["fails"]})
+            reasons = retrieval_reasons if key == "retrieval_status" else (lambda r: r["fails"])
+            out.append({"test": test, "from": b[key], "to": a[key], "before_fails": reasons(b),
+                        "after_fails": reasons(a)})
     return out
 
 
@@ -107,6 +116,9 @@ def summarise(rows: list[dict], tests: list[dict], source: str) -> dict:
         "note": ("Retrieval checks run for every config; answer checks only for " + ", ".join(ANSWER_CONFIGS)
                  + ". Fix parameters were set from docs-agent issues before any test was generated."),
         "per_config": per_config,
+        # Rows are cached per (test, config), so a re-run reuses earlier answers instead of paying for new ones
+        "answers_generated_on": sorted({r.get("generated_at", "before 2026-12-11 (not recorded)")
+                                        for r in rows if r.get("answer") is not None}),
         "retrieval_flips_vs_baseline": {cfg: flips(rows, "baseline", cfg, "retrieval_status")
                                         for cfg in RETRIEVAL_CONFIGS[1:]},
         "full_test_flips_vs_baseline": {cfg: flips(rows, "baseline", cfg) for cfg in ANSWER_CONFIGS[1:]},

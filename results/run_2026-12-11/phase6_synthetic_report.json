@@ -77,6 +77,9 @@
       }
     }
   },
+  "answers_generated_on": [
+    "before 2026-12-11 (not recorded)"
+  ],
   "retrieval_flips_vs_baseline": {
     "fix_a": [],
     "fix_b": [],
@@ -88,8 +91,7 @@
         "from": "fail",
         "to": "pass",
         "before_fails": [
-          "retrieved 4 chunk(s) from pipelines/legacy-v1/",
-          "no code block in answer"
+          "retrieved 4 chunk(s) from pipelines/legacy-v1/"
         ],
         "after_fails": []
       },
@@ -99,8 +101,7 @@
         "to": "pass",
         "before_fails": [
           "nothing retrieved from ['pipelines/user-guides/', 'pipelines/reference/api/']",
-          "retrieved 5 chunk(s) from pipelines/legacy-v1/",
-          "answer contains 'legacy-v1'"
+          "retrieved 5 chunk(s) from pipelines/legacy-v1/"
         ],
         "after_fails": []
       }
