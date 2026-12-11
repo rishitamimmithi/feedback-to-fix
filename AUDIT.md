@@ -254,6 +254,6 @@ Reviewer: a separate sub-agent that did not write the code. It ran the related t
 | 10 | README numbers vs result files | All match (reviewer) |
 | 11 | `run_tests` reuses saved answers by test id | Noted in HUMAN_RUN |
 
-Side effect: the reviewer ran `scripts/export_feedback.py --help`, which has no argparse and ran a real export; it rewrote the gitignored `data/feedback/human/feedback.jsonl` as an empty file. The database holds 0 human rows, so nothing was lost. (Improvement left open: give that script a `--help`.)
+Side effect: the reviewer ran `scripts/export_feedback.py --help`, which has no argparse and ran a real export; it rewrote the gitignored `data/feedback/human/feedback.jsonl` as an empty file. The database holds 0 human rows, so nothing was lost. The script now has a real `--help` and no longer exports when given it.
 
 Not re-run by the reviewer, so UNVERIFIED by them (verified by me from the GitHub API / local run): CI counts and the local test counts. Local suite after these fixes: 248 passed, 3 skipped.

@@ -37,6 +37,9 @@ def export_human(session) -> list[FeedbackItem]:
 
 
 def main() -> None:
+    """Export the consented human feedback from the database to data/feedback/human/feedback.jsonl."""
+    import argparse
+    argparse.ArgumentParser(description=main.__doc__).parse_args()   # so --help explains instead of exporting
     engine = make_engine(get_database_url())
     init_db(engine)
     with make_session_factory(engine)() as session:
