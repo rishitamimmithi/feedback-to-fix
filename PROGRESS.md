@@ -153,7 +153,7 @@ Phase 3 — Decompose + classify (started 2026-12-08). Rishita's instruction: bu
 
 ## Checks pending for the human run
 - **Hypothesis (from synthetic discovery, 2026-12-09):** the classifier under-uses `retrieval.outdated_version`. Measure its recall on the human dev set and count gold `outdated_version` units predicted as `other` (NOTES.md).
-- Switch decompose `PROMPT_VERSION` to v3 and re-check it on the human dev set (NOTES.md).
+- Re-check decompose prompt v3 on the human dev set (v3 is selected for `source=human` since 2026-12-11; NOTES.md).
 - Run `scripts/purge_synthetic.py` before final numbers.
 
 ## Gaps and shortcuts
@@ -167,7 +167,7 @@ Every step that was skipped, blocked or simplified, with the reason (CLAUDE.md �
 | 2026-12-09 | Hybrid / reranker compared on **retrieval metrics only** (v1-first, code-in-top-5); no relevance labels | No gold relevance judgments exist; making them would need Rishita or an LLM judge | Can't say whether hybrid or reranking retrieves *more relevant* chunks, only which kinds of chunks |
 | 2026-12-08 | Phases 3, 5, 6 run on **synthetic data only** | Rishita's instruction; human data not collected yet | All their numbers are "SYNTHETIC — not a headline result" |
 | 2026-12-09 | **Synthetic Phase 3 stopped at 69/140 by design** (Rishita's decision; she said 67, 2 more had completed in the 18:30 UTC attempt). The report covers 65 items (4 tuning items excluded) | Save the Groq budget for the human run; synthetic is development-only | Phases 5 and 6 are developed on these 69 items; synthetic numbers rest on about half the planned set |
-| 2026-12-08 | Decompose prompt v2 tuned on **3 synthetic pilot items**, and its examples **echo syn_0003 and syn_0061** although it says "not real data" (independent review) | Fix over-splitting before the full run; found afterwards | These 4 items are excluded from the synthetic report; v3 (clean examples) must be used and re-checked for the human run |
+| 2026-12-08 | Decompose prompt v2 tuned on **3 synthetic pilot items**, and its examples **echo syn_0003 and syn_0061** although it says "not real data" (independent review) | Fix over-splitting before the full run; found afterwards | These 4 items are excluded from the synthetic report; human feedback now uses v3 (clean examples, 2026-12-11); v3 is still to be re-checked on the human dev set |
 | 2026-12-08 | Few-shot examples and personas **LLM-written**, not taken from data | No human data yet | Possible style bias; re-check on human data |
 | 2026-12-08 | Dev questions (20 diagnostic + 70 `questions_v1`) **LLM-written**; scope/version labels unverified | No human questions yet | Retrieval and fix numbers are dev results |
 | 2026-12-08 | Answer checks in Phase 6 run **only for baseline and fix_abc** | Free-plan budget | Per-fix effects on answers are not measured separately |

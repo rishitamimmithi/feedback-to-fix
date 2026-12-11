@@ -1,4 +1,7 @@
 import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
 
 from app.feedback.schema import FeedbackItem
 from app.structured import InvalidOutput
@@ -39,6 +42,15 @@ def labels(*triples):
 def test_decompose_prompt_contains_comment_and_correction():
     msgs = dec.build_messages(item(edited="Use kfp dsl compile --py x.py"))
     assert "wrong flag" in msgs[1]["content"] and "kfp dsl compile --py" in msgs[1]["content"]
+
+
+def test_human_feedback_gets_the_clean_v3_prompt_and_synthetic_stays_on_v2():
+    # v2's examples echo synthetic items, so human items must never be decomposed with it
+    human = dec.build_messages(item().model_copy(update={"source": "human"}))[0]["content"]
+    synthetic = dec.build_messages(item().model_copy(update={"source": "synthetic"}))[0]["content"]
+    assert human == (ROOT / "prompts/v3/decompose_system.txt").read_text(encoding="utf-8").strip()
+    assert synthetic == (ROOT / "prompts/v2/decompose_system.txt").read_text(encoding="utf-8").strip()
+    assert "yaml part" not in human                       # the v2 example that echoes syn_0003
 
 
 def test_bare_rating_is_not_sent_to_llm():
@@ -212,7 +224,6 @@ def test_report_only_makes_no_llm_calls(tmp_path, monkeypatch):
     monkeypatch.setattr(rp, "output_path", lambda source: out)
     monkeypatch.setattr(rp, "process_item", lambda *a, **k: 1 / 0)      # any LLM step would crash the test
     monkeypatch.setattr(rp, "load_taxonomy", lambda: {"version": 1})
-    monkeypatch.setattr(rp.dec, "PROMPT_VERSION", "v2")
     monkeypatch.setattr(rp, "ROOT", tmp_path)
     monkeypatch.setattr(_sys, "argv", ["run_phase3", "--source", "synthetic", "--report-only"])
     rp.main()

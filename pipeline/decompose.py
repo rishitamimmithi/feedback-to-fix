@@ -8,8 +8,16 @@ from pydantic import BaseModel, Field
 from app.feedback.schema import FeedbackItem
 from app.structured import StructuredResult, call_structured
 
-PROMPT_VERSION = "v2"  # v1 over-split thanks/background and echoed corrected answers (pilot, 2026-12-08)
-PROMPT = Path(__file__).resolve().parents[1] / "prompts" / PROMPT_VERSION / "decompose_system.txt"
+PROMPT_DIR = Path(__file__).resolve().parents[1] / "prompts"
+# v1 over-split thanks/background and echoed corrected answers (pilot, 2026-12-08).
+# v2 fixed that but its examples echo two synthetic items, so human feedback uses v3 (clean examples,
+# approved by Rishita 2026-12-11). The synthetic run stays on v2: it was frozen at 69/140 with v2,
+# and mixing versions in one file would make its report meaningless.
+PROMPT_VERSIONS = {"human": "v3", "synthetic": "v2"}
+
+
+def prompt_version(source: str) -> str:
+    return PROMPT_VERSIONS[source]
 ANSWER_CHARS = 1200  # enough context to compare with a corrected answer, small enough for the free-plan TPM
 
 
@@ -34,7 +42,8 @@ def build_messages(item: FeedbackItem) -> list[dict]:
             f"USER RATING: {item.rating} (1 helpful, 0 so-so, -1 not helpful)\n"
             f"USER COMMENT: {(item.comment or '').strip() or '(none)'}\n\n"
             f"USER'S CORRECTED ANSWER (may be cut): {edited[:ANSWER_CHARS] if edited else '(none)'}")
-    return [{"role": "system", "content": PROMPT.read_text(encoding="utf-8").strip()},
+    prompt = PROMPT_DIR / prompt_version(item.source) / "decompose_system.txt"
+    return [{"role": "system", "content": prompt.read_text(encoding="utf-8").strip()},
             {"role": "user", "content": user}]
 
 

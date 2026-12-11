@@ -39,8 +39,8 @@ CONTAMINATED_SYNTHETIC = {"syn_0001", "syn_0002", "syn_0003", "syn_0061"}
 VERSION_FIELDS = ("decompose_prompt", "classify_prompt", "taxonomy_version", "model")
 
 
-def run_meta(tax: dict, model: str | None) -> dict:
-    return {"decompose_prompt": dec.PROMPT_VERSION, "classify_prompt": cls.PROMPT_VERSION,
+def run_meta(tax: dict, model: str | None, source: str) -> dict:
+    return {"decompose_prompt": dec.prompt_version(source), "classify_prompt": cls.PROMPT_VERSION,
             "taxonomy_version": tax["version"], "model": model}
 
 
@@ -60,7 +60,7 @@ def resume_mismatches(existing: list[dict], meta: dict) -> list[str]:
 
 def process_item(item, tax: dict, chat_fn, model: str | None = None) -> dict:
     """Decompose one item, then label its units in both setups."""
-    record = {"feedback_id": item.id, "source": item.source, "rating": item.rating, **run_meta(tax, model),
+    record = {"feedback_id": item.id, "source": item.source, "rating": item.rating, **run_meta(tax, model, item.source),
               "processed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
               "attempts": {}, "errors": {}}
     d = dec.decompose(item, chat_fn)
@@ -96,7 +96,7 @@ def reclassify_record(record: dict, item, tax: dict, chat_fn, model: str | None 
     Gold labels are attached to units (id + text), so changing the classifier must not change the units.
     """
     new = {"feedback_id": record["feedback_id"], "source": record["source"], "rating": record["rating"],
-           **run_meta(tax, model), "decompose_prompt": record["decompose_prompt"],
+           **run_meta(tax, model, record["source"]), "decompose_prompt": record["decompose_prompt"],
            "processed_at": record.get("processed_at"),
            "reclassified_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
            "reclassified_from": record["classify_prompt"],
@@ -176,7 +176,7 @@ def main() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     existing = [json.loads(l) for l in out.read_text().splitlines()] if out.exists() else []
     from app.config import get_llm_model
-    meta = run_meta(tax, get_llm_model())
+    meta = run_meta(tax, get_llm_model(), args.source)
     mismatches = resume_mismatches(existing, meta)
     if mismatches:
         # Mixing prompt/model/taxonomy versions in one file would make the report meaningless.
@@ -217,7 +217,7 @@ def reclassify_main(source: str) -> None:
         sys.exit("reclassified path equals the source file")
     items = {i.id: i for i in (load_synthetic() if source == "synthetic" else load_human())}
     tax = load_taxonomy()
-    meta = run_meta(tax, get_llm_model())
+    meta = run_meta(tax, get_llm_model(), source)
     records = [json.loads(l) for l in src.read_text().splitlines() if l.strip()]
     existing = [json.loads(l) for l in dst.read_text().splitlines()] if dst.exists() else []
     mismatches = [m for m in resume_mismatches(existing, meta) if not m.startswith("decompose_prompt")]

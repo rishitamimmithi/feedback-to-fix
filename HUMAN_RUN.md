@@ -67,9 +67,9 @@ python scripts/anonymise_feedback.py --check      # must print 0 nicknames; read
    python -m pytest tests/test_purge_synthetic.py
    ```
    Read the MANUAL_REVIEW lines it prints. The synthetic history stays in git if you ever need it.
-2. **Switch the decomposer to prompt v3** (decided before labelling, so gold labels stay valid):
-   in `pipeline/decompose.py` set `PROMPT_VERSION = "v3"` and commit (`exp: use decompose prompt v3 for the human run`).
-   v2's examples echo synthetic items (AUDIT.md, finding 1); v3's examples are invented.
+2. **Prompt v3 is already selected for human feedback** (`PROMPT_VERSIONS` in `pipeline/decompose.py`,
+   approved 2026-12-11, before any labelling, so gold labels stay valid). Nothing to switch.
+   v2's examples echo synthetic items (AUDIT.md, finding 1); v3's examples are invented. Synthetic stays on v2.
 3. **(Groq)** Run Phase 3:
    ```
    LLM_MAX_RETRY_WAIT=600 python -m pipeline.run_phase3 --source human
