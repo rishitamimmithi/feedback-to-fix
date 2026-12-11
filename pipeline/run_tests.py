@@ -18,7 +18,7 @@ import yaml
 from app.textnorm import contains, has_code_block, is_refusal
 
 ROOT = Path(__file__).resolve().parents[1]
-RETRIEVAL_CONFIGS = ["baseline", "fix_a", "fix_b", "fix_c", "fix_abc"]
+RETRIEVAL_CONFIGS = ["baseline", "fix_a", "fix_b", "fix_c", "fix_abc", "fix_a_hard"]   # fix_a_hard: experimental, not the default
 ANSWER_CONFIGS = ["baseline", "fix_abc"]
 ANSWER_KEYS = ("answer_must_contain_code", "answer_must_contain", "answer_must_not_contain", "must_not_refuse")
 
@@ -131,7 +131,7 @@ def retrieval_only(source: str) -> list[dict]:
         rows += [run_one(lite, cfg, lambda q, c: retrieve_for(q, CONFIGS[c]), no_answer) for cfg in RETRIEVAL_CONFIGS]
     for cfg in RETRIEVAL_CONFIGS:
         rs = [r for r in rows if r["config"] == cfg]
-        print(f"{cfg:9s} retrieval checks passed: {sum(r['retrieval_status'] == 'pass' for r in rs)}/{len(rs)}")
+        print(f"{cfg:10s} retrieval checks passed: {sum(r['retrieval_status'] == 'pass' for r in rs)}/{len(rs)}")
     return rows
 
 

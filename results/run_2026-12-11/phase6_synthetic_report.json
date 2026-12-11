@@ -1,0 +1,126 @@
+{
+  "source": "synthetic",
+  "date": "2026-12-11",
+  "tests": 6,
+  "note": "Retrieval checks run for every config; answer checks only for baseline, fix_abc. Fix parameters were set from docs-agent issues before any test was generated.",
+  "per_config": {
+    "baseline": {
+      "retrieval_checks": {
+        "run": 6,
+        "pass": 4,
+        "fail": 2
+      },
+      "full_tests": {
+        "run": 6,
+        "pass": 1,
+        "fail": 5
+      }
+    },
+    "fix_a": {
+      "retrieval_checks": {
+        "run": 6,
+        "pass": 4,
+        "fail": 2
+      },
+      "full_tests": {
+        "run": 0,
+        "pass": 0,
+        "fail": 0
+      }
+    },
+    "fix_b": {
+      "retrieval_checks": {
+        "run": 6,
+        "pass": 4,
+        "fail": 2
+      },
+      "full_tests": {
+        "run": 0,
+        "pass": 0,
+        "fail": 0
+      }
+    },
+    "fix_c": {
+      "retrieval_checks": {
+        "run": 6,
+        "pass": 4,
+        "fail": 2
+      },
+      "full_tests": {
+        "run": 0,
+        "pass": 0,
+        "fail": 0
+      }
+    },
+    "fix_abc": {
+      "retrieval_checks": {
+        "run": 6,
+        "pass": 4,
+        "fail": 2
+      },
+      "full_tests": {
+        "run": 6,
+        "pass": 2,
+        "fail": 4
+      }
+    },
+    "fix_a_hard": {
+      "retrieval_checks": {
+        "run": 6,
+        "pass": 6,
+        "fail": 0
+      },
+      "full_tests": {
+        "run": 0,
+        "pass": 0,
+        "fail": 0
+      }
+    }
+  },
+  "retrieval_flips_vs_baseline": {
+    "fix_a": [],
+    "fix_b": [],
+    "fix_c": [],
+    "fix_abc": [],
+    "fix_a_hard": [
+      {
+        "test": "t_002",
+        "from": "fail",
+        "to": "pass",
+        "before_fails": [
+          "retrieved 4 chunk(s) from pipelines/legacy-v1/",
+          "no code block in answer"
+        ],
+        "after_fails": []
+      },
+      {
+        "test": "t_013",
+        "from": "fail",
+        "to": "pass",
+        "before_fails": [
+          "nothing retrieved from ['pipelines/user-guides/', 'pipelines/reference/api/']",
+          "retrieved 5 chunk(s) from pipelines/legacy-v1/",
+          "answer contains 'legacy-v1'"
+        ],
+        "after_fails": []
+      }
+    ]
+  },
+  "full_test_flips_vs_baseline": {
+    "fix_abc": [
+      {
+        "test": "t_025",
+        "from": "fail",
+        "to": "pass",
+        "before_fails": [
+          "answer lacks 'name'",
+          "answer lacks 'inputs'",
+          "answer lacks 'implementation'",
+          "answer refused"
+        ],
+        "after_fails": []
+      }
+    ]
+  },
+  "status": "SYNTHETIC — not a headline result"
+}
