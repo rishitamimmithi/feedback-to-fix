@@ -1,0 +1,39 @@
+{
+  "run_date": "2026-12-11",
+  "docs_agent_commit": "4a04560 (checked out by the caller)",
+  "status": "partial reproduction: chunk structure only, 3 packages stubbed, pages with HTML tables skipped",
+  "files_total": 103,
+  "files_skipped_html_tables": 22,
+  "docs_agent": {
+    "files": 81,
+    "chunks": 849,
+    "code_chunks": 243,
+    "code_with_heading_prefix": 0,
+    "lead_in_chunks": 205,
+    "lead_in_followed_by_code": 191
+  },
+  "skipped": [
+    "pipelines/concepts/component.md (bs4)",
+    "pipelines/concepts/ir-yaml.md (bs4)",
+    "pipelines/concepts/pipeline-root.md (bs4)",
+    "pipelines/concepts/run.md (bs4)",
+    "pipelines/legacy-v1/installation/choose-executor.md (bs4)",
+    "pipelines/legacy-v1/installation/compatibility-matrix.md (bs4)",
+    "pipelines/legacy-v1/installation/overview.md (bs4)",
+    "pipelines/legacy-v1/sdk/best-practices.md (bs4)",
+    "pipelines/legacy-v1/sdk/build-pipeline.md (bs4)",
+    "pipelines/legacy-v1/sdk/component-development.md (bs4)",
+    "pipelines/legacy-v1/sdk/output-viewer.md (bs4)",
+    "pipelines/legacy-v1/sdk/python-based-visualizations.md (bs4)",
+    "pipelines/legacy-v1/sdk/python-function-components.md (bs4)",
+    "pipelines/legacy-v1/tutorials/cloud-tutorials.md (bs4)",
+    "pipelines/operator-guides/multi-user.md (bs4)",
+    "pipelines/user-guides/components/compose-components-into-pipelines.md (bs4)",
+    "pipelines/user-guides/core-functions/cli.md (bs4)",
+    "pipelines/user-guides/core-functions/connect-api.md (bs4)",
+    "pipelines/user-guides/core-functions/platform-specific-features.md (bs4)",
+    "pipelines/user-guides/data-handling/parameters.md (bs4)",
+    "pipelines/user-guides/data-handling/pipeline-root.md (bs4)",
+    "pipelines/user-guides/migration.md (bs4)"
+  ]
+}
