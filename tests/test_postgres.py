@@ -42,3 +42,32 @@ def test_round_trip_on_live_postgres():
         s.add(Feedback(answer_id=a.id, rating=-1, comment="c"))
         s.commit()
         assert s.scalars(select(Feedback)).one().source == "human"
+
+
+@pytest.mark.skipif(not os.getenv("TEST_POSTGRES_URL"), reason="needs a live Postgres (TEST_POSTGRES_URL)")
+def test_consent_migration_on_live_postgres():
+    # A feedback table from before 2026-12-11 (no consent column) gets it, and old rows count as not consented.
+    from sqlalchemy import select, text
+
+    from app.db.models import Feedback
+    from app.db.session import init_db, make_session_factory
+
+    engine = make_engine(os.environ["TEST_POSTGRES_URL"])
+    Base.metadata.drop_all(engine)
+    with engine.begin() as conn:
+        conn.execute(text("""
+            CREATE TABLE answers (id SERIAL PRIMARY KEY, created_at TIMESTAMP, question TEXT, answer TEXT,
+                                  chunk_ids JSON, model VARCHAR(100), rag_version VARCHAR(100));
+            CREATE TABLE feedback (id SERIAL PRIMARY KEY, created_at TIMESTAMP, answer_id INTEGER REFERENCES answers(id),
+                                   rating INTEGER, comment TEXT, edited_answer TEXT, source VARCHAR(20), rater VARCHAR(40));
+            INSERT INTO answers (question, answer, chunk_ids, model, rag_version) VALUES ('q', 'a', '[]', 'm', 'v');
+            INSERT INTO feedback (answer_id, rating, comment, source) VALUES (1, -1, 'old row', 'human');
+        """))
+    init_db(engine)
+    init_db(engine)   # second start must not fail
+    with make_session_factory(engine)() as s:
+        assert s.scalars(select(Feedback)).one().consent is False
+        s.add(Feedback(answer_id=1, rating=1, consent=True))
+        s.commit()
+        assert sorted(f.consent for f in s.scalars(select(Feedback))) == [False, True]
+    Base.metadata.drop_all(engine)

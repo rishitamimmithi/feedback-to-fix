@@ -7,6 +7,17 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # A throwaway Postgres so tests/test_postgres.py runs its live round trip and the consent migration
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: t
+          POSTGRES_PASSWORD: t_ci_only
+          POSTGRES_DB: t
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U t -d t" --health-interval 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,6 +30,8 @@ jobs:
           pip install -r requirements.txt
       # Unit tests use fakes: no API key, no network calls to Groq.
       - name: Unit tests
+        env:
+          TEST_POSTGRES_URL: postgresql://t:t_ci_only@localhost:5432/t
         run: python -m pytest -q
       # Level-1 regression checks: retrieval only, deterministic, no LLM and no key.
       # Pass rate is printed and tracked, not a 100% gate (it is a product decision).

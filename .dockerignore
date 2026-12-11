@@ -7,3 +7,14 @@ data/feedback/human/
 __pycache__/
 .pytest_cache/
 .git/
+# Private or human-derived files never go into an image (same rules as .gitignore / the pre-push hook)
+drafts/
+data/gold/
+data/processed/*human*
+data/**/*rater_map*
+data/**/*nickname*
+regression_tests/human/
+results/**/phase5_proposals_human*
+results/**/raw/
+docker-data/
+.claude/

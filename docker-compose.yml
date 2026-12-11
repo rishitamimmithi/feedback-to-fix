@@ -1,6 +1,7 @@
 # docker compose up --build   ->  API :8000, ask/feedback UI :8501, dashboard :8502
 # The Groq key comes from your local .env at runtime; it is never copied into the image.
-# UNTESTED: Docker Desktop was not available when this was written (2026-12-08).
+# Tested 2026-12-11 (Docker 29.9.3 on WSL 2): images build, all four services start, a fresh clone of main
+# works, and an ask + feedback round trip stores a consented row in Postgres (PROGRESS.md).
 # Storage: Postgres in the `pgdata` volume. Local development without Docker still uses SQLite.
 services:
   db:
