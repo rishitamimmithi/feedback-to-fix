@@ -1,0 +1,2345 @@
+{
+  "run_date": "2026-12-11",
+  "status": "development result, small n (44 + 8 LLM-written questions); no relevance labels; regression tests from SYNTHETIC feedback \u2014 not a headline result",
+  "rule": "NOTES.md 2026-12-11 (fixed before this run)",
+  "neutral_44": {
+    "baseline": {
+      "n": 44,
+      "top1_v1": 15,
+      "v1_slots": 70,
+      "slots": 220,
+      "questions_with_orphan_lead_in": 21,
+      "questions_with_code_chunk": 15,
+      "questions_with_fewer_than_5_chunks": 0
+    },
+    "fix_a": {
+      "n": 44,
+      "top1_v1": 4,
+      "v1_slots": 24,
+      "slots": 220,
+      "questions_with_orphan_lead_in": 21,
+      "questions_with_code_chunk": 16,
+      "questions_with_fewer_than_5_chunks": 0
+    },
+    "fix_a_hard": {
+      "n": 44,
+      "top1_v1": 1,
+      "v1_slots": 5,
+      "slots": 215,
+      "questions_with_orphan_lead_in": 22,
+      "questions_with_code_chunk": 15,
+      "questions_with_fewer_than_5_chunks": 2
+    }
+  },
+  "probe_v1_only_hits": {
+    "baseline": 8,
+    "fix_a": 7,
+    "fix_a_hard": 0,
+    "n": 8
+  },
+  "regression_tests": {
+    "source": "synthetic",
+    "file": "regression_tests/synthetic/tests_v1.yaml",
+    "n": 6,
+    "verdicts": {
+      "t_002": {
+        "baseline": "fail",
+        "fix_a": "fail",
+        "fix_a_hard": "pass"
+      },
+      "t_005": {
+        "baseline": "pass",
+        "fix_a": "pass",
+        "fix_a_hard": "pass"
+      },
+      "t_007": {
+        "baseline": "pass",
+        "fix_a": "pass",
+        "fix_a_hard": "pass"
+      },
+      "t_013": {
+        "baseline": "fail",
+        "fix_a": "fail",
+        "fix_a_hard": "pass"
+      },
+      "t_025": {
+        "baseline": "pass",
+        "fix_a": "pass",
+        "fix_a_hard": "pass"
+      },
+      "t_028": {
+        "baseline": "pass",
+        "fix_a": "pass",
+        "fix_a_hard": "pass"
+      }
+    },
+    "pass": {
+      "baseline": 4,
+      "fix_a": 4,
+      "fix_a_hard": 6
+    },
+    "lost_by_hard": [],
+    "won_by_hard": [
+      "t_002",
+      "t_013"
+    ]
+  },
+  "decision": {
+    "criteria": {
+      "1_fewer_v1_first_on_neutral": true,
+      "2_code_retrieved_at_least_as_often": false,
+      "3_no_regression_test_lost": true,
+      "4_probe_hits_at_least_as_many": false
+    },
+    "a_hard_becomes_default": false,
+    "default": "fix_a"
+  },
+  "per_question": {
+    "neutral": {
+      "baseline": [
+        {
+          "top1_v1": false,
+          "v1_slots": 1,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "What is the difference between a lightweight Python component and a containerized Python component?",
+          "top5": [
+            "pipelines/user-guides/components/containerized-python-components.md#001",
+            "pipelines/concepts/component.md#012",
+            "pipelines/user-guides/components/containerized-python-components.md#000",
+            "pipelines/legacy-v1/tutorials/build-pipeline.md#014",
+            "pipelines/user-guides/core-functions/cli.md#025"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "Can a component install extra pip packages at runtime?",
+          "top5": [
+            "pipelines/user-guides/components/notebook-component.md#007",
+            "pipelines/user-guides/components/lightweight-python-components.md#011",
+            "pipelines/user-guides/components/lightweight-python-components.md#013",
+            "pipelines/user-guides/core-functions/build-advanced-pipeline.md#002",
+            "pipelines/user-guides/components/lightweight-python-components.md#021"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 1,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "How do I load a component from a YAML file someone shared with me?",
+          "top5": [
+            "pipelines/user-guides/components/notebook-component.md#008",
+            "pipelines/concepts/component.md#019",
+            "pipelines/legacy-v1/sdk/component-development.md#035",
+            "pipelines/user-guides/components/load-and-share-components.md#005",
+            "pipelines/user-guides/components/load-and-share-components.md#000"
+          ]
+        },
+        {
+          "top1_v1": true,
+          "v1_slots": 4,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "Can I run a Jupyter notebook as a pipeline step?",
+          "top5": [
+            "pipelines/legacy-v1/tutorials/build-pipeline.md#012",
+            "pipelines/legacy-v1/tutorials/build-pipeline.md#014",
+            "pipelines/legacy-v1/tutorials/build-pipeline.md#011",
+            "pipelines/legacy-v1/tutorials/benchmark-examples.md#004",
+            "pipelines/user-guides/components/notebook-component.md#002"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 2,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "How do I compose a pipeline from other pipelines?",
+          "top5": [
+            "pipelines/concepts/pipeline.md#010",
+            "pipelines/legacy-v1/tutorials/api-pipelines.md#010",
+            "pipelines/legacy-v1/tutorials/api-pipelines.md#016",
+            "pipelines/overview.md#003",
+            "pipelines/reference/component-spec.md#026"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 1,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": true,
+          "question": "What base image does a lightweight Python component use by default?",
+          "top5": [
+            "pipelines/user-guides/components/lightweight-python-components.md#019",
+            "pipelines/concepts/component.md#007",
+            "pipelines/user-guides/components/notebook-component.md#006",
+            "pipelines/user-guides/components/lightweight-python-components.md#020",
+            "pipelines/legacy-v1/sdk/output-viewer.md#049"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 2,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "What data types can I use for pipeline parameters?",
+          "top5": [
+            "pipelines/user-guides/core-functions/cli.md#021",
+            "pipelines/legacy-v1/sdk/component-development.md#009",
+            "pipelines/user-guides/data-handling/data-types.md#000",
+            "pipelines/legacy-v1/sdk/static-type-checking.md#006",
+            "pipelines/user-guides/components/compose-components-into-pipelines.md#021"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "What is the difference between an artifact and a parameter?",
+          "top5": [
+            "pipelines/user-guides/data-handling/artifacts.md#031",
+            "pipelines/user-guides/data-handling/artifacts.md#004",
+            "pipelines/user-guides/data-handling/artifacts.md#008",
+            "pipelines/user-guides/data-handling/artifacts.md#013",
+            "pipelines/user-guides/data-handling/parameters.md#000"
+          ]
+        },
+        {
+          "top1_v1": true,
+          "v1_slots": 2,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "How do I log metrics from a component so they show in the UI?",
+          "top5": [
+            "pipelines/legacy-v1/sdk/output-viewer.md#011",
+            "pipelines/user-guides/components/container-components.md#010",
+            "pipelines/interfaces.md#003",
+            "pipelines/legacy-v1/sdk/component-development.md#044",
+            "pipelines/user-guides/integrations/mlflow/overview.md#007"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 1,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "Where are output artifacts stored?",
+          "top5": [
+            "pipelines/concepts/metadata.md#002",
+            "pipelines/user-guides/data-handling/artifacts.md#002",
+            "pipelines/concepts/output-artifact.md#000",
+            "pipelines/legacy-v1/sdk/output-viewer.md#023",
+            "pipelines/user-guides/data-handling/artifacts.md#003"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": true,
+          "question": "How do I change the pipeline root to my own S3 bucket?",
+          "top5": [
+            "pipelines/user-guides/data-handling/pipeline-root.md#005",
+            "pipelines/user-guides/data-handling/pipeline-root.md#002",
+            "pipelines/operator-guides/configure-object-store.md#033",
+            "pipelines/operator-guides/configure-object-store.md#031",
+            "pipelines/user-guides/data-handling/pipeline-root.md#009"
+          ]
+        },
+        {
+          "top1_v1": true,
+          "v1_slots": 3,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "Can I pass a list or dict as a pipeline parameter?",
+          "top5": [
+            "pipelines/legacy-v1/sdk/parameters.md#001",
+            "pipelines/reference/component-spec.md#014",
+            "pipelines/legacy-v1/sdk/python-function-components.md#048",
+            "pipelines/user-guides/data-handling/parameters.md#011",
+            "pipelines/legacy-v1/sdk/parameters.md#002"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "How do I run tasks in parallel with ParallelFor and limit parallelism?",
+          "top5": [
+            "pipelines/user-guides/core-functions/control-flow.md#010",
+            "pipelines/user-guides/core-functions/control-flow.md#012",
+            "pipelines/user-guides/migration.md#061",
+            "pipelines/user-guides/migration.md#062",
+            "pipelines/user-guides/components/compose-components-into-pipelines.md#017"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "How do I collect outputs from a ParallelFor loop?",
+          "top5": [
+            "pipelines/user-guides/core-functions/control-flow.md#012",
+            "pipelines/user-guides/core-functions/control-flow.md#015",
+            "pipelines/user-guides/core-functions/control-flow.md#010",
+            "pipelines/user-guides/migration.md#062",
+            "pipelines/user-guides/data-handling/artifacts.md#025"
+          ]
+        },
+        {
+          "top1_v1": true,
+          "v1_slots": 2,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "How do I run a cleanup step even if the pipeline fails?",
+          "top5": [
+            "pipelines/legacy-v1/tutorials/api-pipelines.md#014",
+            "pipelines/user-guides/core-functions/control-flow.md#024",
+            "pipelines/concepts/pipeline.md#016",
+            "pipelines/legacy-v1/tutorials/api-pipelines.md#012",
+            "pipelines/user-guides/core-functions/control-flow.md#018"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 1,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "How do I set the order of two tasks that don't share data?",
+          "top5": [
+            "pipelines/user-guides/components/compose-components-into-pipelines.md#008",
+            "pipelines/user-guides/core-functions/platform-specific-features.md#010",
+            "pipelines/user-guides/components/compose-components-into-pipelines.md#007",
+            "pipelines/legacy-v1/sdk/dsl-recursion.md#008",
+            "pipelines/reference/component-spec.md#021"
+          ]
+        },
+        {
+          "top1_v1": true,
+          "v1_slots": 3,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "How do I run a pipeline locally without a Kubernetes cluster?",
+          "top5": [
+            "pipelines/legacy-v1/installation/standalone-deployment.md#002",
+            "pipelines/user-guides/core-functions/execute-kfp-pipelines-locally.md#010",
+            "pipelines/legacy-v1/installation/overview.md#004",
+            "pipelines/legacy-v1/installation/overview.md#002",
+            "pipelines/operator-guides/installation/_index.md#010"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 1,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "How do I create an experiment and put runs in it?",
+          "top5": [
+            "pipelines/concepts/experiment.md#000",
+            "pipelines/legacy-v1/overview/quickstart.md#003",
+            "pipelines/interfaces.md#002",
+            "pipelines/concepts/run.md#000",
+            "pipelines/user-guides/integrations/mlflow/overview.md#003"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 1,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "What is the difference between a run and a recurring run?",
+          "top5": [
+            "pipelines/concepts/run-trigger.md#000",
+            "pipelines/concepts/run.md#001",
+            "pipelines/concepts/run.md#000",
+            "pipelines/concepts/experiment.md#000",
+            "pipelines/legacy-v1/tutorials/benchmark-examples.md#007"
+          ]
+        },
+        {
+          "top1_v1": true,
+          "v1_slots": 4,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": true,
+          "question": "How do I upload a pipeline and create a new pipeline version?",
+          "top5": [
+            "pipelines/legacy-v1/tutorials/sdk-examples.md#009",
+            "pipelines/legacy-v1/tutorials/sdk-examples.md#007",
+            "pipelines/legacy-v1/sdk/build-pipeline.md#039",
+            "pipelines/user-guides/core-functions/run-a-pipeline.md#001",
+            "pipelines/legacy-v1/tutorials/api-pipelines.md#012"
+          ]
+        },
+        {
+          "top1_v1": true,
+          "v1_slots": 2,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "How do I authenticate the KFP client in a multi-user Kubeflow deployment?",
+          "top5": [
+            "pipelines/legacy-v1/sdk/python-function-components.md#007",
+            "pipelines/user-guides/core-functions/connect-api.md#002",
+            "pipelines/user-guides/core-functions/connect-api.md#014",
+            "pipelines/legacy-v1/sdk/build-pipeline.md#042",
+            "pipelines/user-guides/core-functions/connect-api.md#001"
+          ]
+        },
+        {
+          "top1_v1": true,
+          "v1_slots": 5,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": true,
+          "question": "How do I pass arguments when creating a run from the Python client?",
+          "top5": [
+            "pipelines/legacy-v1/sdk/build-pipeline.md#043",
+            "pipelines/legacy-v1/sdk/python-function-components.md#008",
+            "pipelines/legacy-v1/sdk/python-function-components.md#048",
+            "pipelines/legacy-v1/sdk/enviroment_variables.md#009",
+            "pipelines/legacy-v1/sdk/component-development.md#010"
+          ]
+        },
+        {
+          "top1_v1": true,
+          "v1_slots": 4,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "Can I trigger a pipeline run from the REST API?",
+          "top5": [
+            "pipelines/legacy-v1/tutorials/api-pipelines.md#012",
+            "pipelines/interfaces.md#005",
+            "pipelines/legacy-v1/tutorials/api-pipelines.md#010",
+            "pipelines/legacy-v1/tutorials/api-pipelines.md#016",
+            "pipelines/legacy-v1/installation/choose-executor.md#021"
+          ]
+        },
+        {
+          "top1_v1": true,
+          "v1_slots": 2,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "How does caching decide if a step can be reused?",
+          "top5": [
+            "pipelines/legacy-v1/overview/caching.md#002",
+            "pipelines/user-guides/core-functions/caching.md#012",
+            "pipelines/legacy-v1/overview/caching.md#017",
+            "pipelines/user-guides/core-functions/caching.md#001",
+            "pipelines/user-guides/core-functions/caching.md#004"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "How do I turn off caching for the whole pipeline at compile time?",
+          "top5": [
+            "pipelines/user-guides/core-functions/caching.md#006",
+            "pipelines/user-guides/core-functions/caching.md#004",
+            "pipelines/user-guides/core-functions/caching.md#008",
+            "pipelines/user-guides/core-functions/caching.md#010",
+            "pipelines/user-guides/core-functions/caching.md#005"
+          ]
+        },
+        {
+          "top1_v1": true,
+          "v1_slots": 2,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "How long are cached results kept?",
+          "top5": [
+            "pipelines/legacy-v1/overview/caching.md#017",
+            "pipelines/user-guides/core-functions/caching.md#012",
+            "pipelines/user-guides/core-functions/caching.md#004",
+            "pipelines/legacy-v1/overview/caching.md#019",
+            "pipelines/user-guides/core-functions/caching.md#008"
+          ]
+        },
+        {
+          "top1_v1": true,
+          "v1_slots": 4,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "How do I request a GPU for a pipeline step?",
+          "top5": [
+            "pipelines/legacy-v1/tutorials/api-pipelines.md#008",
+            "pipelines/legacy-v1/tutorials/api-pipelines.md#010",
+            "pipelines/legacy-v1/tutorials/api-pipelines.md#016",
+            "pipelines/user-guides/migration.md#072",
+            "pipelines/legacy-v1/tutorials/api-pipelines.md#012"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": true,
+          "question": "How do I add a node selector or toleration to a task?",
+          "top5": [
+            "pipelines/user-guides/migration.md#069",
+            "pipelines/user-guides/migration.md#071",
+            "pipelines/user-guides/migration.md#073",
+            "pipelines/user-guides/migration.md#070",
+            "pipelines/concepts/pipeline.md#007"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 2,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "How do I mount a Kubernetes secret as an environment variable in a component?",
+          "top5": [
+            "pipelines/reference/component-spec.md#011",
+            "pipelines/legacy-v1/sdk/enviroment_variables.md#006",
+            "pipelines/operator-guides/server-config.md#008",
+            "pipelines/operator-guides/configure-object-store.md#023",
+            "pipelines/legacy-v1/sdk/enviroment_variables.md#008"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 1,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "How do I create and mount a PVC in a pipeline?",
+          "top5": [
+            "pipelines/user-guides/core-functions/platform-specific-features.md#007",
+            "pipelines/user-guides/core-functions/platform-specific-features.md#005",
+            "pipelines/legacy-v1/sdk/manipulate-resources.md#013",
+            "pipelines/user-guides/core-functions/platform-specific-features.md#010",
+            "pipelines/user-guides/data-handling/artifacts.md#027"
+          ]
+        },
+        {
+          "top1_v1": true,
+          "v1_slots": 4,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "How do I set a timeout for a pipeline step?",
+          "top5": [
+            "pipelines/legacy-v1/tutorials/api-pipelines.md#014",
+            "pipelines/concepts/pipeline.md#016",
+            "pipelines/legacy-v1/tutorials/api-pipelines.md#012",
+            "pipelines/legacy-v1/tutorials/api-pipelines.md#010",
+            "pipelines/legacy-v1/tutorials/api-pipelines.md#016"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "What is IR YAML and why does KFP use it?",
+          "top5": [
+            "pipelines/concepts/ir-yaml.md#000",
+            "pipelines/user-guides/components/load-and-share-components.md#000",
+            "pipelines/user-guides/core-functions/compile-a-pipeline.md#004",
+            "pipelines/user-guides/core-functions/run-a-pipeline.md#011",
+            "pipelines/user-guides/core-functions/cli.md#014"
+          ]
+        },
+        {
+          "top1_v1": true,
+          "v1_slots": 2,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "What is ML Metadata used for in Kubeflow Pipelines?",
+          "top5": [
+            "pipelines/legacy-v1/sdk/build-pipeline.md#002",
+            "pipelines/concepts/metadata.md#001",
+            "pipelines/user-guides/data-handling/artifacts.md#032",
+            "pipelines/legacy-v1/sdk/build-pipeline.md#007",
+            "pipelines/reference/component-spec.md#000"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 1,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "What is a pipeline step versus a component?",
+          "top5": [
+            "pipelines/concepts/step.md#000",
+            "pipelines/concepts/pipeline.md#010",
+            "pipelines/legacy-v1/sdk/component-development.md#004",
+            "pipelines/overview.md#003",
+            "pipelines/user-guides/components/compose-components-into-pipelines.md#018"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 1,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "What interfaces can I use to interact with Kubeflow Pipelines?",
+          "top5": [
+            "pipelines/user-guides/core-functions/connect-api.md#000",
+            "pipelines/legacy-v1/tutorials/api-pipelines.md#018",
+            "pipelines/operator-guides/installation/_index.md#010",
+            "pipelines/reference/kfp-kubernetes.md#000",
+            "pipelines/interfaces.md#005"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 2,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "How do I configure Kubeflow Pipelines to use an external MySQL database?",
+          "top5": [
+            "pipelines/operator-guides/configure-database.md#000",
+            "pipelines/legacy-v1/installation/standalone-deployment.md#002",
+            "pipelines/legacy-v1/tutorials/api-pipelines.md#001",
+            "pipelines/operator-guides/installation/_index.md#010",
+            "pipelines/operator-guides/installation/_index.md#007"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 2,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "How do I configure the object store used by Kubeflow Pipelines?",
+          "top5": [
+            "pipelines/user-guides/data-handling/pipeline-root.md#006",
+            "pipelines/operator-guides/configure-object-store.md#015",
+            "pipelines/operator-guides/configure-object-store.md#000",
+            "pipelines/legacy-v1/tutorials/api-pipelines.md#018",
+            "pipelines/legacy-v1/sdk/component-development.md#003"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 1,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "How does multi-user isolation work in Kubeflow Pipelines?",
+          "top5": [
+            "pipelines/operator-guides/multi-user.md#000",
+            "pipelines/operator-guides/multi-user.md#001",
+            "pipelines/user-guides/core-functions/connect-api.md#019",
+            "pipelines/legacy-v1/installation/overview.md#008",
+            "pipelines/user-guides/core-functions/connect-api.md#001"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "How do I enable the MLflow integration?",
+          "top5": [
+            "pipelines/operator-guides/mlflow-plugin.md#028",
+            "pipelines/user-guides/integrations/mlflow/overview.md#002",
+            "pipelines/user-guides/integrations/mlflow/run-a-pipeline.md#001",
+            "pipelines/operator-guides/mlflow-plugin.md#011",
+            "pipelines/operator-guides/mlflow-plugin.md#013"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 1,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": true,
+          "question": "Which KFP SDK version works with which backend version?",
+          "top5": [
+            "pipelines/reference/version-compatibility.md#000",
+            "pipelines/user-guides/migration.md#059",
+            "pipelines/user-guides/core-functions/cli.md#003",
+            "pipelines/user-guides/migration.md#004",
+            "pipelines/legacy-v1/tutorials/sdk-examples.md#004"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "What changed between KFP v1 and v2 for component outputs?",
+          "top5": [
+            "pipelines/reference/version-compatibility.md#002",
+            "pipelines/user-guides/migration.md#004",
+            "pipelines/reference/version-compatibility.md#001",
+            "pipelines/user-guides/migration.md#060",
+            "pipelines/reference/version-compatibility.md#000"
+          ]
+        },
+        {
+          "top1_v1": true,
+          "v1_slots": 5,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "Do my v1 pipelines still run on a v2 backend?",
+          "top5": [
+            "pipelines/legacy-v1/troubleshooting.md#000",
+            "pipelines/legacy-v1/_index.md#000",
+            "pipelines/legacy-v1/installation/_index.md#000",
+            "pipelines/legacy-v1/installation/compatibility-matrix.md#000",
+            "pipelines/legacy-v1/sdk/_index.md#000"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "What is Kubeflow Trainer?",
+          "top5": [
+            "trainer/overview.md#004",
+            "trainer/overview.md#003",
+            "trainer/website.md#000",
+            "trainer/overview.md#007",
+            "trainer/overview.md#006"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "Which ML frameworks does Kubeflow Trainer support?",
+          "top5": [
+            "trainer/overview.md#004",
+            "trainer/website.md#000",
+            "pipelines/interfaces.md#000",
+            "trainer/overview.md#008",
+            "pipelines/operator-guides/mlflow-plugin.md#000"
+          ]
+        }
+      ],
+      "fix_a": [
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "What is the difference between a lightweight Python component and a containerized Python component?",
+          "top5": [
+            "pipelines/user-guides/components/containerized-python-components.md#001",
+            "pipelines/concepts/component.md#012",
+            "pipelines/user-guides/components/containerized-python-components.md#000",
+            "pipelines/user-guides/core-functions/cli.md#025",
+            "pipelines/user-guides/components/lightweight-python-components.md#009"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "Can a component install extra pip packages at runtime?",
+          "top5": [
+            "pipelines/user-guides/components/notebook-component.md#007",
+            "pipelines/user-guides/components/lightweight-python-components.md#011",
+            "pipelines/user-guides/components/lightweight-python-components.md#013",
+            "pipelines/user-guides/core-functions/build-advanced-pipeline.md#002",
+            "pipelines/user-guides/components/lightweight-python-components.md#021"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "How do I load a component from a YAML file someone shared with me?",
+          "top5": [
+            "pipelines/user-guides/components/notebook-component.md#008",
+            "pipelines/concepts/component.md#019",
+            "pipelines/user-guides/components/load-and-share-components.md#005",
+            "pipelines/user-guides/components/load-and-share-components.md#000",
+            "pipelines/reference/component-spec.md#001"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 3,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "Can I run a Jupyter notebook as a pipeline step?",
+          "top5": [
+            "pipelines/user-guides/components/notebook-component.md#002",
+            "pipelines/legacy-v1/tutorials/build-pipeline.md#012",
+            "pipelines/legacy-v1/tutorials/build-pipeline.md#014",
+            "pipelines/legacy-v1/tutorials/build-pipeline.md#011",
+            "pipelines/interfaces.md#004"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "How do I compose a pipeline from other pipelines?",
+          "top5": [
+            "pipelines/concepts/pipeline.md#010",
+            "pipelines/overview.md#003",
+            "pipelines/reference/component-spec.md#026",
+            "pipelines/user-guides/core-functions/cli.md#016",
+            "pipelines/user-guides/core-functions/cli.md#023"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": true,
+          "question": "What base image does a lightweight Python component use by default?",
+          "top5": [
+            "pipelines/user-guides/components/lightweight-python-components.md#019",
+            "pipelines/concepts/component.md#007",
+            "pipelines/user-guides/components/notebook-component.md#006",
+            "pipelines/user-guides/components/lightweight-python-components.md#020",
+            "pipelines/user-guides/core-functions/cli.md#028"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "What data types can I use for pipeline parameters?",
+          "top5": [
+            "pipelines/user-guides/core-functions/cli.md#021",
+            "pipelines/user-guides/data-handling/data-types.md#000",
+            "pipelines/user-guides/components/compose-components-into-pipelines.md#021",
+            "pipelines/user-guides/components/compose-components-into-pipelines.md#010",
+            "pipelines/user-guides/components/compose-components-into-pipelines.md#006"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "What is the difference between an artifact and a parameter?",
+          "top5": [
+            "pipelines/user-guides/data-handling/artifacts.md#031",
+            "pipelines/user-guides/data-handling/artifacts.md#004",
+            "pipelines/user-guides/data-handling/artifacts.md#008",
+            "pipelines/user-guides/data-handling/artifacts.md#013",
+            "pipelines/user-guides/data-handling/parameters.md#000"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 1,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "How do I log metrics from a component so they show in the UI?",
+          "top5": [
+            "pipelines/user-guides/components/container-components.md#010",
+            "pipelines/interfaces.md#003",
+            "pipelines/user-guides/integrations/mlflow/overview.md#007",
+            "pipelines/legacy-v1/sdk/output-viewer.md#011",
+            "pipelines/user-guides/components/additional-functionality.md#002"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "Where are output artifacts stored?",
+          "top5": [
+            "pipelines/concepts/metadata.md#002",
+            "pipelines/user-guides/data-handling/artifacts.md#002",
+            "pipelines/concepts/output-artifact.md#000",
+            "pipelines/user-guides/data-handling/artifacts.md#003",
+            "pipelines/user-guides/core-functions/build-advanced-pipeline.md#003"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": true,
+          "question": "How do I change the pipeline root to my own S3 bucket?",
+          "top5": [
+            "pipelines/user-guides/data-handling/pipeline-root.md#005",
+            "pipelines/user-guides/data-handling/pipeline-root.md#002",
+            "pipelines/operator-guides/configure-object-store.md#033",
+            "pipelines/operator-guides/configure-object-store.md#031",
+            "pipelines/user-guides/data-handling/pipeline-root.md#009"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "Can I pass a list or dict as a pipeline parameter?",
+          "top5": [
+            "pipelines/reference/component-spec.md#014",
+            "pipelines/user-guides/data-handling/parameters.md#011",
+            "pipelines/user-guides/core-functions/cli.md#021",
+            "pipelines/user-guides/components/container-components.md#017",
+            "pipelines/user-guides/core-functions/compile-a-pipeline.md#009"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "How do I run tasks in parallel with ParallelFor and limit parallelism?",
+          "top5": [
+            "pipelines/user-guides/core-functions/control-flow.md#010",
+            "pipelines/user-guides/core-functions/control-flow.md#012",
+            "pipelines/user-guides/migration.md#061",
+            "pipelines/user-guides/migration.md#062",
+            "pipelines/user-guides/components/compose-components-into-pipelines.md#017"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "How do I collect outputs from a ParallelFor loop?",
+          "top5": [
+            "pipelines/user-guides/core-functions/control-flow.md#012",
+            "pipelines/user-guides/core-functions/control-flow.md#015",
+            "pipelines/user-guides/core-functions/control-flow.md#010",
+            "pipelines/user-guides/migration.md#062",
+            "pipelines/user-guides/data-handling/artifacts.md#025"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 1,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "How do I run a cleanup step even if the pipeline fails?",
+          "top5": [
+            "pipelines/user-guides/core-functions/control-flow.md#024",
+            "pipelines/concepts/pipeline.md#016",
+            "pipelines/user-guides/core-functions/control-flow.md#018",
+            "pipelines/user-guides/core-functions/control-flow.md#020",
+            "pipelines/legacy-v1/tutorials/api-pipelines.md#014"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "How do I set the order of two tasks that don't share data?",
+          "top5": [
+            "pipelines/user-guides/components/compose-components-into-pipelines.md#008",
+            "pipelines/user-guides/core-functions/platform-specific-features.md#010",
+            "pipelines/user-guides/components/compose-components-into-pipelines.md#007",
+            "pipelines/reference/component-spec.md#021",
+            "pipelines/user-guides/core-functions/control-flow.md#026"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 1,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "How do I run a pipeline locally without a Kubernetes cluster?",
+          "top5": [
+            "pipelines/user-guides/core-functions/execute-kfp-pipelines-locally.md#010",
+            "pipelines/operator-guides/installation/_index.md#010",
+            "pipelines/operator-guides/multi-user.md#003",
+            "pipelines/operator-guides/installation/_index.md#003",
+            "pipelines/legacy-v1/installation/standalone-deployment.md#002"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 1,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "How do I create an experiment and put runs in it?",
+          "top5": [
+            "pipelines/concepts/experiment.md#000",
+            "pipelines/interfaces.md#002",
+            "pipelines/concepts/run.md#000",
+            "pipelines/legacy-v1/overview/quickstart.md#003",
+            "pipelines/user-guides/integrations/mlflow/overview.md#003"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "What is the difference between a run and a recurring run?",
+          "top5": [
+            "pipelines/concepts/run-trigger.md#000",
+            "pipelines/concepts/run.md#001",
+            "pipelines/concepts/run.md#000",
+            "pipelines/concepts/experiment.md#000",
+            "pipelines/user-guides/integrations/mlflow/overview.md#003"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 3,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": true,
+          "question": "How do I upload a pipeline and create a new pipeline version?",
+          "top5": [
+            "pipelines/user-guides/core-functions/run-a-pipeline.md#001",
+            "pipelines/legacy-v1/tutorials/sdk-examples.md#009",
+            "pipelines/legacy-v1/tutorials/sdk-examples.md#007",
+            "pipelines/concepts/ir-yaml.md#006",
+            "pipelines/legacy-v1/sdk/build-pipeline.md#039"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "How do I authenticate the KFP client in a multi-user Kubeflow deployment?",
+          "top5": [
+            "pipelines/user-guides/core-functions/connect-api.md#002",
+            "pipelines/user-guides/core-functions/connect-api.md#014",
+            "pipelines/user-guides/core-functions/connect-api.md#001",
+            "pipelines/user-guides/core-functions/connect-api.md#016",
+            "pipelines/user-guides/core-functions/connect-api.md#025"
+          ]
+        },
+        {
+          "top1_v1": true,
+          "v1_slots": 4,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": true,
+          "question": "How do I pass arguments when creating a run from the Python client?",
+          "top5": [
+            "pipelines/legacy-v1/sdk/build-pipeline.md#043",
+            "pipelines/legacy-v1/sdk/python-function-components.md#008",
+            "pipelines/legacy-v1/sdk/python-function-components.md#048",
+            "pipelines/legacy-v1/sdk/enviroment_variables.md#009",
+            "pipelines/concepts/component.md#014"
+          ]
+        },
+        {
+          "top1_v1": true,
+          "v1_slots": 1,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "Can I trigger a pipeline run from the REST API?",
+          "top5": [
+            "pipelines/legacy-v1/tutorials/api-pipelines.md#012",
+            "pipelines/interfaces.md#005",
+            "pipelines/reference/api/kubeflow-pipeline-api-spec.md#003",
+            "pipelines/getting-started.md#008",
+            "pipelines/interfaces.md#002"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 1,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "How does caching decide if a step can be reused?",
+          "top5": [
+            "pipelines/user-guides/core-functions/caching.md#012",
+            "pipelines/user-guides/core-functions/caching.md#001",
+            "pipelines/user-guides/core-functions/caching.md#004",
+            "pipelines/legacy-v1/overview/caching.md#002",
+            "pipelines/user-guides/core-functions/caching.md#008"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "How do I turn off caching for the whole pipeline at compile time?",
+          "top5": [
+            "pipelines/user-guides/core-functions/caching.md#006",
+            "pipelines/user-guides/core-functions/caching.md#004",
+            "pipelines/user-guides/core-functions/caching.md#008",
+            "pipelines/user-guides/core-functions/caching.md#010",
+            "pipelines/user-guides/core-functions/caching.md#005"
+          ]
+        },
+        {
+          "top1_v1": true,
+          "v1_slots": 1,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "How long are cached results kept?",
+          "top5": [
+            "pipelines/legacy-v1/overview/caching.md#017",
+            "pipelines/user-guides/core-functions/caching.md#012",
+            "pipelines/user-guides/core-functions/caching.md#004",
+            "pipelines/user-guides/core-functions/caching.md#008",
+            "pipelines/user-guides/core-functions/caching.md#001"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": true,
+          "question": "How do I request a GPU for a pipeline step?",
+          "top5": [
+            "pipelines/user-guides/migration.md#072",
+            "pipelines/user-guides/migration.md#070",
+            "pipelines/user-guides/integrations/mlflow/run-a-pipeline.md#004",
+            "pipelines/overview.md#003",
+            "pipelines/user-guides/integrations/mlflow/pipeline-structure-in-mlflow.md#005"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": true,
+          "question": "How do I add a node selector or toleration to a task?",
+          "top5": [
+            "pipelines/user-guides/migration.md#069",
+            "pipelines/user-guides/migration.md#071",
+            "pipelines/user-guides/migration.md#073",
+            "pipelines/user-guides/migration.md#070",
+            "pipelines/concepts/pipeline.md#007"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "How do I mount a Kubernetes secret as an environment variable in a component?",
+          "top5": [
+            "pipelines/reference/component-spec.md#011",
+            "pipelines/operator-guides/server-config.md#008",
+            "pipelines/operator-guides/configure-object-store.md#023",
+            "pipelines/operator-guides/configure-object-store.md#006",
+            "pipelines/user-guides/core-functions/connect-api.md#005"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 1,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "How do I create and mount a PVC in a pipeline?",
+          "top5": [
+            "pipelines/user-guides/core-functions/platform-specific-features.md#007",
+            "pipelines/user-guides/core-functions/platform-specific-features.md#005",
+            "pipelines/user-guides/core-functions/platform-specific-features.md#010",
+            "pipelines/user-guides/data-handling/artifacts.md#027",
+            "pipelines/legacy-v1/sdk/manipulate-resources.md#013"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 1,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "How do I set a timeout for a pipeline step?",
+          "top5": [
+            "pipelines/concepts/pipeline.md#016",
+            "pipelines/legacy-v1/tutorials/api-pipelines.md#014",
+            "pipelines/operator-guides/installation/_index.md#004",
+            "pipelines/user-guides/core-functions/control-flow.md#022",
+            "pipelines/interfaces.md#002"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "What is IR YAML and why does KFP use it?",
+          "top5": [
+            "pipelines/concepts/ir-yaml.md#000",
+            "pipelines/user-guides/components/load-and-share-components.md#000",
+            "pipelines/user-guides/core-functions/compile-a-pipeline.md#004",
+            "pipelines/user-guides/core-functions/run-a-pipeline.md#011",
+            "pipelines/user-guides/core-functions/cli.md#014"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "What is ML Metadata used for in Kubeflow Pipelines?",
+          "top5": [
+            "pipelines/concepts/metadata.md#001",
+            "pipelines/user-guides/data-handling/artifacts.md#032",
+            "pipelines/reference/component-spec.md#000",
+            "pipelines/concepts/pipeline.md#002",
+            "pipelines/user-guides/data-handling/data-types.md#001"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "What is a pipeline step versus a component?",
+          "top5": [
+            "pipelines/concepts/step.md#000",
+            "pipelines/concepts/pipeline.md#010",
+            "pipelines/overview.md#003",
+            "pipelines/user-guides/components/compose-components-into-pipelines.md#018",
+            "pipelines/concepts/component.md#000"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "What interfaces can I use to interact with Kubeflow Pipelines?",
+          "top5": [
+            "pipelines/user-guides/core-functions/connect-api.md#000",
+            "pipelines/operator-guides/installation/_index.md#010",
+            "pipelines/reference/kfp-kubernetes.md#000",
+            "pipelines/interfaces.md#005",
+            "pipelines/interfaces.md#000"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "How do I configure Kubeflow Pipelines to use an external MySQL database?",
+          "top5": [
+            "pipelines/operator-guides/configure-database.md#000",
+            "pipelines/operator-guides/installation/_index.md#010",
+            "pipelines/operator-guides/installation/_index.md#007",
+            "pipelines/operator-guides/server-config.md#000",
+            "pipelines/operator-guides/installation/_index.md#003"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": true,
+          "question": "How do I configure the object store used by Kubeflow Pipelines?",
+          "top5": [
+            "pipelines/user-guides/data-handling/pipeline-root.md#006",
+            "pipelines/operator-guides/configure-object-store.md#015",
+            "pipelines/operator-guides/configure-object-store.md#000",
+            "pipelines/operator-guides/configure-object-store.md#006",
+            "pipelines/operator-guides/configure-object-store.md#012"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "How does multi-user isolation work in Kubeflow Pipelines?",
+          "top5": [
+            "pipelines/operator-guides/multi-user.md#000",
+            "pipelines/operator-guides/multi-user.md#001",
+            "pipelines/user-guides/core-functions/connect-api.md#019",
+            "pipelines/user-guides/core-functions/connect-api.md#001",
+            "pipelines/operator-guides/installation/_index.md#002"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "How do I enable the MLflow integration?",
+          "top5": [
+            "pipelines/operator-guides/mlflow-plugin.md#028",
+            "pipelines/user-guides/integrations/mlflow/overview.md#002",
+            "pipelines/user-guides/integrations/mlflow/run-a-pipeline.md#001",
+            "pipelines/operator-guides/mlflow-plugin.md#011",
+            "pipelines/operator-guides/mlflow-plugin.md#013"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": true,
+          "question": "Which KFP SDK version works with which backend version?",
+          "top5": [
+            "pipelines/reference/version-compatibility.md#000",
+            "pipelines/user-guides/migration.md#059",
+            "pipelines/user-guides/core-functions/cli.md#003",
+            "pipelines/user-guides/migration.md#004",
+            "pipelines/reference/version-compatibility.md#002"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "What changed between KFP v1 and v2 for component outputs?",
+          "top5": [
+            "pipelines/reference/version-compatibility.md#002",
+            "pipelines/user-guides/migration.md#004",
+            "pipelines/reference/version-compatibility.md#001",
+            "pipelines/user-guides/migration.md#060",
+            "pipelines/reference/version-compatibility.md#000"
+          ]
+        },
+        {
+          "top1_v1": true,
+          "v1_slots": 5,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "Do my v1 pipelines still run on a v2 backend?",
+          "top5": [
+            "pipelines/legacy-v1/troubleshooting.md#000",
+            "pipelines/legacy-v1/_index.md#000",
+            "pipelines/legacy-v1/installation/_index.md#000",
+            "pipelines/legacy-v1/installation/compatibility-matrix.md#000",
+            "pipelines/legacy-v1/overview/_index.md#000"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "What is Kubeflow Trainer?",
+          "top5": [
+            "trainer/overview.md#004",
+            "trainer/overview.md#003",
+            "trainer/website.md#000",
+            "trainer/overview.md#007",
+            "trainer/overview.md#006"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "Which ML frameworks does Kubeflow Trainer support?",
+          "top5": [
+            "trainer/overview.md#004",
+            "trainer/website.md#000",
+            "pipelines/interfaces.md#000",
+            "trainer/overview.md#008",
+            "pipelines/operator-guides/mlflow-plugin.md#000"
+          ]
+        }
+      ],
+      "fix_a_hard": [
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "What is the difference between a lightweight Python component and a containerized Python component?",
+          "top5": [
+            "pipelines/user-guides/components/containerized-python-components.md#001",
+            "pipelines/concepts/component.md#012",
+            "pipelines/user-guides/components/containerized-python-components.md#000",
+            "pipelines/user-guides/core-functions/cli.md#025",
+            "pipelines/user-guides/components/lightweight-python-components.md#009"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "Can a component install extra pip packages at runtime?",
+          "top5": [
+            "pipelines/user-guides/components/notebook-component.md#007",
+            "pipelines/user-guides/components/lightweight-python-components.md#011",
+            "pipelines/user-guides/components/lightweight-python-components.md#013",
+            "pipelines/user-guides/core-functions/build-advanced-pipeline.md#002",
+            "pipelines/user-guides/components/lightweight-python-components.md#021"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "How do I load a component from a YAML file someone shared with me?",
+          "top5": [
+            "pipelines/user-guides/components/notebook-component.md#008",
+            "pipelines/concepts/component.md#019",
+            "pipelines/user-guides/components/load-and-share-components.md#005",
+            "pipelines/user-guides/components/load-and-share-components.md#000",
+            "pipelines/reference/component-spec.md#001"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 3,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "Can I run a Jupyter notebook as a pipeline step?",
+          "top5": [
+            "pipelines/user-guides/components/notebook-component.md#002",
+            "pipelines/interfaces.md#004",
+            "pipelines/concepts/pipeline.md#013"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "How do I compose a pipeline from other pipelines?",
+          "top5": [
+            "pipelines/concepts/pipeline.md#010",
+            "pipelines/overview.md#003",
+            "pipelines/reference/component-spec.md#026",
+            "pipelines/user-guides/core-functions/cli.md#016",
+            "pipelines/user-guides/core-functions/cli.md#023"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": true,
+          "question": "What base image does a lightweight Python component use by default?",
+          "top5": [
+            "pipelines/user-guides/components/lightweight-python-components.md#019",
+            "pipelines/concepts/component.md#007",
+            "pipelines/user-guides/components/notebook-component.md#006",
+            "pipelines/user-guides/components/lightweight-python-components.md#020",
+            "pipelines/user-guides/core-functions/cli.md#028"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "What data types can I use for pipeline parameters?",
+          "top5": [
+            "pipelines/user-guides/core-functions/cli.md#021",
+            "pipelines/user-guides/data-handling/data-types.md#000",
+            "pipelines/user-guides/components/compose-components-into-pipelines.md#021",
+            "pipelines/user-guides/components/compose-components-into-pipelines.md#010",
+            "pipelines/user-guides/components/compose-components-into-pipelines.md#006"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "What is the difference between an artifact and a parameter?",
+          "top5": [
+            "pipelines/user-guides/data-handling/artifacts.md#031",
+            "pipelines/user-guides/data-handling/artifacts.md#004",
+            "pipelines/user-guides/data-handling/artifacts.md#008",
+            "pipelines/user-guides/data-handling/artifacts.md#013",
+            "pipelines/user-guides/data-handling/parameters.md#000"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "How do I log metrics from a component so they show in the UI?",
+          "top5": [
+            "pipelines/user-guides/components/container-components.md#010",
+            "pipelines/interfaces.md#003",
+            "pipelines/user-guides/integrations/mlflow/overview.md#007",
+            "pipelines/user-guides/components/additional-functionality.md#002",
+            "pipelines/user-guides/components/container-components.md#005"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "Where are output artifacts stored?",
+          "top5": [
+            "pipelines/concepts/metadata.md#002",
+            "pipelines/user-guides/data-handling/artifacts.md#002",
+            "pipelines/concepts/output-artifact.md#000",
+            "pipelines/user-guides/data-handling/artifacts.md#003",
+            "pipelines/user-guides/core-functions/build-advanced-pipeline.md#003"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": true,
+          "question": "How do I change the pipeline root to my own S3 bucket?",
+          "top5": [
+            "pipelines/user-guides/data-handling/pipeline-root.md#005",
+            "pipelines/user-guides/data-handling/pipeline-root.md#002",
+            "pipelines/operator-guides/configure-object-store.md#033",
+            "pipelines/operator-guides/configure-object-store.md#031",
+            "pipelines/user-guides/data-handling/pipeline-root.md#009"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "Can I pass a list or dict as a pipeline parameter?",
+          "top5": [
+            "pipelines/reference/component-spec.md#014",
+            "pipelines/user-guides/data-handling/parameters.md#011",
+            "pipelines/user-guides/core-functions/cli.md#021",
+            "pipelines/user-guides/components/container-components.md#017",
+            "pipelines/user-guides/core-functions/compile-a-pipeline.md#009"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "How do I run tasks in parallel with ParallelFor and limit parallelism?",
+          "top5": [
+            "pipelines/user-guides/core-functions/control-flow.md#010",
+            "pipelines/user-guides/core-functions/control-flow.md#012",
+            "pipelines/user-guides/migration.md#061",
+            "pipelines/user-guides/migration.md#062",
+            "pipelines/user-guides/components/compose-components-into-pipelines.md#017"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "How do I collect outputs from a ParallelFor loop?",
+          "top5": [
+            "pipelines/user-guides/core-functions/control-flow.md#012",
+            "pipelines/user-guides/core-functions/control-flow.md#015",
+            "pipelines/user-guides/core-functions/control-flow.md#010",
+            "pipelines/user-guides/migration.md#062",
+            "pipelines/user-guides/data-handling/artifacts.md#025"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "How do I run a cleanup step even if the pipeline fails?",
+          "top5": [
+            "pipelines/user-guides/core-functions/control-flow.md#024",
+            "pipelines/concepts/pipeline.md#016",
+            "pipelines/user-guides/core-functions/control-flow.md#018",
+            "pipelines/user-guides/core-functions/control-flow.md#020",
+            "pipelines/user-guides/core-functions/control-flow.md#019"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "How do I set the order of two tasks that don't share data?",
+          "top5": [
+            "pipelines/user-guides/components/compose-components-into-pipelines.md#008",
+            "pipelines/user-guides/core-functions/platform-specific-features.md#010",
+            "pipelines/user-guides/components/compose-components-into-pipelines.md#007",
+            "pipelines/reference/component-spec.md#021",
+            "pipelines/user-guides/core-functions/control-flow.md#026"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "How do I run a pipeline locally without a Kubernetes cluster?",
+          "top5": [
+            "pipelines/user-guides/core-functions/execute-kfp-pipelines-locally.md#010",
+            "pipelines/operator-guides/installation/_index.md#010",
+            "pipelines/operator-guides/multi-user.md#003",
+            "pipelines/operator-guides/installation/_index.md#003",
+            "pipelines/user-guides/data-handling/pipeline-root.md#001"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "How do I create an experiment and put runs in it?",
+          "top5": [
+            "pipelines/concepts/experiment.md#000",
+            "pipelines/interfaces.md#002",
+            "pipelines/concepts/run.md#000",
+            "pipelines/user-guides/integrations/mlflow/overview.md#003",
+            "pipelines/operator-guides/mlflow-plugin.md#009"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "What is the difference between a run and a recurring run?",
+          "top5": [
+            "pipelines/concepts/run-trigger.md#000",
+            "pipelines/concepts/run.md#001",
+            "pipelines/concepts/run.md#000",
+            "pipelines/concepts/experiment.md#000",
+            "pipelines/user-guides/integrations/mlflow/overview.md#003"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 2,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "How do I upload a pipeline and create a new pipeline version?",
+          "top5": [
+            "pipelines/user-guides/core-functions/run-a-pipeline.md#001",
+            "pipelines/concepts/ir-yaml.md#006"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "How do I authenticate the KFP client in a multi-user Kubeflow deployment?",
+          "top5": [
+            "pipelines/user-guides/core-functions/connect-api.md#002",
+            "pipelines/user-guides/core-functions/connect-api.md#014",
+            "pipelines/user-guides/core-functions/connect-api.md#001",
+            "pipelines/user-guides/core-functions/connect-api.md#016",
+            "pipelines/user-guides/core-functions/connect-api.md#025"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "How do I pass arguments when creating a run from the Python client?",
+          "top5": [
+            "pipelines/concepts/component.md#014",
+            "pipelines/concepts/component.md#013",
+            "pipelines/user-guides/core-functions/run-a-pipeline.md#007",
+            "pipelines/user-guides/core-functions/execute-kfp-pipelines-locally.md#015",
+            "pipelines/reference/component-spec.md#027"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "Can I trigger a pipeline run from the REST API?",
+          "top5": [
+            "pipelines/interfaces.md#005",
+            "pipelines/reference/api/kubeflow-pipeline-api-spec.md#003",
+            "pipelines/getting-started.md#008",
+            "pipelines/interfaces.md#002",
+            "pipelines/user-guides/core-functions/cli.md#021"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "How does caching decide if a step can be reused?",
+          "top5": [
+            "pipelines/user-guides/core-functions/caching.md#012",
+            "pipelines/user-guides/core-functions/caching.md#001",
+            "pipelines/user-guides/core-functions/caching.md#004",
+            "pipelines/user-guides/core-functions/caching.md#008",
+            "pipelines/user-guides/integrations/mlflow/overview.md#010"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "How do I turn off caching for the whole pipeline at compile time?",
+          "top5": [
+            "pipelines/user-guides/core-functions/caching.md#006",
+            "pipelines/user-guides/core-functions/caching.md#004",
+            "pipelines/user-guides/core-functions/caching.md#008",
+            "pipelines/user-guides/core-functions/caching.md#010",
+            "pipelines/user-guides/core-functions/caching.md#005"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "How long are cached results kept?",
+          "top5": [
+            "pipelines/user-guides/core-functions/caching.md#012",
+            "pipelines/user-guides/core-functions/caching.md#004",
+            "pipelines/user-guides/core-functions/caching.md#008",
+            "pipelines/user-guides/core-functions/caching.md#001",
+            "pipelines/user-guides/core-functions/caching.md#006"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": true,
+          "question": "How do I request a GPU for a pipeline step?",
+          "top5": [
+            "pipelines/user-guides/migration.md#072",
+            "pipelines/user-guides/migration.md#070",
+            "pipelines/user-guides/integrations/mlflow/run-a-pipeline.md#004",
+            "pipelines/overview.md#003",
+            "pipelines/user-guides/integrations/mlflow/pipeline-structure-in-mlflow.md#005"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": true,
+          "question": "How do I add a node selector or toleration to a task?",
+          "top5": [
+            "pipelines/user-guides/migration.md#069",
+            "pipelines/user-guides/migration.md#071",
+            "pipelines/user-guides/migration.md#073",
+            "pipelines/user-guides/migration.md#070",
+            "pipelines/concepts/pipeline.md#007"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "How do I mount a Kubernetes secret as an environment variable in a component?",
+          "top5": [
+            "pipelines/reference/component-spec.md#011",
+            "pipelines/operator-guides/server-config.md#008",
+            "pipelines/operator-guides/configure-object-store.md#023",
+            "pipelines/operator-guides/configure-object-store.md#006",
+            "pipelines/user-guides/core-functions/connect-api.md#005"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "How do I create and mount a PVC in a pipeline?",
+          "top5": [
+            "pipelines/user-guides/core-functions/platform-specific-features.md#007",
+            "pipelines/user-guides/core-functions/platform-specific-features.md#005",
+            "pipelines/user-guides/core-functions/platform-specific-features.md#010",
+            "pipelines/user-guides/data-handling/artifacts.md#027",
+            "pipelines/concepts/pipeline.md#010"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": true,
+          "question": "How do I set a timeout for a pipeline step?",
+          "top5": [
+            "pipelines/concepts/pipeline.md#016",
+            "pipelines/operator-guides/installation/_index.md#004",
+            "pipelines/user-guides/core-functions/control-flow.md#022",
+            "pipelines/interfaces.md#002",
+            "pipelines/operator-guides/installation/_index.md#001"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "What is IR YAML and why does KFP use it?",
+          "top5": [
+            "pipelines/concepts/ir-yaml.md#000",
+            "pipelines/user-guides/components/load-and-share-components.md#000",
+            "pipelines/user-guides/core-functions/compile-a-pipeline.md#004",
+            "pipelines/user-guides/core-functions/run-a-pipeline.md#011",
+            "pipelines/user-guides/core-functions/cli.md#014"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "What is ML Metadata used for in Kubeflow Pipelines?",
+          "top5": [
+            "pipelines/concepts/metadata.md#001",
+            "pipelines/user-guides/data-handling/artifacts.md#032",
+            "pipelines/reference/component-spec.md#000",
+            "pipelines/concepts/pipeline.md#002",
+            "pipelines/user-guides/data-handling/data-types.md#001"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "What is a pipeline step versus a component?",
+          "top5": [
+            "pipelines/concepts/step.md#000",
+            "pipelines/concepts/pipeline.md#010",
+            "pipelines/overview.md#003",
+            "pipelines/user-guides/components/compose-components-into-pipelines.md#018",
+            "pipelines/concepts/component.md#000"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "What interfaces can I use to interact with Kubeflow Pipelines?",
+          "top5": [
+            "pipelines/user-guides/core-functions/connect-api.md#000",
+            "pipelines/operator-guides/installation/_index.md#010",
+            "pipelines/reference/kfp-kubernetes.md#000",
+            "pipelines/interfaces.md#005",
+            "pipelines/interfaces.md#000"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "How do I configure Kubeflow Pipelines to use an external MySQL database?",
+          "top5": [
+            "pipelines/operator-guides/configure-database.md#000",
+            "pipelines/operator-guides/installation/_index.md#010",
+            "pipelines/operator-guides/installation/_index.md#007",
+            "pipelines/operator-guides/server-config.md#000",
+            "pipelines/operator-guides/installation/_index.md#003"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": true,
+          "question": "How do I configure the object store used by Kubeflow Pipelines?",
+          "top5": [
+            "pipelines/user-guides/data-handling/pipeline-root.md#006",
+            "pipelines/operator-guides/configure-object-store.md#015",
+            "pipelines/operator-guides/configure-object-store.md#000",
+            "pipelines/operator-guides/configure-object-store.md#006",
+            "pipelines/operator-guides/configure-object-store.md#012"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "How does multi-user isolation work in Kubeflow Pipelines?",
+          "top5": [
+            "pipelines/operator-guides/multi-user.md#000",
+            "pipelines/operator-guides/multi-user.md#001",
+            "pipelines/user-guides/core-functions/connect-api.md#019",
+            "pipelines/user-guides/core-functions/connect-api.md#001",
+            "pipelines/operator-guides/installation/_index.md#002"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": true,
+          "has_code": false,
+          "question": "How do I enable the MLflow integration?",
+          "top5": [
+            "pipelines/operator-guides/mlflow-plugin.md#028",
+            "pipelines/user-guides/integrations/mlflow/overview.md#002",
+            "pipelines/user-guides/integrations/mlflow/run-a-pipeline.md#001",
+            "pipelines/operator-guides/mlflow-plugin.md#011",
+            "pipelines/operator-guides/mlflow-plugin.md#013"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": true,
+          "question": "Which KFP SDK version works with which backend version?",
+          "top5": [
+            "pipelines/reference/version-compatibility.md#000",
+            "pipelines/user-guides/migration.md#059",
+            "pipelines/user-guides/core-functions/cli.md#003",
+            "pipelines/user-guides/migration.md#004",
+            "pipelines/reference/version-compatibility.md#002"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "What changed between KFP v1 and v2 for component outputs?",
+          "top5": [
+            "pipelines/reference/version-compatibility.md#002",
+            "pipelines/user-guides/migration.md#004",
+            "pipelines/reference/version-compatibility.md#001",
+            "pipelines/user-guides/migration.md#060",
+            "pipelines/reference/version-compatibility.md#000"
+          ]
+        },
+        {
+          "top1_v1": true,
+          "v1_slots": 5,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "Do my v1 pipelines still run on a v2 backend?",
+          "top5": [
+            "pipelines/legacy-v1/troubleshooting.md#000",
+            "pipelines/legacy-v1/_index.md#000",
+            "pipelines/legacy-v1/installation/_index.md#000",
+            "pipelines/legacy-v1/installation/compatibility-matrix.md#000",
+            "pipelines/legacy-v1/overview/_index.md#000"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "What is Kubeflow Trainer?",
+          "top5": [
+            "trainer/overview.md#004",
+            "trainer/overview.md#003",
+            "trainer/website.md#000",
+            "trainer/overview.md#007",
+            "trainer/overview.md#006"
+          ]
+        },
+        {
+          "top1_v1": false,
+          "v1_slots": 0,
+          "slots": 5,
+          "orphan_lead_in": false,
+          "has_code": false,
+          "question": "Which ML frameworks does Kubeflow Trainer support?",
+          "top5": [
+            "trainer/overview.md#004",
+            "trainer/website.md#000",
+            "pipelines/interfaces.md#000",
+            "trainer/overview.md#008",
+            "pipelines/operator-guides/mlflow-plugin.md#000"
+          ]
+        }
+      ]
+    },
+    "probe": [
+      {
+        "id": "p01",
+        "question": "How do I log a confusion matrix so it shows up in the Pipelines UI?",
+        "baseline": {
+          "hit": true,
+          "top5": [
+            "pipelines/legacy-v1/sdk/output-viewer.md#005",
+            "pipelines/legacy-v1/sdk/output-viewer.md#031",
+            "pipelines/legacy-v1/sdk/output-viewer.md#007",
+            "pipelines/legacy-v1/sdk/output-viewer.md#002",
+            "pipelines/getting-started.md#008"
+          ]
+        },
+        "fix_a": {
+          "hit": true,
+          "top5": [
+            "pipelines/legacy-v1/sdk/output-viewer.md#005",
+            "pipelines/getting-started.md#008",
+            "pipelines/user-guides/components/container-components.md#005",
+            "pipelines/legacy-v1/sdk/output-viewer.md#031",
+            "pipelines/user-guides/integrations/mlflow/run-a-pipeline.md#005"
+          ]
+        },
+        "fix_a_hard": {
+          "hit": false,
+          "top5": [
+            "pipelines/getting-started.md#008",
+            "pipelines/user-guides/components/container-components.md#005",
+            "pipelines/user-guides/integrations/mlflow/run-a-pipeline.md#005",
+            "pipelines/user-guides/data-handling/parameters.md#011",
+            "pipelines/reference/component-spec.md#026"
+          ]
+        }
+      },
+      {
+        "id": "p02",
+        "question": "How can I show an ROC curve for my model in the run page?",
+        "baseline": {
+          "hit": true,
+          "top5": [
+            "pipelines/legacy-v1/sdk/output-viewer.md#010",
+            "pipelines/legacy-v1/sdk/output-viewer.md#037",
+            "pipelines/legacy-v1/sdk/output-viewer.md#008",
+            "pipelines/legacy-v1/sdk/output-viewer.md#035",
+            "pipelines/legacy-v1/sdk/output-viewer.md#036"
+          ]
+        },
+        "fix_a": {
+          "hit": true,
+          "top5": [
+            "pipelines/legacy-v1/sdk/output-viewer.md#010",
+            "pipelines/legacy-v1/sdk/output-viewer.md#037",
+            "pipelines/legacy-v1/sdk/output-viewer.md#008",
+            "pipelines/legacy-v1/sdk/output-viewer.md#035",
+            "pipelines/user-guides/integrations/mlflow/overview.md#007"
+          ]
+        },
+        "fix_a_hard": {
+          "hit": false,
+          "top5": [
+            "pipelines/user-guides/integrations/mlflow/overview.md#007",
+            "pipelines/user-guides/components/notebook-component.md#001",
+            "pipelines/user-guides/components/notebook-component.md#010",
+            "pipelines/user-guides/core-functions/run-a-pipeline.md#002",
+            "pipelines/concepts/pipeline-root.md#009"
+          ]
+        }
+      },
+      {
+        "id": "p03",
+        "question": "How do I write a recursive pipeline with graph_component?",
+        "baseline": {
+          "hit": true,
+          "top5": [
+            "pipelines/legacy-v1/sdk/dsl-recursion.md#003",
+            "pipelines/legacy-v1/sdk/dsl-recursion.md#008",
+            "pipelines/legacy-v1/sdk/dsl-recursion.md#006",
+            "pipelines/legacy-v1/sdk/dsl-recursion.md#002",
+            "pipelines/legacy-v1/sdk/dsl-recursion.md#010"
+          ]
+        },
+        "fix_a": {
+          "hit": true,
+          "top5": [
+            "pipelines/legacy-v1/sdk/dsl-recursion.md#003",
+            "pipelines/legacy-v1/sdk/dsl-recursion.md#008",
+            "pipelines/legacy-v1/sdk/dsl-recursion.md#006",
+            "pipelines/legacy-v1/sdk/dsl-recursion.md#002",
+            "pipelines/user-guides/migration.md#077"
+          ]
+        },
+        "fix_a_hard": {
+          "hit": false,
+          "top5": [
+            "pipelines/user-guides/migration.md#077",
+            "pipelines/concepts/pipeline.md#010",
+            "pipelines/user-guides/migration.md#012",
+            "pipelines/concepts/pipeline.md#015",
+            "pipelines/user-guides/components/containerized-python-components.md#017"
+          ]
+        }
+      },
+      {
+        "id": "p04",
+        "question": "How do I switch my Pipelines cluster to the emissary executor?",
+        "baseline": {
+          "hit": true,
+          "top5": [
+            "pipelines/legacy-v1/installation/choose-executor.md#023",
+            "pipelines/legacy-v1/installation/choose-executor.md#010",
+            "pipelines/legacy-v1/installation/choose-executor.md#006",
+            "pipelines/legacy-v1/installation/choose-executor.md#012",
+            "pipelines/legacy-v1/installation/choose-executor.md#014"
+          ]
+        },
+        "fix_a": {
+          "hit": true,
+          "top5": [
+            "pipelines/legacy-v1/installation/choose-executor.md#023",
+            "pipelines/legacy-v1/installation/choose-executor.md#010",
+            "pipelines/legacy-v1/installation/choose-executor.md#006",
+            "pipelines/legacy-v1/installation/choose-executor.md#012",
+            "pipelines/legacy-v1/installation/choose-executor.md#014"
+          ]
+        },
+        "fix_a_hard": {
+          "hit": false,
+          "top5": []
+        }
+      },
+      {
+        "id": "p05",
+        "question": "How do I take a volume snapshot from inside a pipeline?",
+        "baseline": {
+          "hit": true,
+          "top5": [
+            "pipelines/legacy-v1/sdk/manipulate-resources.md#022",
+            "pipelines/legacy-v1/sdk/manipulate-resources.md#019",
+            "pipelines/legacy-v1/sdk/manipulate-resources.md#023",
+            "pipelines/legacy-v1/sdk/manipulate-resources.md#018",
+            "pipelines/legacy-v1/sdk/manipulate-resources.md#013"
+          ]
+        },
+        "fix_a": {
+          "hit": true,
+          "top5": [
+            "pipelines/legacy-v1/sdk/manipulate-resources.md#022",
+            "pipelines/legacy-v1/sdk/manipulate-resources.md#019",
+            "pipelines/legacy-v1/sdk/manipulate-resources.md#023",
+            "pipelines/user-guides/integrations/mlflow/pipeline-structure-in-mlflow.md#005",
+            "pipelines/user-guides/integrations/mlflow/pipeline-structure-in-mlflow.md#008"
+          ]
+        },
+        "fix_a_hard": {
+          "hit": false,
+          "top5": [
+            "pipelines/user-guides/integrations/mlflow/pipeline-structure-in-mlflow.md#005",
+            "pipelines/user-guides/integrations/mlflow/pipeline-structure-in-mlflow.md#008",
+            "pipelines/user-guides/integrations/mlflow/run-a-pipeline.md#005"
+          ]
+        }
+      },
+      {
+        "id": "p06",
+        "question": "How do I start a TensorBoard for the output of a pipeline step?",
+        "baseline": {
+          "hit": true,
+          "top5": [
+            "pipelines/legacy-v1/sdk/python-function-components.md#042",
+            "pipelines/legacy-v1/sdk/output-viewer.md#042",
+            "pipelines/legacy-v1/sdk/output-viewer.md#050",
+            "pipelines/reference/component-spec.md#026",
+            "pipelines/legacy-v1/tutorials/api-pipelines.md#012"
+          ]
+        },
+        "fix_a": {
+          "hit": false,
+          "top5": [
+            "pipelines/reference/component-spec.md#026",
+            "pipelines/user-guides/integrations/mlflow/pipeline-structure-in-mlflow.md#005",
+            "pipelines/concepts/pipeline.md#008",
+            "pipelines/user-guides/migration.md#015",
+            "pipelines/user-guides/integrations/mlflow/pipeline-structure-in-mlflow.md#008"
+          ]
+        },
+        "fix_a_hard": {
+          "hit": false,
+          "top5": [
+            "pipelines/reference/component-spec.md#026",
+            "pipelines/user-guides/integrations/mlflow/pipeline-structure-in-mlflow.md#005",
+            "pipelines/concepts/pipeline.md#008",
+            "pipelines/user-guides/migration.md#015",
+            "pipelines/user-guides/integrations/mlflow/pipeline-structure-in-mlflow.md#008"
+          ]
+        }
+      },
+      {
+        "id": "p07",
+        "question": "What do I write to mlpipeline-ui-metadata to show a markdown table in the UI?",
+        "baseline": {
+          "hit": true,
+          "top5": [
+            "pipelines/legacy-v1/sdk/output-viewer.md#033",
+            "pipelines/legacy-v1/sdk/python-based-visualizations.md#015",
+            "pipelines/legacy-v1/sdk/output-viewer.md#039",
+            "pipelines/legacy-v1/sdk/output-viewer.md#021",
+            "pipelines/legacy-v1/sdk/output-viewer.md#032"
+          ]
+        },
+        "fix_a": {
+          "hit": true,
+          "top5": [
+            "pipelines/legacy-v1/sdk/output-viewer.md#033",
+            "pipelines/legacy-v1/sdk/python-based-visualizations.md#015",
+            "pipelines/legacy-v1/sdk/output-viewer.md#039",
+            "pipelines/user-guides/data-handling/data-types.md#001",
+            "pipelines/concepts/pipeline-root.md#004"
+          ]
+        },
+        "fix_a_hard": {
+          "hit": false,
+          "top5": [
+            "pipelines/user-guides/data-handling/data-types.md#001",
+            "pipelines/concepts/pipeline-root.md#004",
+            "pipelines/interfaces.md#003",
+            "pipelines/user-guides/components/compose-components-into-pipelines.md#005"
+          ]
+        }
+      },
+      {
+        "id": "p08",
+        "question": "How do I create Python-based visualizations for a run?",
+        "baseline": {
+          "hit": true,
+          "top5": [
+            "pipelines/legacy-v1/sdk/python-based-visualizations.md#004",
+            "pipelines/legacy-v1/sdk/python-based-visualizations.md#002",
+            "pipelines/legacy-v1/sdk/python-based-visualizations.md#003",
+            "pipelines/legacy-v1/sdk/python-based-visualizations.md#005",
+            "pipelines/legacy-v1/sdk/output-viewer.md#049"
+          ]
+        },
+        "fix_a": {
+          "hit": true,
+          "top5": [
+            "pipelines/legacy-v1/sdk/python-based-visualizations.md#004",
+            "pipelines/legacy-v1/sdk/python-based-visualizations.md#002",
+            "pipelines/legacy-v1/sdk/python-based-visualizations.md#003",
+            "pipelines/legacy-v1/sdk/python-based-visualizations.md#005",
+            "pipelines/legacy-v1/sdk/output-viewer.md#049"
+          ]
+        },
+        "fix_a_hard": {
+          "hit": false,
+          "top5": [
+            "pipelines/concepts/component.md#013",
+            "pipelines/concepts/component.md#012",
+            "pipelines/interfaces.md#003"
+          ]
+        }
+      }
+    ]
+  }
+}

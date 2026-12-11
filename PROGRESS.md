@@ -215,6 +215,7 @@ Phase 4 (gold set, human agreement) is **skipped until ≥100 human feedback ite
 | Tests fixed by RAG fixes (A+B+C) — **SYNTHETIC — not a headline result** | same | 1 of 5 (t_025); 0 retrieval flips | — | 2026-12-09 |
 | Retrieval diagnostic: v1 top-1 / v1 share of top-5 slots / questions with orphan lead-in | baseline docs_v0, k=5, 20 dev questions | 8/20 · 47/100 · 16/20 | — | 2026-12-08 |
 | Retrieval experiment: v1 page first / code chunk retrieved (development result, small n, no relevance labels) | 44 version-neutral questions; baseline · Fix A+B+C (253 slots) · A+B+C capped at 5 · hybrid · hybrid + reranker | 15/44, 15/44 · 4/44, 34/44 · 4/44, 33/44 · 10/44, 11/44 · 12/44, 6/44 (`retrieval_experiment.json`) | — | 2026-12-09 |
+| Soft Fix A vs Fix A-hard (retrieval only): v1 page first on 44 neutral questions / v1-only probe answers found / regression retrieval checks passed — regression part **SYNTHETIC — not a headline result** | fix_a · fix_a_hard; 44 + 8 LLM-written questions, 6 synthetic tests | 4/44, 7/8, 4/6 · 1/44, 0/8, 6/6 → soft Fix A stays default (`version_filter_experiment_synthetic.json`) | — | 2026-12-11 |
 | Synthetic feedback generation: valid JSON on first try — **SYNTHETIC — not a headline result** | qwen/qwen3.8-27b, prompt v1, seed 13 | 134/134 main run (`synthetic_generation.json`); 6 pilot items UNVERIFIED | — | 2026-12-08 |
 
 ## Interview practice questions
