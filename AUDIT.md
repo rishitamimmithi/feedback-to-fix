@@ -257,3 +257,5 @@ Reviewer: a separate sub-agent that did not write the code. It ran the related t
 Side effect: the reviewer ran `scripts/export_feedback.py --help`, which has no argparse and ran a real export; it rewrote the gitignored `data/feedback/human/feedback.jsonl` as an empty file. The database holds 0 human rows, so nothing was lost. The script now has a real `--help` and no longer exports when given it.
 
 Not re-run by the reviewer, so UNVERIFIED by them (verified by me from the GitHub API / local run): CI counts and the local test counts. Local suite after these fixes: 248 passed, 3 skipped.
+
+CI on GitHub (checked via the API, 2026-12-11): every finished run on `main` was `success` up to `e28be97`; the `--no-llm` fresh-clone container run above passed on `89900ea`. Runs for commits after that were pushed at the end of the session; check the Actions tab.
