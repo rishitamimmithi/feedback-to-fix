@@ -258,4 +258,4 @@ Side effect: the reviewer ran `scripts/export_feedback.py --help`, which has no 
 
 Not re-run by the reviewer, so UNVERIFIED by them (verified by me from the GitHub API / local run): CI counts and the local test counts. Local suite after these fixes: 248 passed, 3 skipped.
 
-CI on GitHub (checked via the API, 2026-12-11): every finished run on `main` was `success` up to `e28be97`; the `--no-llm` fresh-clone container run above passed on `89900ea`. Runs for commits after that were pushed at the end of the session; check the Actions tab.
+CI on GitHub (checked via the API, 2026-12-11): every finished run on `main` was `success` up to `e28be97`; the `--no-llm` fresh-clone container run above passed on `89900ea`. Runs for `89900ea`, `27165b7` and `247c129` (the last push of the session) are also `success`.
