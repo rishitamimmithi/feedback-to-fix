@@ -195,8 +195,8 @@ Every step that was skipped, blocked or simplified, with the reason (CLAUDE.md Â
 - Long code chunks (up to 6,163 chars) exceed MiniLM's ~256-token window; only their start is embedded.
 - RAG says "couldn't find" on 10/59 questions labelled in-scope. Hand check of 3: one wrong label, one lead-in without its YAML, one intro-only chunk (RESEARCH.md).
 - Synthetic personas drift to long text (annoyed_user median 271.5 chars).
-- **Open (Rishita):** commit human feedback (friends' comments + nicknames) to git or keep it local? Currently ignored by git.
-- **Open (Rishita):** friends on other machines can't reach `localhost`. Options: they use your laptop, or run Streamlit on your LAN. Exposing it to the internet (e.g. a tunnel) is your call.
+- **Decided (Rishita, 2026-12-11):** human feedback is committed only anonymised (rater_01...) and with consent: `data/feedback/human_anonymised/feedback.jsonl`, written by `anonymise_feedback.py --share`, checked by the pre-push hook. The API refuses feedback without the consent tick.
+- **Decided (Rishita, 2026-12-11):** friends rate on Rishita's laptop, in person.
 - Automated end-to-end checks must use a separate `DATABASE_URL` so they never write `source=human` rows into the real DB.
 - **Docker: UNTESTED.** The compose file validates, but no image has been built. The Postgres live test is skipped until a server exists (`TEST_POSTGRES_URL`).
 - **GitHub push pending:** this shell has no GitHub login; Rishita signs in via Git Credential Manager.
