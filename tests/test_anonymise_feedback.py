@@ -1,9 +1,16 @@
+import pytest
+import shutil
 import json
 import importlib.util
 import subprocess
 from pathlib import Path
 
 from app.feedback.schema import FeedbackItem
+
+# These tests run the real pre-push hook against throwaway git repositories, so they need the git program.
+# The slim Docker image has none; there they are skipped (not faked) and run in CI and locally.
+needs_git = pytest.mark.skipif(shutil.which("git") is None, reason="git is not installed (slim Docker image)")
+
 
 ROOT = Path(__file__).parents[1]
 spec = importlib.util.spec_from_file_location("anon", ROOT / "scripts" / "anonymise_feedback.py")
@@ -38,12 +45,14 @@ def test_personal_details_are_flagged_not_edited():
     assert items[0].comment == "mail me at a.b@example.com"          # reported only
 
 
+@needs_git
 def test_rater_map_is_gitignored_and_blocked_before_push():
     path = "data/feedback/human/rater_map.json"
     assert subprocess.run(["git", "check-ignore", "-q", path], cwd=ROOT).returncode == 0
     assert "rater_map" in (ROOT / "scripts" / "check_before_push.sh").read_text()
 
 
+@needs_git
 def test_human_derived_text_outputs_are_ignored_and_blocked(tmp_path):
     # review 2, finding 2: proposals quote unit texts; generated tests hold raters' questions
     for path in ("results/run_2026-12-20/phase5_proposals_human.yaml",
@@ -135,12 +144,14 @@ def _hook_repo(tmp_path, with_map=True):
 GOOD = [item(1, "rater_01", "uses v1 code")]
 
 
+@needs_git
 def test_pre_push_passes_a_clean_shared_copy(tmp_path):
     commit, hook = _hook_repo(tmp_path)
     commit("feedback.jsonl", GOOD)
     assert hook().returncode == 0
 
 
+@needs_git
 def test_pre_push_blocks_a_nickname_in_the_rater_field_or_in_the_text(tmp_path):
     for i, bad in enumerate(([item(1, "Priya", "uses v1 code")], [item(1, "rater_01", "Priya here: uses v1 code")])):
         commit, hook = _hook_repo(tmp_path / str(i))
@@ -149,6 +160,7 @@ def test_pre_push_blocks_a_nickname_in_the_rater_field_or_in_the_text(tmp_path):
         assert r.returncode == 1 and "may not be shared" in r.stderr
 
 
+@needs_git
 def test_pre_push_checks_history_not_the_file_on_disk(tmp_path):
     # review 3, finding 1: a bad version committed earlier is still in what gets pushed
     commit, hook = _hook_repo(tmp_path)
@@ -163,6 +175,7 @@ def test_pre_push_checks_history_not_the_file_on_disk(tmp_path):
     assert hook2().returncode == 1
 
 
+@needs_git
 def test_pre_push_blocks_other_files_in_the_shared_folder_and_a_missing_map(tmp_path):
     commit, hook = _hook_repo(tmp_path)
     commit("other.jsonl", text="anything")
@@ -173,6 +186,7 @@ def test_pre_push_blocks_other_files_in_the_shared_folder_and_a_missing_map(tmp_
     assert r.returncode == 1 and "rater_map.json is missing" in r.stderr
 
 
+@needs_git
 def test_pre_push_accepts_a_hand_checked_item_only_while_its_text_is_unchanged(tmp_path):
     commit, hook = _hook_repo(tmp_path)
     link = item(2, "rater_01", "see https://kubeflow.org")
@@ -185,6 +199,7 @@ def test_pre_push_accepts_a_hand_checked_item_only_while_its_text_is_unchanged(t
     assert hook2().returncode == 1
 
 
+@needs_git
 def test_shared_copy_is_not_gitignored_but_the_raw_export_is():
     assert subprocess.run(["git", "check-ignore", "-q", "data/feedback/human_anonymised/feedback.jsonl"],
                           cwd=ROOT).returncode == 1
